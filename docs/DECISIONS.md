@@ -126,3 +126,32 @@ Registro breve de decisiones de arquitectura. Cada entrada indica contexto, deci
   memoria, reloj fijo) de la misma forma.
 - **Por qué no `CreationExtras` con la Application:** con CompositionLocal las pruebas sustituyen el
   contenedor sin tocar la Application, y la migración a Hilt solo cambia la obtención del ViewModel.
+
+## ADR-016 · KIRA apunta a Android e iOS con Kotlin Multiplatform
+
+- **Contexto:** KIRA tendrá dos plataformas: Android e iOS 18 o posterior, incluido iOS 26. Esto
+  sustituye la regla del documento maestro "aplicación Android nativa". Diagnóstico completo:
+  "KIRA: diagnóstico multiplataforma del PR 3".
+- **Decisión:** la lógica de negocio y la persistencia se escriben una sola vez en Kotlin
+  Multiplatform. La interfaz se comparte con Compose Multiplatform. En iOS 26, un marco SwiftUI
+  pequeño aporta la barra de pestañas y la navegación nativas (Liquid Glass) y Compose dibuja el
+  contenido de cada pantalla.
+- **Persistencia:** Room 3 (`androidx.room3`) con la API de driver de SQLite, en lugar de Room 2.x,
+  que está en modo mantenimiento. En Android se usa `AndroidSQLiteDriver` (SQLite del sistema, que
+  también funciona con Robolectric). Las migraciones y callbacks reciben `SQLiteConnection`. El
+  esquema v1 y las convenciones de ADR-013 no cambian. DataStore usa solo `datastore-preferences-core`,
+  con el archivo en la misma ruta que antes (`files/datastore/kira_preferences.preferences_pb`).
+- **Código común sin APIs de Java:** el dominio usa `kotlin.time` (Instant, Clock),
+  `kotlinx-datetime` (LocalDate, TimeZone) y `kotlin.uuid`. El contenedor expone reloj y zona horaria.
+- **Por etapas:**
+  1. PR 3 (este ajuste): el código de dominio y datos deja de depender de APIs exclusivas de Java o
+     Android, salvo la apertura de archivos. Los módulos siguen compilándose para Android y JVM.
+  2. PR 2A-bis, antes del 2B: módulos con el plugin multiplataforma
+     (`com.android.kotlin.multiplatform.library`), destinos iOS, `@ConstructedBy` en la base de
+     datos, sistema de diseño y textos en Compose Resources, proyecto Xcode y un workflow de macOS
+     separado del de Android y de la firma.
+  3. PR 2B: las pantallas se escriben una vez, en el módulo de interfaz común.
+- **Se mantiene:** ADR-001 a ADR-015, inyección manual (ADR-011), KSP solo para Room (ADR-012), la
+  firma estable de Android y su workflow.
+- **Requisitos externos para iOS:** compilar necesita macOS (un runner macOS de GitHub Actions) e
+  instalar en un iPhone necesita una cuenta del Apple Developer Program.

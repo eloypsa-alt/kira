@@ -2,16 +2,18 @@
 
 **Keep. Guarda. Anote.** · *Everything has a place.*
 
-KIRA es una aplicación Android nativa (Kotlin + Jetpack Compose) de organización integral:
-estudio, vida cotidiana, proyectos, ideas, notas, archivos, calendario y planificación en un
-único workspace, con estilo editorial y almacenamiento local.
+KIRA es una aplicación de organización integral para Android e iOS (iOS 18 o posterior),
+escrita en Kotlin: estudio, vida cotidiana, proyectos, ideas, notas, archivos, calendario y
+planificación en un único workspace, con estilo editorial y almacenamiento local. Hoy compila
+para Android; la lógica y la interfaz se comparten con iOS mediante Kotlin Multiplatform y
+Compose Multiplatform (ADR-016).
 
 ## Estado
 
 | Fase | Contenido | Estado |
 | --- | --- | --- |
 | 1 | Estructura Android, identidad visual y navegación | Terminada |
-| 2 | Base de datos local (Room) y sistema de espacios | **En curso** (2A infraestructura, 2B pantallas) |
+| 2 | Base de datos local (Room) y sistema de espacios | **En curso** (2A infraestructura, 2A-bis multiplataforma, 2B pantallas) |
 | 3 | Keep y editor enriquecido | Pendiente |
 | 4 | Núcleo y gestor documental | Pendiente |
 | 5 | Calendar | Pendiente |
@@ -29,8 +31,8 @@ app/                         Aplicación (applicationId app.kira.android)
   presentation/home/         Inicio (saludo y fecha reales, estados vacíos)
   presentation/section/      Pantalla editorial para secciones de fases posteriores
 app/.../di/                  Contenedor de dependencias (AppContainer) y fábricas de ViewModel
-core/domain/                 Kotlin puro: modelos, contratos de repositorio y casos de uso
-core/data/                   Room, DataStore e implementaciones de repositorios (KiraDataLayer)
+core/domain/                 Kotlin puro sin APIs de Java: modelos, contratos de repositorio y casos de uso
+core/data/                   Room 3, DataStore e implementaciones de repositorios (KiraDataLayer)
 core/data/schemas/           Esquemas exportados de Room, base de las pruebas de migración
 core/designsystem/           Sistema de diseño KIRA (módulo independiente)
   theme/                     Paleta, Manrope, espaciado, formas, movimiento, KiraTheme
