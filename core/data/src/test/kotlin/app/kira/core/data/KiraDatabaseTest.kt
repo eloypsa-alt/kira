@@ -1,7 +1,7 @@
 package app.kira.core.data
 
 import android.content.Context
-import android.database.sqlite.SQLiteConstraintException
+import android.database.SQLException
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.kira.core.data.db.KiraDatabase
@@ -38,6 +38,16 @@ class KiraDatabaseTest {
     @After
     fun tearDown() = db.close()
 
+    /**
+     * The block must fail on a foreign key. Through the SQLite driver API the error surfaces
+     * as android.database.SQLException (androidx.sqlite's SQLiteException on Android), not
+     * always as the framework's SQLiteConstraintException, so the check is on the message.
+     */
+    private fun assertForeignKeyViolation(block: () -> Unit) {
+        val error = assertThrows(SQLException::class.java) { block() }
+        assertTrue("Expected a FOREIGN KEY error, got: ${error.message}", error.message.orEmpty().contains("FOREIGN KEY"))
+    }
+
     private fun semester(id: String, updated: Long = 1) = SemesterEntity(id, "S-$id", null, null, null, 1, updated)
 
     @Test
@@ -51,7 +61,7 @@ class KiraDatabaseTest {
     fun deletingASemesterWithSubjectsIsRefusedByTheDatabase() = runTest {
         db.semesterDao().upsert(semester("s1"))
         db.subjectDao().upsert(SubjectEntity("sub1", "s1", "Física", null, "Sky", null, 1, 1))
-        assertThrows(SQLiteConstraintException::class.java) {
+        assertForeignKeyViolation {
             kotlinx.coroutines.runBlocking { db.semesterDao().deleteById("s1") }
         }
         assertEquals(1, db.semesterDao().countSubjects("s1"))
@@ -61,7 +71,7 @@ class KiraDatabaseTest {
 
     @Test
     fun aSubjectCannotPointToAMissingSemester() {
-        assertThrows(SQLiteConstraintException::class.java) {
+        assertForeignKeyViolation {
             kotlinx.coroutines.runBlocking {
                 db.subjectDao().upsert(SubjectEntity("sub1", "missing", "Física", null, "Sky", null, 1, 1))
             }
@@ -70,7 +80,7 @@ class KiraDatabaseTest {
 
     @Test
     fun aProjectCannotPointToAMissingWorkspace() {
-        assertThrows(SQLiteConstraintException::class.java) {
+        assertForeignKeyViolation {
             kotlinx.coroutines.runBlocking {
                 db.projectDao().upsert(ProjectEntity("p1", "workspace-x", "Tesis", "", "Active", "Yellow", null, null, 1, 1))
             }

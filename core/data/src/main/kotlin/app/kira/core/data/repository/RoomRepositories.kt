@@ -24,15 +24,14 @@ import app.kira.core.domain.repository.SubjectRepository
 import app.kira.core.domain.repository.WorkspaceRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import java.util.Locale
 
 /**
  * Name comparison is done in Kotlin, not with SQL `COLLATE NOCASE`, because SQLite only
  * folds ASCII: "Álgebra" and "álgebra" must count as the same name.
  */
 private fun List<IdName>.containsName(name: String, excludingId: String?): Boolean {
-    val wanted = name.lowercase(Locale.ROOT)
-    return any { it.id != excludingId && it.name.lowercase(Locale.ROOT) == wanted }
+    val wanted = name.lowercase()
+    return any { it.id != excludingId && it.name.lowercase() == wanted }
 }
 
 class RoomWorkspaceRepository(private val dao: WorkspaceDao) : WorkspaceRepository {

@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.preferencesDataStoreFile
 import app.kira.core.data.db.KiraDatabase
 import app.kira.core.data.preferences.DataStorePreferencesRepository
 import app.kira.core.data.repository.RoomProjectRepository
@@ -46,8 +45,10 @@ class KiraDataLayer(
             val appContext = context.applicationContext
             return KiraDataLayer(
                 database = KiraDatabase.build(appContext),
+                // Same location the Android-only preferencesDataStoreFile() used:
+                // files/datastore/kira_preferences.preferences_pb.
                 preferencesStore = PreferenceDataStoreFactory.create {
-                    appContext.preferencesDataStoreFile(DataStorePreferencesRepository.FILE_NAME)
+                    File(appContext.filesDir, "datastore/${DataStorePreferencesRepository.FILE_NAME}.preferences_pb")
                 },
             )
         }

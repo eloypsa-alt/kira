@@ -2,6 +2,8 @@ plugins {
     alias(libs.plugins.android.library)
     // KSP is used only for the Room compiler (ADR-012).
     alias(libs.plugins.ksp)
+    // Room 3 exports the schema through its Gradle plugin (ADR-016).
+    alias(libs.plugins.room3)
 }
 
 android {
@@ -27,23 +29,22 @@ android {
     }
 }
 
-ksp {
-    arg("room.schemaLocation", "$projectDir/schemas")
-    arg("room.generateKotlin", "true")
+room3 {
+    schemaDirectory("$projectDir/schemas")
 }
 
 dependencies {
     api(project(":core:domain"))
 
-    implementation(libs.androidx.room.runtime)
-    implementation(libs.androidx.room.ktx)
-    ksp(libs.androidx.room.compiler)
-    implementation(libs.androidx.datastore.preferences)
+    implementation(libs.androidx.room3.runtime)
+    implementation(libs.androidx.sqlite.framework)
+    ksp(libs.androidx.room3.compiler)
+    implementation(libs.androidx.datastore.preferences.core)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.androidx.test.ext.junit)
-    testImplementation(libs.androidx.room.testing)
+    testImplementation(libs.androidx.room3.testing)
 }
