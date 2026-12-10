@@ -6,7 +6,8 @@ Registro breve de decisiones de arquitectura. Cada entrada indica contexto, deci
 
 - **Contexto:** KIRA empieza desde cero en un repositorio propio.
 - **Decisión:** Gradle 9.9.3, Android Gradle Plugin 9.5.3 (Kotlin integrado), Kotlin 2.5.0,
-  Compose BOM 2026.11.01, compileSdk/targetSdk 37, JDK 21 en CI. Son las mismas versiones que
+  Compose BOM 2026.12.00, Navigation 2.10.2, compileSdk 37.2 (exigido por Compose 1.13),
+  targetSdk 37, JDK 21 en CI. Son las mismas versiones que
   ya compilan en otro proyecto Android del autor, lo que reduce el riesgo de incompatibilidades.
 - **Consecuencias:** `minSdk = 26` (Android 8.0) para cubrir la mayoría de dispositivos y
   permitir `java.time` y fuentes variables sin desugaring.

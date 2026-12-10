@@ -37,6 +37,10 @@ jobs:
           ./gradlew assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk KIRA-debug.apk
 
+      # Release is built unsigned only to verify R8/minification rules on every change.
+      - name: Build release (R8 check)
+        run: ./gradlew assembleRelease
+
       - uses: actions/upload-artifact@v4
         with:
           name: KIRA-debug-apk

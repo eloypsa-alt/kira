@@ -51,7 +51,7 @@
 
     <!-- Section screens -->
     <string name="section_phase_tag">Fase %1$d</string>
-    <string name="section_empty_body">Aún no hay nada guardado aquí. Esta sección se habilita en la fase %1$d del desarrollo de KIRA.</string>
+    <string name="section_empty_body">Aún no hay nada guardado aquí. Esta sección se habilita en la etapa de desarrollo %1$d.</string>
 
     <string name="keep_kicker">Notas · Editor</string>
     <string name="keep_description">Captura rápida y editor enriquecido: títulos, listas, casillas, imágenes, enlaces y tablas, guardados en tu teléfono.</string>

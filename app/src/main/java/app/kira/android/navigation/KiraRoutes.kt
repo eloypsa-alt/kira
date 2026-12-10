@@ -1,5 +1,6 @@
 package app.kira.android.navigation
 
+import androidx.annotation.Keep
 import kotlinx.serialization.Serializable
 
 /**
@@ -19,8 +20,11 @@ import kotlinx.serialization.Serializable
 @Serializable data class WorkspaceRoute(val space: WorkspaceKind)
 @Serializable data class ToolRoute(val tool: ToolKind)
 
+// @Keep: R8 must not obfuscate enums used as navigation arguments (lint MissingKeepAnnotation).
+@Keep
 @Serializable
 enum class WorkspaceKind { Academic, Personal, Projects, Ideas }
 
+@Keep
 @Serializable
 enum class ToolKind { Inbox, Alert, Focus, Progress }
