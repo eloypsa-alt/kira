@@ -83,7 +83,14 @@ jobs:
         run: |
           APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           "$APKSIGNER" verify --verbose --print-certs KIRA.apk > "$RUNNER_TEMP/verify.txt"
-          grep -E "^Verified using|Signer #1 certificate (DN|SHA-256)" "$RUNNER_TEMP/verify.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+          # Only public data: which schemes verified and the certificate's SHA-256 fingerprint.
+          grep -E "^Verified using v[0-9.]+ scheme.*: true" "$RUNNER_TEMP/verify.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+          FINGERPRINT=$(grep -m1 -E "certificate SHA-256 digest" "$RUNNER_TEMP/verify.txt" | sed -E 's/.*digest: *//')
+          if [ -z "$FINGERPRINT" ]; then
+            echo "::error::Could not read the signing certificate fingerprint."
+            exit 1
+          fi
+          echo "Signing certificate SHA-256: $FINGERPRINT" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
         if: steps.signing.outputs.ready == 'true'
