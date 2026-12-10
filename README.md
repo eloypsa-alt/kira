@@ -48,5 +48,5 @@ Requisitos: JDK 21 y Android SDK con la plataforma 37.
 ./gradlew assembleDebug       # APK de depuración
 ```
 
-Cada push y cada pull request se compila en GitHub Actions; el APK queda como artefacto
-`KIRA-debug-apk` del workflow.
+Cada push y cada pull request se compila en GitHub Actions; el APK de depuración queda como artefacto
+`KIRA-debug-apk` y el release firmado como `KIRA-apk` (ver `docs/SIGNING.md`).
