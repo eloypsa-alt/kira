@@ -6,7 +6,10 @@ plugins {
 
 android {
     namespace = "app.kira.android"
-    compileSdk = 37
+    // Compose 1.13 libraries require compiling against API 37.1 or later (AAR metadata check).
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         applicationId = "app.kira.android"
