@@ -101,3 +101,28 @@ Registro breve de decisiones de arquitectura. Cada entrada indica contexto, deci
 - **Contexto:** Room 2.7+ ya no admite kapt; su compilador requiere KSP.
 - **Decisión:** KSP se aplica únicamente en `:core:data` para el compilador de Room. No se usa para inyección
   de dependencias ni en otros módulos.
+
+## ADR-013 · Convenciones de almacenamiento en Room
+
+- **Decisión:** ids UUID en texto; instantes en milisegundos UTC; fechas de calendario como día
+  epoch; enums guardados por nombre con valor de respaldo si se lee uno desconocido.
+- **Integridad:** claves foráneas `RESTRICT`; los casos de uso bloquean el borrado de un padre con
+  hijos y la base de datos lo impide también.
+- **Migraciones:** sin `fallbackToDestructiveMigration`. Cada versión exporta su esquema a
+  `core/data/schemas/` (versionado en git) y cada migración tiene una prueba que comprueba que los
+  datos sobreviven.
+- **Espacios:** los 4 espacios fijos se crean en `onCreate` y de forma idempotente en `onOpen`.
+
+## ADR-014 · Formato de respaldo definido ahora, implementado en la Fase 9
+
+- **Decisión:** JSON versionado con UUID (`docs/BACKUP_FORMAT.md`). La exportación e importación se
+  implementan en la Fase 9, cuando existan todas las entidades.
+
+## ADR-015 · El contenedor llega a la UI por CompositionLocal
+
+- **Decisión:** `KiraApplication` crea `DefaultAppContainer`; `MainActivity` lo provee con
+  `LocalAppContainer`. Cada ruta obtiene su ViewModel con `containerViewModelFactory`, que pasa los
+  casos de uso al constructor. Las pruebas de UI proveen un contenedor de prueba (base de datos en
+  memoria, reloj fijo) de la misma forma.
+- **Por qué no `CreationExtras` con la Application:** con CompositionLocal las pruebas sustituyen el
+  contenedor sin tocar la Application, y la migración a Hilt solo cambia la obtención del ViewModel.

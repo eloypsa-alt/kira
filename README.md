@@ -10,8 +10,8 @@ estudio, vida cotidiana, proyectos, ideas, notas, archivos, calendario y planifi
 
 | Fase | Contenido | Estado |
 | --- | --- | --- |
-| 1 | Estructura Android, identidad visual y navegación | **En revisión** |
-| 2 | Base de datos local (Room) y sistema de espacios | Pendiente |
+| 1 | Estructura Android, identidad visual y navegación | Terminada |
+| 2 | Base de datos local (Room) y sistema de espacios | **En curso** (2A infraestructura, 2B pantallas) |
 | 3 | Keep y editor enriquecido | Pendiente |
 | 4 | Núcleo y gestor documental | Pendiente |
 | 5 | Calendar | Pendiente |
@@ -28,6 +28,10 @@ app/                         Aplicación (applicationId app.kira.android)
   presentation/shell/        Contenedor: barra superior, cajón lateral, NavHost, barra inferior
   presentation/home/         Inicio (saludo y fecha reales, estados vacíos)
   presentation/section/      Pantalla editorial para secciones de fases posteriores
+app/.../di/                  Contenedor de dependencias (AppContainer) y fábricas de ViewModel
+core/domain/                 Kotlin puro: modelos, contratos de repositorio y casos de uso
+core/data/                   Room, DataStore e implementaciones de repositorios (KiraDataLayer)
+core/data/schemas/           Esquemas exportados de Room, base de las pruebas de migración
 core/designsystem/           Sistema de diseño KIRA (módulo independiente)
   theme/                     Paleta, Manrope, espaciado, formas, movimiento, KiraTheme
   component/                 Componentes propios: texto, botón, panel, barras, filas, estados vacíos
@@ -36,8 +40,8 @@ docs/DECISIONS.md            Decisiones técnicas (ADR)
 licenses/                    Licencias de recursos de terceros (Manrope, SIL OFL 1.1)
 ```
 
-Las capas **domain** y **data** se crean en la Fase 2 junto con Room, para no dejar
-paquetes vacíos ni modelos sin uso.
+Las dependencias fluyen Application → AppContainer → casos de uso → ViewModels (ADR-011, ADR-015).
+El formato de respaldo está definido en `docs/BACKUP_FORMAT.md`.
 
 ## Compilar
 

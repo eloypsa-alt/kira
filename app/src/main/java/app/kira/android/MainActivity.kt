@@ -6,7 +6,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
+import app.kira.android.di.LocalAppContainer
 import app.kira.android.presentation.shell.KiraApp
 import app.kira.core.designsystem.theme.KiraMotion
 import app.kira.core.designsystem.theme.KiraTheme
@@ -24,8 +26,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         animationsEnabled.value = systemAnimationsEnabled()
         setContent {
-            KiraTheme(motion = KiraMotion(enabled = animationsEnabled.value)) {
-                KiraApp()
+            CompositionLocalProvider(LocalAppContainer provides (application as KiraApplication).container) {
+                KiraTheme(motion = KiraMotion(enabled = animationsEnabled.value)) {
+                    KiraApp()
+                }
             }
         }
     }
