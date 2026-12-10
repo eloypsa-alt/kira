@@ -20,3 +20,11 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
 }
+
+// CI runs `./gradlew testDebugUnitTest`; a JVM module only has `test`. This alias makes the
+// domain tests part of that same command without changing the workflow.
+tasks.register("testDebugUnitTest") {
+    group = "verification"
+    description = "Runs the domain unit tests (alias of test, for CI)."
+    dependsOn("test")
+}
