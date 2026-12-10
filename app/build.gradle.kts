@@ -21,8 +21,24 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Stable release signing. Credentials come only from environment variables that CI fills
+    // from GitHub Actions secrets; nothing secret is stored in the repository.
+    val keystorePath = System.getenv("KIRA_SIGNING_KEYSTORE_PATH")
+    val hasSigningKey = !keystorePath.isNullOrBlank()
+    signingConfigs {
+        if (hasSigningKey) {
+            create("release") {
+                storeFile = file(keystorePath!!)
+                storePassword = System.getenv("KIRA_SIGNING_STORE_PASSWORD")
+                keyAlias = System.getenv("KIRA_SIGNING_KEY_ALIAS")
+                keyPassword = System.getenv("KIRA_SIGNING_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (hasSigningKey) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
