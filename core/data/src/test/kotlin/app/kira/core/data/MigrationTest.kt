@@ -1,8 +1,10 @@
 package app.kira.core.data
 
 import android.content.Context
-import androidx.room.Room
-import androidx.room.testing.MigrationTestHelper
+import androidx.room3.Room
+import androidx.room3.testing.MigrationTestHelper
+import androidx.sqlite.driver.AndroidSQLiteDriver
+import androidx.sqlite.execSQL
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -28,25 +30,32 @@ import org.robolectric.annotation.Config
 class MigrationTest {
     private val dbName = "migration-test.db"
 
+    private val context = ApplicationProvider.getApplicationContext<Context>()
+
     @get:Rule
-    val helper = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), KiraDatabase::class.java)
+    val helper = MigrationTestHelper(
+        instrumentation = InstrumentationRegistry.getInstrumentation(),
+        file = context.getDatabasePath(dbName),
+        driver = AndroidSQLiteDriver(),
+        databaseClass = KiraDatabase::class,
+    )
 
     @Test
-    fun dataWrittenWithVersion1SurvivesUpToTheCurrentVersion() {
-        helper.createDatabase(dbName, 1).apply {
+    fun dataWrittenWithVersion1SurvivesUpToTheCurrentVersion() = runBlocking<Unit> {
+        helper.createDatabase(1).apply {
             execSQL("INSERT INTO semesters (id, name, start_date, end_date, archived_at, created_at, updated_at) VALUES ('s1', '2027 Otoño', 20879, NULL, NULL, 1, 2)")
             execSQL("INSERT INTO subjects (id, semester_id, name, code, color, archived_at, created_at, updated_at) VALUES ('sub1', 's1', 'Álgebra', 'MAT101', 'Coral', NULL, 1, 1)")
             close()
         }
         for (version in 2..KiraDatabase.VERSION) {
-            helper.runMigrationsAndValidate(dbName, version, true, *KiraDatabase.MIGRATIONS).close()
+            helper.runMigrationsAndValidate(version, KiraDatabase.MIGRATIONS.toList()).close()
         }
 
-        val context = ApplicationProvider.getApplicationContext<Context>()
         val db = Room.databaseBuilder(context, KiraDatabase::class.java, dbName)
+            .setDriver(AndroidSQLiteDriver())
             .addMigrations(*KiraDatabase.MIGRATIONS)
             .build()
-        runBlocking {
+        run {
             val semester = db.semesterDao().getById("s1")
             assertNotNull(semester)
             assertEquals("2027 Otoño", semester!!.name)
