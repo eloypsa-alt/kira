@@ -4,9 +4,9 @@ import android.content.Context
 import app.kira.core.data.KiraDataLayer
 import app.kira.core.domain.common.IdGenerator
 import java.io.File
-import java.time.Clock
-import java.time.Instant
-import java.time.ZoneId
+import kotlinx.datetime.TimeZone
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 /**
  * Container for tests: same wiring as production, but over an in-memory database, a
@@ -15,9 +15,15 @@ import java.time.ZoneId
 fun testAppContainer(
     context: Context,
     preferencesDir: File,
-    clock: Clock = Clock.fixed(Instant.parse("2026-12-10T12:00:00Z"), ZoneId.of("America/Santiago")),
+    clock: Clock = fixedClock(Instant.parse("2026-12-10T12:00:00Z")),
+    timeZone: TimeZone = TimeZone.of("America/Santiago"),
 ): Pair<AppContainer, KiraDataLayer> {
     val data = KiraDataLayer.inMemory(context, File(preferencesDir, "test_preferences.preferences_pb"))
     var next = 0
-    return DefaultAppContainer(data, clock, IdGenerator { "test-id-${++next}" }) to data
+    return DefaultAppContainer(data, clock, timeZone, IdGenerator { "test-id-${++next}" }) to data
+}
+
+/** A clock that always reads [instant]. */
+fun fixedClock(instant: Instant): Clock = object : Clock {
+    override fun now(): Instant = instant
 }

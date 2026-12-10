@@ -10,7 +10,7 @@ import androidx.room.PrimaryKey
  * Room entities, schema version 1. Storage conventions:
  *  - ids: UUID text (stable across export/import);
  *  - instants: epoch milliseconds UTC;
- *  - calendar dates: epoch day (LocalDate.toEpochDay);
+ *  - calendar dates: epoch day (LocalDate.toEpochDays);
  *  - enums: their name, so values stay readable in backups and survive reordering.
  * Foreign keys use RESTRICT: the database itself refuses to delete a parent with children.
  */

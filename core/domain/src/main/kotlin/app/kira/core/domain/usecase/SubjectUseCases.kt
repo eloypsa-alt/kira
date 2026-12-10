@@ -12,7 +12,7 @@ import app.kira.core.domain.model.SubjectId
 import app.kira.core.domain.repository.SemesterRepository
 import app.kira.core.domain.repository.SubjectRepository
 import kotlinx.coroutines.flow.Flow
-import java.time.Clock
+import kotlin.time.Clock
 
 data class SubjectDraft(
     val id: SubjectId? = null,
@@ -45,7 +45,7 @@ class SaveSubjectUseCase(
         }
         if (errors.isNotEmpty()) return SaveResult.Invalid(errors)
 
-        val now = clock.instant()
+        val now = clock.now()
         val existing = draft.id?.let { subjects.get(it) ?: return SaveResult.NotFound }
         val subject = existing?.copy(
             semesterId = draft.semesterId,
@@ -74,7 +74,7 @@ class SetSubjectArchivedUseCase(
 ) {
     suspend operator fun invoke(id: SubjectId, archived: Boolean): Boolean {
         val subject = repository.get(id) ?: return false
-        val now = clock.instant()
+        val now = clock.now()
         repository.upsert(subject.copy(archivedAt = if (archived) now else null, updatedAt = now))
         return true
     }

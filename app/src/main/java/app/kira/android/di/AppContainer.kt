@@ -17,7 +17,8 @@ import app.kira.core.domain.usecase.SetAnimationModeUseCase
 import app.kira.core.domain.usecase.SetProjectArchivedUseCase
 import app.kira.core.domain.usecase.SetSemesterArchivedUseCase
 import app.kira.core.domain.usecase.SetSubjectArchivedUseCase
-import java.time.Clock
+import kotlinx.datetime.TimeZone
+import kotlin.time.Clock
 
 /**
  * Application-wide dependency container (ADR-011). It exposes use cases only: screens and
@@ -26,6 +27,9 @@ import java.time.Clock
  */
 interface AppContainer {
     val clock: Clock
+
+    /** The device time zone, for anything shown as local date or time. */
+    val timeZone: TimeZone
 
     val observeWorkspaces: ObserveWorkspacesUseCase
 

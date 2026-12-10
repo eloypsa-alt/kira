@@ -1,7 +1,7 @@
 package app.kira.core.domain.model
 
-import java.time.Instant
-import java.time.LocalDate
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
 
 data class Semester(
     val id: SemesterId,

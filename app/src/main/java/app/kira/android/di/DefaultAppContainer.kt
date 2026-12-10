@@ -19,16 +19,18 @@ import app.kira.core.domain.usecase.SetAnimationModeUseCase
 import app.kira.core.domain.usecase.SetProjectArchivedUseCase
 import app.kira.core.domain.usecase.SetSemesterArchivedUseCase
 import app.kira.core.domain.usecase.SetSubjectArchivedUseCase
-import java.time.Clock
+import kotlinx.datetime.TimeZone
+import kotlin.time.Clock
 
 /**
  * Production container. Everything is created lazily, in dependency order:
  * storage (inside [data]) → repositories → use cases. Tests pass an in-memory
- * [KiraDataLayer], a fixed [Clock] and predictable [IdGenerator].
+ * [KiraDataLayer], a fixed [Clock], a fixed [TimeZone] and predictable [IdGenerator].
  */
 class DefaultAppContainer(
     private val data: KiraDataLayer,
-    override val clock: Clock = Clock.systemDefaultZone(),
+    override val clock: Clock = Clock.System,
+    override val timeZone: TimeZone = TimeZone.currentSystemDefault(),
     private val ids: IdGenerator = IdGenerator.Uuid,
 ) : AppContainer {
 

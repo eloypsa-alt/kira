@@ -15,8 +15,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.Instant
-import java.time.LocalDate
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
 
 class SemesterUseCasesTest {
     private val clock = MutableClock()
@@ -28,7 +28,7 @@ class SemesterUseCasesTest {
 
     @Test
     fun `creates a semester with normalised name and timestamps`() = runTest {
-        val s = save(SemesterDraft(name = "  2027   Otoño ", startDate = LocalDate.of(2027, 3, 1))).saved()
+        val s = save(SemesterDraft(name = "  2027   Otoño ", startDate = LocalDate(2027, 3, 1))).saved()
         assertEquals("2027 Otoño", s.name)
         assertEquals(SemesterId("id-1"), s.id)
         assertEquals(clock.now, s.createdAt)
@@ -38,7 +38,7 @@ class SemesterUseCasesTest {
 
     @Test
     fun `rejects empty name, long name and inverted dates`() = runTest {
-        val r = save(SemesterDraft(name = "   ", startDate = LocalDate.of(2027, 7, 1), endDate = LocalDate.of(2027, 3, 1)))
+        val r = save(SemesterDraft(name = "   ", startDate = LocalDate(2027, 7, 1), endDate = LocalDate(2027, 3, 1)))
         assertEquals(setOf(ValidationError.NameRequired, ValidationError.EndBeforeStart), (r as SaveResult.Invalid).errors)
         val long = save(SemesterDraft(name = "x".repeat(81)))
         assertEquals(setOf(ValidationError.NameTooLong), (long as SaveResult.Invalid).errors)

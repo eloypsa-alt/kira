@@ -28,10 +28,9 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
-import java.time.Clock
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneOffset
+import kotlinx.datetime.LocalDate
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 /**
  * Real persistence: data written through the production use cases and repositories into a
@@ -42,7 +41,9 @@ import java.time.ZoneOffset
 class PersistenceTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val name = "persistence-test.db"
-    private val clock = Clock.fixed(Instant.parse("2026-12-10T12:00:00Z"), ZoneOffset.UTC)
+    private val clock = object : Clock {
+        override fun now() = Instant.parse("2026-12-10T12:00:00Z")
+    }
 
     @Before
     fun clean() { context.deleteDatabase(name) }
@@ -59,14 +60,14 @@ class PersistenceTest {
         val workspaces = RoomWorkspaceRepository(first.workspaceDao())
 
         val semester = (SaveSemesterUseCase(semesters, clock, IdGenerator.Uuid)(
-            SemesterDraft(name = "2027 Otoño", startDate = LocalDate.of(2027, 3, 1), endDate = LocalDate.of(2027, 7, 15)),
+            SemesterDraft(name = "2027 Otoño", startDate = LocalDate(2027, 3, 1), endDate = LocalDate(2027, 7, 15)),
         ) as SaveResult.Saved).value
         val subject = (SaveSubjectUseCase(subjects, semesters, clock, IdGenerator.Uuid)(
             SubjectDraft(semesterId = semester.id, name = "Álgebra", code = "MAT101", color = ColorTag.Coral),
         ) as SaveResult.Saved).value
         val project = (SaveProjectUseCase(projects, workspaces, clock, IdGenerator.Uuid)(
             ProjectDraft(workspaceId = WorkspaceKind.Projects.stableId, name = "Tesis", description = "Capítulo 1",
-                status = ProjectStatus.Paused, color = ColorTag.Sage, dueDate = LocalDate.of(2027, 11, 30)),
+                status = ProjectStatus.Paused, color = ColorTag.Sage, dueDate = LocalDate(2027, 11, 30)),
         ) as SaveResult.Saved).value
         first.close()
 

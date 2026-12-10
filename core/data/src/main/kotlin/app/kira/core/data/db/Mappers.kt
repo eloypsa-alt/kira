@@ -13,11 +13,11 @@ import app.kira.core.domain.model.SubjectId
 import app.kira.core.domain.model.Workspace
 import app.kira.core.domain.model.WorkspaceId
 import app.kira.core.domain.model.WorkspaceKind
-import java.time.Instant
-import java.time.LocalDate
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
 
-private fun Long?.toInstant(): Instant? = this?.let(Instant::ofEpochMilli)
-private fun Long?.toDate(): LocalDate? = this?.let(LocalDate::ofEpochDay)
+private fun Long?.toInstant(): Instant? = this?.let(Instant::fromEpochMilliseconds)
+private fun Long?.toDate(): LocalDate? = this?.let { LocalDate.fromEpochDays(it) }
 
 /** Unknown stored values (e.g. written by a newer version) fall back instead of crashing. */
 private inline fun <reified E : Enum<E>> String.toEnum(fallback: E): E =
@@ -32,18 +32,18 @@ internal fun SemesterEntity.toDomain() = Semester(
     startDate = startDate.toDate(),
     endDate = endDate.toDate(),
     archivedAt = archivedAt.toInstant(),
-    createdAt = Instant.ofEpochMilli(createdAt),
-    updatedAt = Instant.ofEpochMilli(updatedAt),
+    createdAt = Instant.fromEpochMilliseconds(createdAt),
+    updatedAt = Instant.fromEpochMilliseconds(updatedAt),
 )
 
 internal fun Semester.toEntity() = SemesterEntity(
     id = id.value,
     name = name,
-    startDate = startDate?.toEpochDay(),
-    endDate = endDate?.toEpochDay(),
-    archivedAt = archivedAt?.toEpochMilli(),
-    createdAt = createdAt.toEpochMilli(),
-    updatedAt = updatedAt.toEpochMilli(),
+    startDate = startDate?.toEpochDays(),
+    endDate = endDate?.toEpochDays(),
+    archivedAt = archivedAt?.toEpochMilliseconds(),
+    createdAt = createdAt.toEpochMilliseconds(),
+    updatedAt = updatedAt.toEpochMilliseconds(),
 )
 
 internal fun SubjectEntity.toDomain() = Subject(
@@ -53,8 +53,8 @@ internal fun SubjectEntity.toDomain() = Subject(
     code = code,
     color = color.toEnum(ColorTag.Yellow),
     archivedAt = archivedAt.toInstant(),
-    createdAt = Instant.ofEpochMilli(createdAt),
-    updatedAt = Instant.ofEpochMilli(updatedAt),
+    createdAt = Instant.fromEpochMilliseconds(createdAt),
+    updatedAt = Instant.fromEpochMilliseconds(updatedAt),
 )
 
 internal fun Subject.toEntity() = SubjectEntity(
@@ -63,9 +63,9 @@ internal fun Subject.toEntity() = SubjectEntity(
     name = name,
     code = code,
     color = color.name,
-    archivedAt = archivedAt?.toEpochMilli(),
-    createdAt = createdAt.toEpochMilli(),
-    updatedAt = updatedAt.toEpochMilli(),
+    archivedAt = archivedAt?.toEpochMilliseconds(),
+    createdAt = createdAt.toEpochMilliseconds(),
+    updatedAt = updatedAt.toEpochMilliseconds(),
 )
 
 internal fun ProjectEntity.toDomain() = Project(
@@ -77,8 +77,8 @@ internal fun ProjectEntity.toDomain() = Project(
     color = color.toEnum(ColorTag.Yellow),
     dueDate = dueDate.toDate(),
     archivedAt = archivedAt.toInstant(),
-    createdAt = Instant.ofEpochMilli(createdAt),
-    updatedAt = Instant.ofEpochMilli(updatedAt),
+    createdAt = Instant.fromEpochMilliseconds(createdAt),
+    updatedAt = Instant.fromEpochMilliseconds(updatedAt),
 )
 
 internal fun Project.toEntity() = ProjectEntity(
@@ -88,10 +88,10 @@ internal fun Project.toEntity() = ProjectEntity(
     description = description,
     status = status.name,
     color = color.name,
-    dueDate = dueDate?.toEpochDay(),
-    archivedAt = archivedAt?.toEpochMilli(),
-    createdAt = createdAt.toEpochMilli(),
-    updatedAt = updatedAt.toEpochMilli(),
+    dueDate = dueDate?.toEpochDays(),
+    archivedAt = archivedAt?.toEpochMilliseconds(),
+    createdAt = createdAt.toEpochMilliseconds(),
+    updatedAt = updatedAt.toEpochMilliseconds(),
 )
 
 internal fun RecentRow.toDomain(): RecentItem? {
@@ -100,7 +100,7 @@ internal fun RecentRow.toDomain(): RecentItem? {
         type = itemType,
         id = id,
         title = title,
-        updatedAt = Instant.ofEpochMilli(updatedAt),
+        updatedAt = Instant.fromEpochMilliseconds(updatedAt),
         wasEdited = updatedAt != createdAt,
     )
 }

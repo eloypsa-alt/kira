@@ -8,8 +8,8 @@ import app.kira.core.domain.model.Semester
 import app.kira.core.domain.model.SemesterId
 import app.kira.core.domain.repository.SemesterRepository
 import kotlinx.coroutines.flow.Flow
-import java.time.Clock
-import java.time.LocalDate
+import kotlin.time.Clock
+import kotlinx.datetime.LocalDate
 
 /** What the form sends. [id] null creates a new semester. */
 data class SemesterDraft(
@@ -43,7 +43,7 @@ class SaveSemesterUseCase(
         }
         if (errors.isNotEmpty()) return SaveResult.Invalid(errors)
 
-        val now = clock.instant()
+        val now = clock.now()
         val existing = draft.id?.let { repository.get(it) ?: return SaveResult.NotFound }
         val semester = existing?.copy(
             name = name,
@@ -71,7 +71,7 @@ class SetSemesterArchivedUseCase(
     /** Returns false if the semester does not exist. */
     suspend operator fun invoke(id: SemesterId, archived: Boolean): Boolean {
         val semester = repository.get(id) ?: return false
-        val now = clock.instant()
+        val now = clock.now()
         repository.upsert(semester.copy(archivedAt = if (archived) now else null, updatedAt = now))
         return true
     }

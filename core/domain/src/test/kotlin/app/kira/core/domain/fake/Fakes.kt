@@ -17,14 +17,11 @@ import app.kira.core.domain.repository.WorkspaceRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
-import java.time.Clock
-import java.time.Instant
-import java.time.ZoneOffset
+import kotlin.time.Clock
+import kotlin.time.Instant
 
-class MutableClock(var now: Instant = Instant.parse("2026-12-10T12:00:00Z")) : Clock() {
-    override fun getZone() = ZoneOffset.UTC
-    override fun withZone(zone: java.time.ZoneId?) = this
-    override fun instant(): Instant = now
+class MutableClock(var now: Instant = Instant.parse("2026-12-10T12:00:00Z")) : Clock {
+    override fun now(): Instant = now
 }
 
 class SequentialIds : IdGenerator {

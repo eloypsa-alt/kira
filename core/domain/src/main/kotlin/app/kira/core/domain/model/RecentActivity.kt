@@ -1,6 +1,6 @@
 package app.kira.core.domain.model
 
-import java.time.Instant
+import kotlin.time.Instant
 
 /** One entry of Inicio's "Actividad reciente": something the user created or edited. */
 data class RecentItem(

@@ -13,8 +13,8 @@ import app.kira.core.domain.model.WorkspaceId
 import app.kira.core.domain.repository.ProjectRepository
 import app.kira.core.domain.repository.WorkspaceRepository
 import kotlinx.coroutines.flow.Flow
-import java.time.Clock
-import java.time.LocalDate
+import kotlin.time.Clock
+import kotlinx.datetime.LocalDate
 
 data class ProjectDraft(
     val id: ProjectId? = null,
@@ -49,7 +49,7 @@ class SaveProjectUseCase(
         }
         if (errors.isNotEmpty()) return SaveResult.Invalid(errors)
 
-        val now = clock.instant()
+        val now = clock.now()
         val existing = draft.id?.let { projects.get(it) ?: return SaveResult.NotFound }
         val project = existing?.copy(
             workspaceId = draft.workspaceId,
@@ -82,7 +82,7 @@ class SetProjectArchivedUseCase(
 ) {
     suspend operator fun invoke(id: ProjectId, archived: Boolean): Boolean {
         val project = repository.get(id) ?: return false
-        val now = clock.instant()
+        val now = clock.now()
         repository.upsert(project.copy(archivedAt = if (archived) now else null, updatedAt = now))
         return true
     }

@@ -2,7 +2,7 @@ package app.kira.core.domain.usecase
 
 import app.kira.core.domain.common.Limits
 import app.kira.core.domain.common.ValidationError
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 internal fun MutableSet<ValidationError>.checkName(name: String) {
     if (name.isEmpty()) add(ValidationError.NameRequired)
@@ -10,7 +10,7 @@ internal fun MutableSet<ValidationError>.checkName(name: String) {
 }
 
 internal fun MutableSet<ValidationError>.checkRange(start: LocalDate?, end: LocalDate?) {
-    if (start != null && end != null && end.isBefore(start)) add(ValidationError.EndBeforeStart)
+    if (start != null && end != null && end < start) add(ValidationError.EndBeforeStart)
 }
 
 /** Collapses inner whitespace and trims, so "  Cálculo   I " and "Cálculo I" are the same name. */

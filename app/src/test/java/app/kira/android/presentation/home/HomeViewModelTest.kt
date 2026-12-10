@@ -9,10 +9,10 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
-import java.time.Clock
-import java.time.Instant
+import app.kira.android.di.fixedClock
+import kotlinx.datetime.TimeZone
 import java.time.LocalDateTime
-import java.time.ZoneId
+import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModelTest {
@@ -21,8 +21,8 @@ class HomeViewModelTest {
 
     @Test
     fun `state carries the local time of the injected clock`() {
-        val clock = Clock.fixed(Instant.parse("2026-12-10T18:30:00Z"), ZoneId.of("America/Santiago"))
-        val vm = HomeViewModel(clock)
+        val clock = fixedClock(Instant.parse("2026-12-10T18:30:00Z"))
+        val vm = HomeViewModel(clock, TimeZone.of("America/Santiago"))
         assertEquals(LocalDateTime.of(2026, 12, 10, 15, 30), vm.uiState.value.now)
     }
 }
