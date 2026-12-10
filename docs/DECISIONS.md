@@ -82,3 +82,22 @@ Registro breve de decisiones de arquitectura. Cada entrada indica contexto, deci
 - **Decisión:** pruebas JVM para la lógica pura (saludo, formato de fecha, modelo de navegación) y
   pruebas de UI con Robolectric sobre el grafo real de navegación, ejecutadas en cada PR por
   GitHub Actions junto con lint y la compilación del APK.
+
+## ADR-011 · Inyección manual de dependencias (decidido para la Fase 2)
+
+- **Decisión:** contenedor propio a nivel de aplicación, sin Hilt.
+  - `KiraApplication` crea `DefaultAppContainer`, que implementa la interfaz `AppContainer`.
+  - El contenedor construye con `lazy`: base de datos y DataStore → fuentes de datos → repositorios → casos de uso,
+    cada pieza recibida por constructor. Solo expone interfaces.
+  - Un ViewModel por pantalla; su `Factory` toma el contenedor desde `CreationExtras` y pasa los casos de uso.
+  - Cada pantalla tiene una función de ruta que obtiene el ViewModel y una pantalla sin estado que recibe estado y eventos.
+- **Módulos:** `:core:domain` (Kotlin puro: modelos, interfaces de repositorio, casos de uso), `:core:data`
+  (Room, DataStore, fuentes de datos, implementaciones), `:app` (contenedor, ViewModels, pantallas).
+- **Pruebas:** repositorios falsos para ViewModels, Room en memoria, DataStore en archivo temporal, `FakeAppContainer` para UI.
+- **Migración a Hilt:** posible sin tocar las clases, porque toda dependencia llega por constructor.
+
+## ADR-012 · KSP solo para Room
+
+- **Contexto:** Room 2.7+ ya no admite kapt; su compilador requiere KSP.
+- **Decisión:** KSP se aplica únicamente en `:core:data` para el compilador de Room. No se usa para inyección
+  de dependencias ni en otros módulos.
