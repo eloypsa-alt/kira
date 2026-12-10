@@ -37,37 +37,56 @@ jobs:
           ./gradlew assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk KIRA-debug.apk
 
-      # Release is signed with the stable KIRA key when the secrets exist, so every new APK
-      # installs over the previous one without losing data. Without secrets it is built
-      # unsigned, which still verifies the R8/minification rules.
-      - name: Build release
+      # Release is signed with the stable KIRA key so every new APK installs over the previous
+      # one without losing data. Each secret is checked by name only (never printed). If any is
+      # missing, the release is built unsigned only to verify R8, and no KIRA.apk is produced.
+      - name: Check signing secrets
+        id: signing
+        env:
+          KIRA_SIGNING_KEYSTORE_BASE64: ${{ secrets.KIRA_SIGNING_KEYSTORE_BASE64 }}
+          KIRA_SIGNING_STORE_PASSWORD: ${{ secrets.KIRA_SIGNING_STORE_PASSWORD }}
+          KIRA_SIGNING_KEY_PASSWORD: ${{ secrets.KIRA_SIGNING_KEY_PASSWORD }}
+          KIRA_SIGNING_KEY_ALIAS: ${{ secrets.KIRA_SIGNING_KEY_ALIAS }}
+        run: |
+          missing=""
+          for name in KIRA_SIGNING_KEYSTORE_BASE64 KIRA_SIGNING_STORE_PASSWORD KIRA_SIGNING_KEY_PASSWORD KIRA_SIGNING_KEY_ALIAS; do
+            if [ -z "${!name}" ]; then missing="$missing $name"; else echo "$name: present"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::warning::Missing signing secrets:$missing. The release will NOT be signed and no KIRA.apk will be published."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build signed release
+        if: steps.signing.outputs.ready == 'true'
         env:
           KEYSTORE_BASE64: ${{ secrets.KIRA_SIGNING_KEYSTORE_BASE64 }}
           KIRA_SIGNING_STORE_PASSWORD: ${{ secrets.KIRA_SIGNING_STORE_PASSWORD }}
           KIRA_SIGNING_KEY_PASSWORD: ${{ secrets.KIRA_SIGNING_KEY_PASSWORD }}
           KIRA_SIGNING_KEY_ALIAS: ${{ secrets.KIRA_SIGNING_KEY_ALIAS }}
         run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            export KIRA_SIGNING_KEYSTORE_PATH="$RUNNER_TEMP/kira-release.jks"
-            trap 'rm -f "$KIRA_SIGNING_KEYSTORE_PATH"' EXIT
-            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KIRA_SIGNING_KEYSTORE_PATH"
-            ./gradlew assembleRelease
-            cp app/build/outputs/apk/release/app-release.apk KIRA.apk
-            echo "Release signed with the KIRA key."
-          else
-            echo "::warning::Signing secrets are not configured: release built unsigned."
-            ./gradlew assembleRelease
-          fi
+          export KIRA_SIGNING_KEYSTORE_PATH="$RUNNER_TEMP/kira-release.jks"
+          trap 'rm -f "$KIRA_SIGNING_KEYSTORE_PATH"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode --ignore-garbage > "$KIRA_SIGNING_KEYSTORE_PATH"
+          ./gradlew assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk KIRA.apk
+
+      - name: Build unsigned release (R8 check only)
+        if: steps.signing.outputs.ready != 'true'
+        run: ./gradlew assembleRelease
 
       # The certificate fingerprint is public. It must be identical on every build.
-      - name: Signing certificate fingerprint
-        if: hashFiles('KIRA.apk') != ''
+      - name: Verify signature and show certificate fingerprint
+        if: steps.signing.outputs.ready == 'true'
         run: |
           APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          "$APKSIGNER" verify --print-certs KIRA.apk | grep -E "SHA-256 digest" | tee -a "$GITHUB_STEP_SUMMARY"
+          "$APKSIGNER" verify --verbose --print-certs KIRA.apk > "$RUNNER_TEMP/verify.txt"
+          grep -E "^Verified using|Signer #1 certificate (DN|SHA-256)" "$RUNNER_TEMP/verify.txt" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
-        if: hashFiles('KIRA.apk') != ''
+        if: steps.signing.outputs.ready == 'true'
         with:
           name: KIRA-apk
           path: KIRA.apk

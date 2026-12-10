@@ -26,7 +26,7 @@ anterior sin desinstalar ni perder datos.
 4. Se publica `KIRA.apk` (release firmado) como artefacto y la huella SHA-256 del certificado en el
    resumen del run. La huella es pública y debe ser idéntica en todas las compilaciones.
 
-Sin secretos, el release se compila sin firmar (solo para verificar R8) y el run muestra un aviso.
+Antes de firmar, CI comprueba los 4 secretos por nombre (sin imprimir su valor). Si falta alguno, el run muestra un aviso con los nombres que faltan, el release se compila sin firmar solo para verificar R8 y no se publica `KIRA.apk`.
 
 ## Generar la clave (una sola vez)
 
