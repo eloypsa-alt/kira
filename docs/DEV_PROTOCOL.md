@@ -17,7 +17,7 @@ paradas.
 | --- | --- | --- | --- |
 | 1. Guardas del servidor | `.github/workflows/guards.yml` y `.github/scripts/guards.py` | Lo prohibido siempre, los cambios sensibles sin etiqueta, la coherencia de Room y la huella exacta de firma en `main` | No |
 | 2. Reglas escritas | `CLAUDE.md`, este documento y la carta de cada fase | Alcance, matriz de autonomía, paradas y registro | Sí |
-| 3. Hook local `PreToolUse` | `.claude/settings.json` y `.claude/hooks/guard.py` | Bloquea antes de ejecutar las operaciones prohibidas y pide confirmación en las sensibles | No, pero solo si el entorno lo carga (§8) |
+| 3. Hook local `PreToolUse` | `.claude/settings.json` y `.claude/hooks/guard.py` | Bloquea antes de ejecutar las operaciones prohibidas y pide confirmación en las sensibles | No. En la nube lo carga el script de inicio del entorno (§9) |
 | 4. Revisión independiente | Subagente de solo lectura | Errores y desviaciones del alcance antes de marcar el PR como listo | Sí |
 
 Ninguna protección crítica depende solo del hook. Lo que toca los datos, la firma, los secretos y el esquema
@@ -88,7 +88,7 @@ pide cuando llega a esa etapa, con una tarjeta de decisión. Mientras espera, si
 - **Rutas de almacenamiento:** `KiraDataLayer.android.kt`, `KiraDataLayer.ios.kt`, `KiraDatabase.FILE_NAME`
   y el nombre del archivo de preferencias.
 - **Las propias protecciones:** `CLAUDE.md`, este documento, `.github/workflows/guards.yml`,
-  `.github/scripts/guards.py`, sus pruebas y las del hook (`test_guards.py`, `test_hook.py`), `.github/scripts/count_tests.py`, `buildSrc/` y `.claude/`.
+  `.github/scripts/guards.py`, sus pruebas y las del hook (`test_guards.py`, `test_hook.py`, `hook_corpus.json`), `.github/scripts/count_tests.py`, `buildSrc/` y `.claude/` (incluido `.claude/hooks/mode`).
 - **Modificar o sustituir un ADR anterior.** Añadir uno nuevo no cuenta.
 
 Lo que `CLAUDE.md` llama "Prohibido siempre" sigue prohibido **incluso con autorización**, y `guards.yml` no
@@ -182,24 +182,65 @@ La huella esperada es pública (aparece en el resumen de cada run de `android.ym
 y está escrita como constante en `guards.yml`. El job no tiene acceso a la clave ni a ningún secreto: solo descarga el APK ya
 firmado. Cambiar esa constante es un cambio de protecciones (G2).
 
-## 9. Hook local `PreToolUse`
+## 9. Vigilante local (hook `PreToolUse`)
 
-Se valida antes de depender de él, en tres fases y siempre en una rama, nunca en `main`:
+Programa que Claude Code ejecuta antes de cada comando o edición: `.claude/hooks/guard.py`. Decide entre
+dejar pasar, **bloquear** (lo prohibido) o **preguntar al autor en el hilo** (lo que necesita su
+autorización), según la matriz de §4. Analiza cada comando por partes (programa y argumentos), así que un
+mensaje de commit o un `echo` que mencionan `git push --force` no cuentan como push. Usa la misma lista de
+archivos protegidos que `guards.py`. Si falla, deja pasar (falla abierto) y lo registra.
 
-1. **Observar:** deja pasar todo y registra en `/tmp/kira-hook.log` lo que habría decidido.
-2. **Centinelas:** solo bloquea `echo kira-hook-probe-deny` y pide confirmación en `echo kira-hook-probe-ask`,
-   dos comandos inofensivos.
-3. **Aplicar:** activa las reglas reales. Solo si las fases 1 y 2 salieron bien.
+**Cómo se carga.**
 
-El modo activo está en `.claude/settings.json` (argumento `--mode` de `.claude/hooks/guard.py`). Las reglas
-tienen pruebas en `.github/scripts/test_hook.py`. El resultado de la validación, con su evidencia, queda en la
-sección "Validación del hook" del ADR-018.
+- **En la nube:** los hilos empiezan en `/home/user`, fuera del repositorio, y no leen `.claude/settings.json`
+  del proyecto. Por eso el script de inicio del entorno de la nube (aprobado por el autor el 11 de diciembre de
+  2026) lo registra en la configuración de usuario (`~/.claude/settings.json`) con la ruta absoluta del
+  repositorio. Si la sesión no tiene el repositorio `kira`, no hace nada.
+- **En un computador:** `.claude/settings.json` del proyecto lo registra cuando Claude Code se abre en la
+  carpeta del repositorio.
 
-**Estado actual: modo observar.** Una sesión de Claude Code solo carga los hooks al iniciarse, y las sesiones
-nuevas arrancan en `main`, así que la validación en el entorno solo puede empezar después de fusionar. Al
-iniciar la primera sesión en `main` con el hook, Claude revisa `/tmp/kira-hook.log` y anota el resultado. Pasar
-de fase (`sentinels`, después `enforce`) es un cambio de protecciones: necesita autorización expresa y un PR. Si
-el hook no funciona en el entorno, se retira y el protocolo sigue con las otras tres capas.
+**Modo**, de mayor a menor prioridad:
+
+1. `KIRA_HOOK_MODE=observe` (u `off`) en las variables del entorno de la nube: **interruptor de emergencia**.
+   Solo puede bajar a observación, nunca subir. El autor lo pone en la configuración del entorno en claude.ai,
+   sin PR. Claude no puede cambiar esa configuración sin que el autor apruebe la tarjeta que la plataforma le
+   muestra.
+2. El archivo `.claude/hooks/mode` del repositorio: `observe`, `sentinels` o `enforce`. Cambiarlo es un cambio
+   de protecciones (G2). En modo `enforce`, el vigilante bloquea las escrituras en `.claude/` hechas con los
+   programas de terminal que reconoce (`>`, `sed -i`, `cp`, `mv`, `rm`, `tee`…) y pregunta en las ediciones
+   normales.
+3. El argumento `--mode` del registro (siempre `observe`).
+
+**Registro.** Cada decisión se anota en `/tmp/kira-hook.log`, que se pierde al cerrarse el contenedor. Al
+terminar una sesión de trabajo, Claude copia en la carta de fase o en el hilo el resumen de
+`python3 .claude/hooks/guard.py --summary`.
+
+**Límites conocidos.** Siempre habrá formas de escribir un comando que no reconoce: código dentro de
+`python3 -c`, sustituciones complejas o la API GraphQL de GitHub (bloqueada por el proxy del entorno). Por eso
+es una ayuda contra errores y no la barrera principal: lo que importa lo detectan también `guards.yml` y la
+huella de firma en `main`. Con el vigilante en `observe` o `sentinels`, forzar un push o fusionar siguen
+dependiendo solo de la norma y de la detección posterior (§4.2).
+
+**Pruebas.** `.github/scripts/test_hook.py` y el corpus `.github/scripts/hook_corpus.json` (comandos y
+ediciones del trabajo diario con la decisión esperada en modo `enforce`). Se ejecutan en `guard-tests`. Toda
+regla nueva se prueba contra el corpus. Ningún comando rutinario del corpus puede quedar bloqueado.
+
+**Activación gradual** (plan "KIRA: plan para activar el vigilante local", aprobado el 11 de diciembre de 2026):
+
+| Etapa | Modo | Estado |
+| --- | --- | --- |
+| 0. Comprobar la carga en un hilo nuevo | `observe` | Superada el 11 de diciembre: 6 de 6 acciones registradas, sin bloqueos |
+| 1. Corregir reglas, corpus, interruptor y resumen | `observe` | Este PR |
+| 2. Centinelas | `sentinels` | Pendiente de autorización |
+| 3. Preventivo | `enforce` | Pendiente de autorización |
+
+Cada cambio de etapa es un PR con la etiqueta `sensible-autorizado`, y solo afecta a las sesiones que empiecen
+después de fusionarlo. Para volver atrás: el interruptor de emergencia (inmediato para las sesiones nuevas), un
+PR que vuelva `mode` a `observe`, o un PR que retire el registro.
+
+**Vuelta a observación sin discusión** si hay dos falsos positivos en una sesión, si un bloqueo impide un paso
+ya autorizado o si el vigilante falla (errores, tiempos agotados). Nada crítico depende del vigilante: las
+guardas del servidor siguen siendo la barrera principal.
 
 ## 10. Limitaciones conocidas
 

@@ -58,6 +58,7 @@ PROTECTION_FILES = {
     ".github/scripts/guards.py",
     ".github/scripts/test_guards.py",
     ".github/scripts/test_hook.py",
+    ".github/scripts/hook_corpus.json",
     ".github/scripts/count_tests.py",
     ".github/scripts/find_simulator.py",
     ".github/workflows/multiplatform.yml",
