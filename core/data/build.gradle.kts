@@ -51,6 +51,9 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.androidx.sqlite.framework)
         }
+        iosMain.dependencies {
+            implementation(libs.androidx.sqlite.bundled)
+        }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
