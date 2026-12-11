@@ -202,3 +202,32 @@ Registro breve de decisiones de arquitectura. Cada entrada indica contexto, deci
   completa. No hay todavía aplicación iOS, proyecto Xcode, interfaz compartida ni pruebas en un
   dispositivo físico.
 
+
+## ADR-018 · Protocolo de desarrollo autónomo supervisado
+
+- **Contexto:** hasta ahora Claude Code pedía autorización para cada etapa y para muchos pasos rutinarios. El
+  autor quiere autonomía real dentro de límites claros, sin perder el control de lo sensible. Aprobado el 11 de
+  diciembre de 2026 (decisiones A1 a A7 de "KIRA Autonomous Development Protocol", versión 2).
+- **Decisión:** se adopta [`DEV_PROTOCOL.md`](DEV_PROTOCOL.md), con cuatro capas:
+  1. **Guardas del servidor** (`.github/workflows/guards.yml`, `.github/scripts/guards.py`): en cada PR,
+     G1 (prohibido siempre, sin excepción), G2 (cambios sensibles, solo con la etiqueta `sensible-autorizado`)
+     y G3 (coherencia de Room); en `main`, las mismas guardas como alarma y la comparación exacta de la huella
+     del APK firmado con la constante pública `EXPECTED_SIGNING_SHA256`. Sin secretos y con permisos de lectura.
+  2. **Reglas escritas:** `CLAUDE.md`, `DEV_PROTOCOL.md` y una **carta por fase** (`docs/phases/`). Aprobar la
+     carta autoriza la fase y todas sus etapas (cambio A1 en `CLAUDE.md`).
+  3. **Hook local `PreToolUse`**, solo si se valida antes en el entorno, sin riesgo y en tres fases (observar,
+     centinelas, aplicar). Nunca es la única barrera de nada crítico.
+  4. **Revisor independiente:** un subagente de solo lectura; el agente principal resuelve cada hallazgo.
+- **Lo que no cambia:** una carta aprobada no sustituye la autorización expresa para firma, secretos, esquema de
+  Room, migraciones, rutas de almacenamiento, las propias protecciones ni la modificación de un ADR anterior.
+  Fusionar en `main` sigue siendo decisión del autor. "Prohibido siempre" no admite excepción. `android.yml`,
+  `multiplatform.yml`, la firma y los secretos no se tocan.
+- **Numeración:** este ADR ocupa el número 018. El ADR de la interfaz compartida de la Fase 2A-ter, que su
+  propuesta llamaba ADR-018, pasa a ser el **ADR-019** (A7).
+- **Consecuencias:** menos interrupciones para el autor y un registro completo por fase en el repositorio. Se
+  puede deshacer con un PR que revierta estos archivos. Limitaciones: Claude usa la misma cuenta de GitHub que
+  el autor, así que la etiqueta no es una barrera criptográfica; `main` no tiene protección de rama
+  (repositorio privado sin GitHub Pro), por lo que las guardas de `main` detectan después en lugar de impedir;
+  `signing-fingerprint` usa `workflow_run`, que solo funciona desde la rama por defecto, y se verifica en el
+  primer run de `main` después de fusionar.
+- **Validación del hook:** pendiente (se completa en el mismo PR que introduce este ADR).
