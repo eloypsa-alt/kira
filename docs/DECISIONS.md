@@ -146,12 +146,59 @@ Registro breve de decisiones de arquitectura. Cada entrada indica contexto, deci
 - **Por etapas:**
   1. PR 3 (este ajuste): el código de dominio y datos deja de depender de APIs exclusivas de Java o
      Android, salvo la apertura de archivos. Los módulos siguen compilándose para Android y JVM.
-  2. PR 2A-bis, antes del 2B: módulos con el plugin multiplataforma
-     (`com.android.kotlin.multiplatform.library`), destinos iOS, `@ConstructedBy` en la base de
-     datos, sistema de diseño y textos en Compose Resources, proyecto Xcode y un workflow de macOS
-     separado del de Android y de la firma.
-  3. PR 2B: las pantallas se escriben una vez, en el módulo de interfaz común.
+  2. PR 2A-bis: `:core:domain` y `:core:data` pasan al plugin multiplataforma
+     (`com.android.kotlin.multiplatform.library`) con destinos Android, `iosArm64` e
+     `iosSimulatorArm64`, y un workflow `multiplatform.yml` separado (detalle en ADR-017). La
+     aplicación Android y su firma no cambian.
+  3. PR 2A-ter, antes del 2B: estudio e implementación de la interfaz compartida (sistema de
+     diseño y textos en Compose Multiplatform y Compose Resources, proyecto Xcode con el marco
+     SwiftUI). Se decide en su propio PR.
+  4. PR 2B: las pantallas se escriben una vez, en el módulo de interfaz común.
 - **Se mantiene:** ADR-001 a ADR-015, inyección manual (ADR-011), KSP solo para Room (ADR-012), la
   firma estable de Android y su workflow.
+- **Versión mínima prevista de iOS:** 18.0 para la futura aplicación. Las pruebas de la CI se
+  ejecutan en el simulador iPhone 16 con iOS 18.6 (Xcode 16.4).
 - **Requisitos externos para iOS:** compilar necesita macOS (un runner macOS de GitHub Actions) e
   instalar en un iPhone necesita una cuenta del Apple Developer Program.
+
+## ADR-017 · Estructura multiplataforma de los módulos de dominio y datos (PR 2A-bis)
+
+- **Contexto:** ADR-016 fija Kotlin Multiplatform. Este ADR describe cómo quedan los módulos
+  compartidos y qué se verifica en cada plataforma.
+- **Plugins:** `org.jetbrains.kotlin.multiplatform`, `com.android.kotlin.multiplatform.library`
+  y `com.android.lint` (este último da la tarea `lintAndroidMain`, que el plugin KMP no crea).
+  `:core:data` añade KSP y el plugin `androidx.room3`. `:app` y `:core:designsystem` no cambian.
+- **Source sets:**
+  - `:core:domain`: todo en `commonMain`; pruebas en `commonTest` con `kotlin.test`.
+  - `:core:data`: entidades, DAOs, mapeadores, repositorios, migraciones, semilla, `KiraDataLayer`
+    y la configuración común de Room (`buildKira`) en `commonMain`. `androidMain` e `iosMain`
+    solo eligen el driver y las rutas. Las pruebas Robolectric están en `androidHostTest`; las
+    pruebas reales de iOS, en `iosTest`. `withHostTest` incluye `commonTest`, así que las pruebas
+    comunes corren en Android y en iOS.
+- **Room y KSP:** `@ConstructedBy(KiraDatabaseConstructor::class)`; el compilador de Room se aplica
+  a `kspAndroid`, `kspIosArm64` y `kspIosSimulatorArm64`. El esquema sigue en
+  `core/data/schemas` (v1, `identityHash` 6c8a94bd4d8d4a8e5a24f48b9a41dddf) y se añade solo a los
+  assets de las pruebas de host para `MigrationTestHelper`. No hay `fallbackToDestructiveMigration`
+  ni ninguna opción que borre o recree datos.
+- **Drivers y rutas:**
+  - Android: `AndroidSQLiteDriver`; `getDatabasePath("kira.db")` y
+    `files/datastore/kira_preferences.preferences_pb`, las mismas rutas de la fase 2A.
+  - iOS: `BundledSQLiteDriver`; `Library/Application Support/kira.db` y
+    `Library/Application Support/kira_preferences.preferences_pb`. Application Support es privada
+    de la app, no aparece en la app Archivos y entra en la copia de seguridad.
+- **DataStore:** `PreferenceDataStoreFactory.createWithPath` (Okio) en código común. Se declaran
+  explícitamente `datastore-core` 1.3.0 y `okio` 3.17.0, porque el código común usa sus tipos
+  (`DataStore`, `Path`, `okio.IOException`), aunque `datastore-preferences-core` ya los expone.
+- **Alias verificables:** en los módulos KMP, `testDebugUnitTest` y `lintDebug` ejecutan
+  `testAndroidHostTest` y `lintAndroidMain`, y fallan si se ejecutaron menos pruebas de las
+  esperadas (dominio 9, datos 13) o si no hay informe de lint. Imprimen `KIRA_TEST_COUNT`.
+- **CI:** `android.yml` y la firma no cambian. `multiplatform.yml`, sin secretos ni APK:
+  - Linux: compila dominio y datos (incluido KSP y las pruebas) para `iosArm64` e
+    `iosSimulatorArm64`.
+  - macOS (`macos-15`, Apple Silicon): exige arm64, Xcode 16.4 y el simulador iPhone 16 con iOS
+    18.6, y falla con un mensaje claro si falta alguno; ejecuta `iosSimulatorArm64Test`, comprueba
+    el recuento (dominio 9, datos 7) y publica los informes.
+- **Límite:** compilar y probar los módulos en el simulador no equivale a compatibilidad iOS
+  completa. No hay todavía aplicación iOS, proyecto Xcode, interfaz compartida ni pruebas en un
+  dispositivo físico.
+

@@ -2,6 +2,7 @@ package app.kira.android.di
 
 import android.content.Context
 import app.kira.core.data.KiraDataLayer
+import app.kira.core.data.inMemory
 import app.kira.core.domain.common.IdGenerator
 import java.io.File
 import kotlinx.datetime.TimeZone

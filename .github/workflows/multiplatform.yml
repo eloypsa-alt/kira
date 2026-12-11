@@ -1,0 +1,117 @@
+name: Multiplatform CI
+
+# Separate from android.yml (Android tests, lint, APKs and the stable signature), which this
+# workflow never touches. No secrets, no signing, no APK (ADR-017).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Minimum number of tests that must EXECUTE on the iOS simulator, per module.
+  KIRA_EXPECTED_IOS_TESTS: "core/domain=9,core/data=7"
+
+jobs:
+  ios-compile:
+    name: iOS compile (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Accept SDK licences
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Cache Kotlin/Native toolchain
+        uses: actions/cache@v4
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+
+      # Compiles the shared code (and, for :core:data, Room's KSP output) to iOS klibs.
+      # Test sources are compiled too, so Native-only errors (such as illegal
+      # characters in test names) show up here. Linking and running Apple binaries is not possible on Linux: that is the macOS job.
+      - name: Compile for iosArm64 and iosSimulatorArm64
+        run: >
+          ./gradlew --stacktrace
+          :core:domain:compileKotlinIosArm64
+          :core:domain:compileKotlinIosSimulatorArm64
+          :core:domain:compileTestKotlinIosSimulatorArm64
+          :core:data:compileKotlinIosArm64
+          :core:data:compileKotlinIosSimulatorArm64
+          :core:data:compileTestKotlinIosSimulatorArm64
+
+  ios-tests:
+    name: iOS simulator tests (macOS)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Require an ARM64 runner
+        run: |
+          ARCH="$(uname -m)"
+          echo "Runner architecture: $ARCH"
+          if [ "$ARCH" != "arm64" ]; then
+            echo "::error::iosSimulatorArm64Test needs an Apple Silicon (arm64) runner, got $ARCH."
+            exit 1
+          fi
+
+      - name: Select Xcode 16.4
+        run: |
+          XCODE_APP="/Applications/Xcode_16.4.app"
+          if [ ! -d "$XCODE_APP" ]; then
+            echo "::error::Xcode 16.4 is not installed on this image. Available:"
+            ls -d /Applications/Xcode*.app
+            exit 1
+          fi
+          sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+          xcodebuild -version
+
+      - name: Find an iPhone 16 simulator with iOS 18.6
+        run: python3 .github/scripts/find_simulator.py "iPhone 16" "18.6" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Accept SDK licences
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Cache Kotlin/Native toolchain
+        uses: actions/cache@v4
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/libs.versions.toml') }}
+
+      - name: Run tests on the iOS simulator
+        run: >
+          ./gradlew --stacktrace
+          -Pkira.iosSimulatorId="$KIRA_IOS_SIMULATOR_ID"
+          :core:domain:iosSimulatorArm64Test
+          :core:data:iosSimulatorArm64Test
+
+      - name: Check that the expected tests ran
+        run: python3 .github/scripts/count_tests.py iosSimulatorArm64Test "$KIRA_EXPECTED_IOS_TESTS"
+
+      - name: Upload iOS test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-test-reports
+          path: |
+            **/build/reports/tests/iosSimulatorArm64Test/
+            **/build/test-results/iosSimulatorArm64Test/
+          if-no-files-found: warn

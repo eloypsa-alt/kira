@@ -4,6 +4,7 @@ import android.app.Application
 import app.kira.android.di.AppContainer
 import app.kira.android.di.DefaultAppContainer
 import app.kira.core.data.KiraDataLayer
+import app.kira.core.data.create
 
 /** Owns the single application container for the whole process (ADR-011). */
 class KiraApplication : Application() {
