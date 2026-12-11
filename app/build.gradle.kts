@@ -97,7 +97,7 @@ roborazzi {
 }
 
 // Android dependency baseline (Phase 2A-ter): the shared UI must not change the versions of
-// Compose, Navigation, Lifecycle or SavedState that the Android app resolves today.
+// Compose, Navigation, Lifecycle or SavedState (androidx) that the Android app resolves today.
 // ./gradlew :app:checkAndroidDependencyBaseline            compares and fails on any change
 // ./gradlew :app:checkAndroidDependencyBaseline -PupdateBaseline   rewrites the baseline file
 val dependencyBaselineFile = rootProject.layout.projectDirectory
@@ -112,11 +112,13 @@ tasks.register("checkAndroidDependencyBaseline") {
         .flatMap { it.incoming.resolutionResult.rootComponent }
     val update = updateDependencyBaseline
     doLast {
-        val watched = listOf(
-            "androidx.compose", "androidx.navigation", "androidx.lifecycle",
-            "androidx.savedstate", "org.jetbrains.compose", "org.jetbrains.androidx",
-        )
+        val watched = listOf("androidx.compose", "androidx.navigation", "androidx.lifecycle", "androidx.savedstate")
+        // The org.jetbrains.compose / org.jetbrains.androidx artifacts publish, for Android, empty
+        // stubs that point to the androidx ones; only components-resources carries code. They are
+        // listed in the log for the stage report, not compared.
+        val jetbrains = listOf("org.jetbrains.compose", "org.jetbrains.androidx")
         val seen = sortedSetOf<String>()
+        val jetbrainsSeen = sortedSetOf<String>()
         val queue = ArrayDeque(listOf(root.get()))
         val visited = mutableSetOf<String>()
         while (queue.isNotEmpty()) {
@@ -126,10 +128,14 @@ tasks.register("checkAndroidDependencyBaseline") {
             if (id != null && watched.any { id.group == it || id.group.startsWith("$it.") }) {
                 seen += "${id.group}:${id.name}:${id.version}"
             }
+            if (id != null && jetbrains.any { id.group == it || id.group.startsWith("$it.") }) {
+                jetbrainsSeen += "${id.group}:${id.name}:${id.version}"
+            }
             component.dependencies
                 .filterIsInstance<org.gradle.api.artifacts.result.ResolvedDependencyResult>()
                 .forEach { queue.addLast(it.selected) }
         }
+        jetbrainsSeen.forEach { logger.lifecycle("KIRA_JETBRAINS_ON_ANDROID $it") }
         val current = seen.joinToString("\n", postfix = "\n")
         if (update) {
             baseline.parentFile.mkdirs()

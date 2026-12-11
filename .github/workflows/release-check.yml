@@ -55,7 +55,7 @@ jobs:
       - name: Check APK contents (Manrope and the 76 texts)
         run: |
           python3 .github/scripts/check_apk.py app/build/outputs/apk/release/app-release-unsigned.apk \
-            --font core/designsystem/src/main/res/font/manrope.ttf \
+            --font core/designsystem/src/commonMain/composeResources/font/manrope.ttf \
             --strings .github/scripts/apk_strings.json | tee -a "$GITHUB_STEP_SUMMARY"
 
       # A throwaway key created inside this job, only so the emulator accepts the APK. It is not

@@ -9,10 +9,12 @@ import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.runtime.staticCompositionLocalOf
 
 val LocalKiraColors = staticCompositionLocalOf { KiraDarkColors }
-val LocalKiraTypography = staticCompositionLocalOf { KiraTypography() }
+val LocalKiraTypography = staticCompositionLocalOf { kiraTypography(FontFamily.Default) }
 val LocalKiraSpacing = staticCompositionLocalOf { KiraSpacing() }
 val LocalKiraShapes = staticCompositionLocalOf { KiraShapes() }
 val LocalKiraMotion = staticCompositionLocalOf { KiraMotion() }
@@ -30,6 +32,8 @@ fun KiraTheme(
     content: @Composable () -> Unit,
 ) {
     val colors = KiraDarkColors
+    val fontFamily = manropeFontFamily()
+    val typography = remember(fontFamily) { kiraTypography(fontFamily) }
     val materialScheme = darkColorScheme(
         primary = colors.accent,
         onPrimary = colors.onAccent,
@@ -44,7 +48,7 @@ fun KiraTheme(
     MaterialTheme(colorScheme = materialScheme) {
         CompositionLocalProvider(
             LocalKiraColors provides colors,
-            LocalKiraTypography provides KiraTypography(),
+            LocalKiraTypography provides typography,
             LocalKiraSpacing provides KiraSpacing(),
             LocalKiraShapes provides KiraShapes(),
             LocalKiraMotion provides motion,

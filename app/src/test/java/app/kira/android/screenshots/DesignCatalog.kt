@@ -45,7 +45,6 @@ import app.kira.core.designsystem.illustration.KiraSparkle
 import app.kira.core.designsystem.illustration.KiraSpiral
 import app.kira.core.designsystem.illustration.KiraStar
 import app.kira.core.designsystem.theme.KiraTheme
-import app.kira.core.designsystem.theme.Manrope
 
 /**
  * Test-only catalog: the five Manrope weights, the type scale, the ten components in their
@@ -65,7 +64,7 @@ fun DesignCatalog() {
         ).forEach { weight ->
             BasicText(
                 "Manrope ${weight.weight} · Keep. Guarda. Anote.",
-                style = TextStyle(fontFamily = Manrope, fontWeight = weight, fontSize = 16.sp, color = colors.onBackground),
+                style = TextStyle(fontFamily = type.body.fontFamily, fontWeight = weight, fontSize = 16.sp, color = colors.onBackground),
             )
         }
         KiraHairline()

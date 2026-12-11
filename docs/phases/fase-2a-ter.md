@@ -137,7 +137,7 @@ Claude los pide al llegar a la etapa, con una tarjeta de decisión. El autor la 
 
 | Cambio exacto | Categoría | Etapa | Concedida (fecha) |
 | --- | --- | --- | --- |
-| 1. `.github/workflows/multiplatform.yml`: añadir `core/designsystem` y `shared` a `KIRA_EXPECTED_IOS_TESTS` con su recuento real, y en la etapa 4 compilar `iosApp` sin firmar, abrirla en el simulador y guardar capturas. No toca firma ni secretos | Protecciones | 1, 3 y 4 | |
+| 1. `.github/workflows/multiplatform.yml`: añadir `core/designsystem` y `shared` a `KIRA_EXPECTED_IOS_TESTS` con su recuento real, y en la etapa 4 compilar `iosApp` sin firmar, abrirla en el simulador y guardar capturas. No toca firma ni secretos | Protecciones | 1, 3 y 4 | 2026-12-11 21:38 UTC (tarjeta de decisión) |
 | 2. `core/data/src/iosMain/.../KiraDataLayer.ios.kt`: hacer pública la creación de la capa de datos en una carpeta dada (`KiraDataLayer.create(directory)`) para las pruebas de iOS. No cambia rutas, nombres de archivo ni el comportamiento de `create()` | Rutas de almacenamiento | 4 | |
 
 Como todas van en el mismo PR, la etiqueta se pone una sola vez, cuando el autor conceda la primera. Las demás se
@@ -152,6 +152,8 @@ conceden igualmente por separado, con su tarjeta.
 | 2026-12-11 | El recorrido del emulador usa `uiautomator` desde un script (`walk_app.py`), sin pruebas instrumentadas | Prueba el APK de release tal cual, con R8, sin compilar un APK de pruebas aparte | Pruebas instrumentadas sobre `release`, que obligan a cambiar `testBuildType` |
 | 2026-12-11 | `release-check.yml` también se ejecuta cuando cambian sus propios scripts (`check_apk.py`, `apk_strings.json` y `walk_app.py`) | Forman parte del propio control (condición D7: "el propio workflow") | — |
 | 2026-12-11 | `check_apk.py` busca Manrope por su SHA-256, no por su nombre | R8 acorta las rutas de los recursos (hoy la fuente está en `res/-z.ttf`) | Buscar `manrope.ttf` por nombre |
+| 2026-12-11 | El autor revisó las 10 capturas de referencia (21:38 UTC: "me encanta") | Puerta de la etapa 0 | — |
+| 2026-12-11 | Idea del autor de iconos animados queda **fuera de esta fase**, como propuesta para una fase posterior que él debe autorizar | Esta fase exige que Android no cambie ni un píxel | Incluirla ahora |
 
 ## Revisión independiente
 
