@@ -12,3 +12,6 @@ build/
 *.keystore
 *.jks
 .kotlin/
+
+# Python
+__pycache__/
