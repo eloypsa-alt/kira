@@ -29,18 +29,25 @@ KIRA es un proyecto de desarrollo **a largo plazo**, por fases (1 a 9). Trabaja 
 - **Memo (ChatGPT)** hace revisiones técnicas independientes y detecta problemas. Sus observaciones se
   registran en `docs/MEMO_REVIEWS.md` y se responden punto por punto.
 
+## Prohibido siempre (ni siquiera con autorización)
+
+- Migraciones destructivas: `fallbackToDestructiveMigration`, `allowDataLossOnRecovery` o cualquier opción
+  que borre o recree datos (ADR-013, ADR-017).
+- Cambiar el esquema de datos sin versión nueva exportada en `core/data/schemas/`, migración y prueba de que
+  los datos sobreviven (ADR-013). Un esquema ya publicado (v1 y su `identityHash`) no se modifica.
+
 ## Nunca sin autorización explícita del autor
 
 - Fusionar un PR.
 - Iniciar una fase o etapa nueva. Fusionar y empezar son autorizaciones separadas.
 - Acciones irreversibles: borrar ramas, forzar push, reescribir historia, tocar secretos.
 - Cambiar la firma Android: `signingConfigs`, `applicationId`, la clave, los secretos o `android.yml`.
-- Cambiar el esquema de datos sin versión nueva, migración y prueba, o introducir cualquier opción destructiva.
+- Cambiar el esquema de datos, siempre cumpliendo lo que exige "Prohibido siempre".
 
 ## Forma de trabajo
 
-- Primero un **plan técnico** con las decisiones a aprobar; después la rama (`fase-N/<tema>`, `ci/<tema>`,
-  `docs/<tema>`).
+- Primero un **plan técnico** con las decisiones a aprobar; después la rama (`fase-N/<tema>` o `ci/<tema>`,
+  como en los PR anteriores).
 - **Un commit por paso**, con la CI en verde antes del siguiente. Informa con los **recuentos reales** de la CI.
 - Cada decisión de arquitectura: un ADR nuevo en `docs/DECISIONS.md`. En cada PR, actualiza `README.md` si
   cambia el estado y `docs/KIRA_CONTEXT.md` siempre que cambien estado o decisiones.
