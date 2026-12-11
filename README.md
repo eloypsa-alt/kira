@@ -43,6 +43,8 @@ core/designsystem/           Sistema de diseño KIRA (módulo independiente)
   component/                 Componentes propios: texto, botón, panel, barras, filas, estados vacíos
   illustration/              Ilustraciones dibujadas en código: estrellas, corazones, espirales, manchas, iconos
 docs/DECISIONS.md            Decisiones técnicas (ADR)
+docs/DEV_PROTOCOL.md         Protocolo de desarrollo autónomo supervisado (ADR-018)
+docs/phases/                 Cartas de fase (plantilla en TEMPLATE.md)
 licenses/                    Licencias de recursos de terceros (Manrope, SIL OFL 1.1)
 ```
 
@@ -67,3 +69,6 @@ Cada push y cada pull request se compila en GitHub Actions:
   ver `docs/SIGNING.md`).
 - `multiplatform.yml`: compilación iOS en Linux y pruebas en el simulador iPhone 16 con iOS 18.6
   en macOS (informes en `ios-test-reports`).
+- `guards.yml`: guardas del protocolo de desarrollo (prohibido siempre, cambios sensibles con la etiqueta
+  `sensible-autorizado`, coherencia de Room) y, en `main`, comparación exacta de la huella de firma
+  (`docs/DEV_PROTOCOL.md` §8).

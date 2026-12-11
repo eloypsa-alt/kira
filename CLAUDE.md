@@ -28,6 +28,10 @@ KIRA es un proyecto de desarrollo **a largo plazo**, por fases (1 a 9). Trabaja 
 - **Claude Code** programa, modifica el repositorio, ejecuta pruebas, hace commits y abre PR.
 - **Memo (ChatGPT)** hace revisiones técnicas independientes y detecta problemas. Sus observaciones se
   registran en `docs/MEMO_REVIEWS.md` y se responden punto por punto.
+- **Revisor independiente (subagente de Claude Code):** el autor autoriza expresamente que Claude Code lance
+  un subagente **de solo lectura** para revisar cada PR antes de marcarlo como listo
+  ([`docs/DEV_PROTOCOL.md`](docs/DEV_PROTOCOL.md) §7). Sus hallazgos no son una aprobación: Claude Code los
+  evalúa y los resuelve uno a uno.
 
 ## Prohibido siempre (ni siquiera con autorización)
 
@@ -42,14 +46,41 @@ KIRA es un proyecto de desarrollo **a largo plazo**, por fases (1 a 9). Trabaja 
 ## Nunca sin autorización explícita del autor
 
 - Fusionar un PR.
-- Iniciar una fase o etapa nueva. Fusionar y empezar son autorizaciones separadas.
+- Iniciar una fase. Se autoriza aprobando su **carta** (`docs/phases/`); las etapas incluidas en una carta
+  aprobada no necesitan otra autorización. Fusionar y empezar siguen siendo autorizaciones separadas.
 - Acciones irreversibles: borrar ramas, forzar push, reescribir historia, tocar secretos.
-- Cambiar la firma Android: `signingConfigs`, `applicationId`, la clave, los secretos o `android.yml`.
-- Cambiar el esquema de datos, siempre cumpliendo lo que exige "Prohibido siempre".
+- Cambiar la firma Android: `signingConfigs`, `applicationId`, la clave, los secretos, `android.yml` o
+  `docs/SIGNING.md`.
+- Cambiar el esquema de datos o las migraciones, siempre cumpliendo lo que exige "Prohibido siempre".
+- Cambiar las rutas o los nombres de los archivos de almacenamiento (`KiraDataLayer.android.kt`,
+  `KiraDataLayer.ios.kt`, `kira.db`, `kira_preferences`).
+- Cambiar las propias protecciones: este archivo, `docs/DEV_PROTOCOL.md`, `.github/workflows/guards.yml`,
+  `.github/scripts/guards.py` y sus pruebas, `.github/scripts/count_tests.py`, `buildSrc/` y `.claude/`.
+- Modificar o sustituir un ADR anterior (añadir uno nuevo no lo necesita).
+
+Una carta de fase aprobada **no sustituye** ninguna de estas autorizaciones: cada cambio sensible necesita una
+autorización expresa que lo nombre. El autor la marca poniendo en el PR la etiqueta `sensible-autorizado`.
+**Claude Code nunca pone ni quita esa etiqueta.**
+
+## Protocolo de desarrollo autónomo supervisado
+
+Detalle completo en [`docs/DEV_PROTOCOL.md`](docs/DEV_PROTOCOL.md) (ADR-018). En resumen:
+
+- **Dentro de una fase con carta aprobada, trabaja sin pedir permiso** para lo rutinario: rama, commits,
+  pushes, código, pruebas, dependencias listadas en la carta, PR en borrador, corrección de fallos de CI y
+  ADR nuevos. Anota cada decisión en la carta.
+- **Antes de marcar un PR como listo:** CI y `guards.yml` en verde, revisión independiente resuelta y carta
+  actualizada con los recuentos reales de la CI.
+- **Detente** (DEV_PROTOCOL §5) ante un riesgo que la carta no contempla, una guarda o un hook que bloquea,
+  una prueba existente que falla por causas ajenas a la fase, tres intentos fallidos de arreglar la CI, o
+  cualquier indicio de riesgo para los datos, la firma o los secretos. Anota la incidencia y consulta al
+  autor con una tarjeta de decisión en lenguaje sencillo.
+- **El autor no es programador.** Pídele solo las decisiones que le corresponden y explícalas sin jerga.
 
 ## Forma de trabajo
 
-- Primero un **plan técnico** con las decisiones a aprobar; después la rama (`fase-N/<tema>` o `ci/<tema>`,
+- Primero un **plan técnico** con las decisiones a aprobar y, a partir de él, la **carta de fase**
+  ([`docs/phases/TEMPLATE.md`](docs/phases/TEMPLATE.md)); después la rama (`fase-N/<tema>` o `ci/<tema>`,
   como en los PR anteriores).
 - **Cada paso identificable y revisable** por separado (en uno o varios commits, sin un número fijo), con la CI
   en verde antes del siguiente. Informa con los **recuentos reales** de la CI.

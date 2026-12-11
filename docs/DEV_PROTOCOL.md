@@ -1,0 +1,217 @@
+# KIRA · Protocolo de desarrollo autónomo supervisado
+
+> Aprobado por el autor el 11 de diciembre de 2026 (decisiones A1 a A7 del documento "KIRA Autonomous
+> Development Protocol: diagnóstico y propuesta", versión 2). Decisión de arquitectura: ADR-018.
+> `CLAUDE.md` resume las reglas. Este documento las detalla. Si se contradicen, manda `CLAUDE.md`.
+
+## 1. Objetivo
+
+Claude Code investiga, planifica, implementa, prueba, corrige, documenta, hace commits y abre PR **sin pedir
+permiso para cada paso**, siempre dentro de una fase cuya **carta** aprobó el autor. El autor solo interviene en
+las decisiones que de verdad lo requieren: aprobar la carta, fusionar en `main`, los cambios sensibles y las
+paradas.
+
+## 2. Capas de protección, de más a menos fuerte
+
+| Capa | Dónde | Qué protege | Depende de que alguien siga las reglas |
+| --- | --- | --- | --- |
+| 1. Guardas del servidor | `.github/workflows/guards.yml` y `.github/scripts/guards.py` | Lo prohibido siempre, los cambios sensibles sin etiqueta, la coherencia de Room y la huella exacta de firma en `main` | No |
+| 2. Reglas escritas | `CLAUDE.md`, este documento y la carta de cada fase | Alcance, matriz de autonomía, paradas y registro | Sí |
+| 3. Hook local `PreToolUse` | `.claude/settings.json` y `.claude/hooks/guard.py` | Bloquea antes de ejecutar las operaciones prohibidas y pide confirmación en las sensibles | No, pero solo si el entorno lo carga (§8) |
+| 4. Revisión independiente | Subagente de solo lectura | Errores y desviaciones del alcance antes de marcar el PR como listo | Sí |
+
+Ninguna protección crítica depende solo del hook. Lo que toca los datos, la firma, los secretos y el esquema
+también lo frena `guards.yml`, el proxy del entorno o ambos. Hay tres casos en los que, sin el hook, solo quedan
+la norma y la detección posterior, porque el repositorio no tiene protección de rama (§10): fusionar un PR,
+forzar un push y poner la etiqueta `sensible-autorizado`. Ninguno de los tres puede borrar datos de los
+usuarios ni cambiar la firma sin que `main-guards` o `signing-fingerprint` lo detecten en `main`. Las protecciones que ya existían siguen igual: pruebas y recuentos mínimos
+(`android.yml`, `multiplatform.yml`, `buildSrc`), `SchemaExportTest`, `MigrationTest`, la validación del
+`identityHash` al abrir la base y el `.gitignore` de material secreto.
+
+## 3. El ciclo de una fase
+
+1. **Carta de fase.** Claude redacta `docs/phases/<fase>.md` a partir de [`phases/TEMPLATE.md`](phases/TEMPLATE.md)
+   y del plan aprobado. Enumera etapas, archivos y módulos permitidos, dependencias con su versión, pruebas
+   esperadas, criterios de aceptación, lo que queda fuera y las **autorizaciones específicas pendientes**.
+2. **Aprobación.** El autor aprueba la carta. Eso autoriza a empezar la fase y todas sus etapas, pero **no**
+   autoriza ningún cambio sensible (§4.3).
+3. **Implementar y probar.** Claude crea la rama desde `main`, sube la carta como primer commit y avanza por
+   etapas. Compila y ejecuta las pruebas que el entorno permite.
+4. **CI.** Cada etapa termina con `android.yml`, `multiplatform.yml` y `guards.yml` en verde antes de pasar a
+   la siguiente. Si algo falla, Claude busca la causa y la corrige. Puede repetir un job una sola vez, y nunca
+   salta, desactiva ni rebaja pruebas.
+5. **Revisión independiente y PR listo.** El subagente revisor lee el diff (§7). Claude resuelve cada hallazgo,
+   lo anota en la carta y marca el PR como listo.
+6. **Fusión.** Solo con la autorización expresa del autor y el método que indique.
+7. **Comprobación en `main`.** `main-guards` y `signing-fingerprint` deben quedar en verde. Claude lo comprueba
+   y cierra la carta.
+
+## 4. Matriz de autonomía
+
+### 4.1 Claude lo hace solo, dentro de una fase con carta aprobada
+
+| Operación | Condición |
+| --- | --- |
+| Investigar, leer código, buscar documentación y versiones | Siempre, también fuera de una fase |
+| Crear la rama de la fase, hacer commits y pushes en ella | Nunca en `main` ni con `--force` |
+| Editar código, pruebas y documentación | Dentro de los archivos y módulos que lista la carta |
+| Compilar, ejecutar pruebas, lint y scripts locales | Siempre |
+| Añadir las dependencias que lista la carta | Con la versión que indica |
+| Abrir el PR como borrador, actualizarlo y marcarlo como listo | Con la CI y las guardas en verde y la revisión independiente resuelta |
+| Corregir fallos de CI y repetir un job una vez | Encontrando la causa |
+| Decisiones de implementación dentro del alcance | Anotándolas en la carta con su motivo |
+| Escribir un ADR nuevo que documente lo implementado | Si no modifica ni sustituye uno anterior |
+| Lanzar el subagente revisor | De solo lectura, antes de marcar el PR como listo |
+| Dividir una etapa en partes más pequeñas | Sin cambiar el alcance |
+
+### 4.2 Requiere autorización expresa del autor
+
+| Operación | Barrera técnica además de la norma |
+| --- | --- |
+| Aprobar la carta, es decir, iniciar la fase | — |
+| Fusionar en `main`, con el método indicado | Hook (pregunta), cuando esté en modo aplicar. Hoy: norma y detección posterior |
+| Todo lo de §4.3 | `guards.yml` (etiqueta) y, según el caso, la huella exacta en `main` o el hook |
+| Dependencias, archivos o módulos fuera de la carta | Revisión independiente e informe |
+| Borrar ramas, forzar un push, reescribir la historia | Proxy (borrado de ramas) y hook. Forzar un push: hoy solo norma |
+| Servicios externos, datos fuera del dispositivo, publicar o comentar en nombre del autor | Norma |
+
+### 4.3 Lo que una carta de fase no autoriza nunca
+
+Aunque la carta esté aprobada, cada uno de estos cambios necesita una **autorización expresa y específica**
+que nombre el cambio concreto. La carta los enumera como "autorizaciones específicas pendientes" y Claude las
+pide cuando llega a esa etapa, con una tarjeta de decisión. Mientras espera, sigue con lo que no dependa de ellas.
+
+- **Firma:** `android.yml`, `signingConfigs`, `applicationId`, la clave, `docs/SIGNING.md`.
+- **Secretos.**
+- **Esquema de Room y migraciones:** esquema nuevo en `core/data/schemas/`, `KiraDatabase.VERSION`,
+  `KiraDatabase.MIGRATIONS` o archivos de migración.
+- **Rutas de almacenamiento:** `KiraDataLayer.android.kt`, `KiraDataLayer.ios.kt`, `KiraDatabase.FILE_NAME`
+  y el nombre del archivo de preferencias.
+- **Las propias protecciones:** `CLAUDE.md`, este documento, `.github/workflows/guards.yml`,
+  `.github/scripts/guards.py`, sus pruebas y las del hook (`test_guards.py`, `test_hook.py`), `.github/scripts/count_tests.py`, `buildSrc/` y `.claude/`.
+- **Modificar o sustituir un ADR anterior.** Añadir uno nuevo no cuenta.
+
+Lo que `CLAUDE.md` llama "Prohibido siempre" sigue prohibido **incluso con autorización**, y `guards.yml` no
+admite etiqueta ni excepción para ello.
+
+### 4.4 Cómo se registra una autorización específica
+
+1. Claude la pide con una tarjeta de decisión que nombra el cambio exacto, su motivo y sus consecuencias.
+2. El autor la concede y pone en el PR la etiqueta **`sensible-autorizado`**. **Claude nunca pone ni quita esa
+   etiqueta.** Si el autor lo prefiere, puede pedir a Claude que le dé el enlace exacto.
+3. Claude anota la autorización en la carta (tabla "Autorizaciones específicas") con la fecha y el cambio que cubre.
+
+La etiqueta cubre los cambios sensibles del PR en el que se pone, y solo los que se anotaron en la carta.
+
+## 5. Mecanismo de parada
+
+Claude se detiene si ocurre cualquiera de estas cosas:
+
+1. La tarea necesita algo de §4.2 o §4.3 que la carta no autoriza.
+2. Falla una prueba que existía antes de la fase y la causa no está en el código de la fase, o un recuento baja
+   del mínimo.
+3. Falla una guarda de `guards.yml`, o el hook bloquea una operación.
+4. La CI sigue en rojo después de tres intentos de corrección con causas distintas, o el fallo está en un
+   servicio externo.
+5. Un hecho técnico contradice la carta: por ejemplo, una dependencia aprobada no funciona o una prueba demuestra
+   que el plan no es viable.
+6. Cualquier indicio de que los datos de los usuarios, la firma o un secreto podrían verse afectados, aunque no
+   esté en esta lista.
+7. El autor escribe "detente", "para" o "stop".
+
+Al detenerse, Claude:
+
+- No sigue con la parte afectada. El trabajo hecho queda subido en la rama; nada se borra ni se reescribe.
+- Anota la incidencia en la carta: qué pasó, qué evidencia hay y qué opciones ve.
+- Muestra al autor una tarjeta de decisión con dos a cuatro opciones y su recomendación, en lenguaje sencillo.
+- Sigue con lo que no dependa de esa decisión. Si todo depende de ella, espera.
+
+Fuera de estos casos, Claude **no** se detiene a confirmar pasos rutinarios: los hace y los registra.
+
+## 6. Registro de decisiones, pruebas y cambios
+
+| Qué | Dónde | Cuándo |
+| --- | --- | --- |
+| Alcance aprobado y fecha | Carta de fase, al inicio | Primer commit de la fase |
+| Decisiones tomadas sin consultar, con su motivo y la alternativa descartada | Carta, tabla "Decisiones" | Al tomarlas |
+| Cada etapa: commit, recuento de pruebas por plataforma sacado de la CI, enlace al run | Carta, tabla "Etapas" | Cuando termina la CI de la etapa |
+| Fallos de CI y su causa raíz | Carta y mensaje del commit que lo corrige | Al corregirlos |
+| Hallazgos del revisor y su resolución | Carta, tabla "Revisión independiente" | Antes de marcar el PR como listo |
+| Autorizaciones específicas | Carta, tabla "Autorizaciones específicas" | Al concederse |
+| Desviaciones y paradas | Carta, tabla "Incidencias" | Al ocurrir |
+| Decisiones de arquitectura | ADR nuevo en `docs/DECISIONS.md` | En el commit de documentación de la fase |
+| Revisiones de Memo | `docs/MEMO_REVIEWS.md` (sin cambios) | Como define ese documento |
+
+Los recuentos se copian siempre de la CI, nunca de una ejecución local.
+
+## 7. Revisión independiente (subagente)
+
+- **Solo lectura:** se lanza con un tipo de agente sin herramientas de edición ni de escritura (por ejemplo,
+  `Explore` o `Plan`), o con `/code-review` en modo informe. No hace commits, pushes ni comentarios en GitHub.
+- **Independiente:** recibe el diff, la carta y los ADR, pero no el razonamiento del agente principal.
+- **Sus resultados no son una aprobación.** El agente principal evalúa cada hallazgo y lo marca en la carta como
+  **Corregido** (con el commit), **Rechazado** (con el motivo) o **Escalado** (se consulta al autor).
+- Se usa una vez por PR, antes de marcarlo como listo, y otra vez si el PR cambia de forma sustancial después.
+
+## 8. Guardas del servidor (`guards.yml`)
+
+Sin secretos. Permisos de solo lectura (`contents`, `actions`, `pull-requests`). La lógica está en
+`.github/scripts/guards.py` y sus pruebas en `.github/scripts/test_guards.py`.
+
+| Job | Cuándo | Qué comprueba |
+| --- | --- | --- |
+| `guard-tests` | Cada PR y cada push a `main` | Pruebas de `guards.py` y del hook: cada regla falla con su caso |
+| `pr-guards` | Cada PR, también al poner o quitar etiquetas (`pull_request_target`) | G1, G2 y G3 sobre el diff entre la base y la cabeza del PR |
+| `main-guards` | Cada push a `main` | G1, G2 y G3 sobre todos los commits del push. Para G2 lee las etiquetas del PR fusionado que los llevó a `main`. Si falla, `main` ya cambió: es una alarma, y Claude se detiene y avisa |
+| `signing-fingerprint` | Al terminar Android CI en `main` | Descarga `KIRA-apk` de ese run (falla si no existe), exige firma v2 verificada, compara la huella SHA-256 con la esperada carácter a carácter y comprueba el `applicationId` |
+
+- **G1, prohibido siempre (sin excepción):** modificar o borrar un esquema publicado de `core/data/schemas/`;
+  `fallbackToDestructiveMigration`, `allowDataLossOnRecovery` o `exportSchema = false` en código Kotlin (sin
+  contar comentarios); añadir `*.jks`, `*.keystore`, `*.p12`, `*.pfx` o texto con `BEGIN … PRIVATE KEY`.
+- **G2, autorización específica (etiqueta `sensible-autorizado`):** todo lo de §4.3 que se puede detectar en
+  el diff.
+- **G3, coherencia de Room (sin excepción):** `KiraDatabase.VERSION` igual al esquema exportado más alto; si la
+  versión es mayor que 1, hay una migración por cada salto y existe `MigrationTest`.
+
+**Un PR no puede debilitar las guardas que lo revisan:** `pr-guards` usa `pull_request_target`, que ejecuta
+`guards.yml` tal como está en `main`, y tanto `pr-guards` como `main-guards` ejecutan el `guards.py` anterior
+al cambio. Ninguno ejecuta código del PR. Consecuencia: el PR que introduce `guards.yml` no tiene `pr-guards`
+(la base aún no lo tiene) y lo revisa `main-guards` al fusionarse.
+
+La huella esperada es pública (aparece en el resumen de cada run de `android.yml` y en `KIRA_CONTEXT.md` §8.2)
+y está escrita como constante en `guards.yml`. El job no tiene acceso a la clave ni a ningún secreto: solo descarga el APK ya
+firmado. Cambiar esa constante es un cambio de protecciones (G2).
+
+## 9. Hook local `PreToolUse`
+
+Se valida antes de depender de él, en tres fases y siempre en una rama, nunca en `main`:
+
+1. **Observar:** deja pasar todo y registra en `/tmp/kira-hook.log` lo que habría decidido.
+2. **Centinelas:** solo bloquea `echo kira-hook-probe-deny` y pide confirmación en `echo kira-hook-probe-ask`,
+   dos comandos inofensivos.
+3. **Aplicar:** activa las reglas reales. Solo si las fases 1 y 2 salieron bien.
+
+El modo activo está en `.claude/settings.json` (argumento `--mode` de `.claude/hooks/guard.py`). Las reglas
+tienen pruebas en `.github/scripts/test_hook.py`. El resultado de la validación, con su evidencia, queda en la
+sección "Validación del hook" del ADR-018.
+
+**Estado actual: modo observar.** Una sesión de Claude Code solo carga los hooks al iniciarse, y las sesiones
+nuevas arrancan en `main`, así que la validación en el entorno solo puede empezar después de fusionar. Al
+iniciar la primera sesión en `main` con el hook, Claude revisa `/tmp/kira-hook.log` y anota el resultado. Pasar
+de fase (`sentinels`, después `enforce`) es un cambio de protecciones: necesita autorización expresa y un PR. Si
+el hook no funciona en el entorno, se retira y el protocolo sigue con las otras tres capas.
+
+## 10. Limitaciones conocidas
+
+- Claude actúa con la misma cuenta de GitHub que el autor, así que el servidor no distingue quién puso la
+  etiqueta. La etiqueta es una barrera de norma y de hook, no criptográfica.
+- `main` no tiene protección de rama (repositorio privado sin GitHub Pro). Una fusión o un push directo no se
+  impiden en el servidor: `main-guards` y `signing-fingerprint` lo detectan después.
+- `main-guards` lee las etiquetas del PR cuando se ejecuta, no en el momento de la fusión. Si alguien pusiera la
+  etiqueta después de fusionar y repitiera el job, la alarma desaparecería. Repetir ese job sin una causa ajena
+  al contenido (por ejemplo, un fallo de GitHub) también es una decisión del autor.
+- Las comprobaciones de G2 son por archivo y por patrón: detectan los cambios sensibles conocidos, pero no
+  sustituyen a las pruebas existentes (`SchemaExportTest`, `MigrationTest`, validación del `identityHash`) ni a
+  la revisión independiente.
+- Los workflows con `workflow_run` solo se activan desde la rama por defecto. `signing-fingerprint` empieza a
+  funcionar en el primer run de `main` después de fusionar `guards.yml`.

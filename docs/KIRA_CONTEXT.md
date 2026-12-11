@@ -3,8 +3,8 @@
 > **Qué es:** el documento de contexto que permite a una conversación nueva entender KIRA sin el historial de
 > otras conversaciones. Lo leen Claude Code (ver `CLAUDE.md`), Memo y el autor.
 > **Auditoría:** 11 de diciembre de 2026, sobre `main` en `e6ca40a` ("Fase 2A-bis: base Kotlin Multiplatform (#4)").
-> **Última actualización:** 11 de diciembre de 2026, en el PR 5 (correcciones de la revisión técnica H1 a H6 y
-> confirmación del autor sobre la fusión del PR 4).
+> **Última actualización:** 11 de diciembre de 2026, en el PR del protocolo de desarrollo autónomo supervisado
+> (ADR-018, [`DEV_PROTOCOL.md`](DEV_PROTOCOL.md)), sobre `main` en `ef1055a` (PR 5 fusionado).
 >
 > Regla de lectura: lo que aparece aquí como **aprobado** tiene evidencia en el repositorio, en un PR fusionado o
 > en un documento de planificación marcado como aprobado. Lo que no tiene evidencia aparece como **pendiente**,
@@ -190,8 +190,10 @@ Aprobado como planificación el 11 dic (no autoriza a programar):
   etapa 1 debe demostrar `runComposeUiTest` con Robolectric antes de mover pantallas; los objetivos de 48 pruebas
   en Linux y 30 en iOS no cuentan hasta que la CI los demuestre.
 - Etapas: 0 referencias (capturas, línea base de dependencias, `check_apk.py`, `release-check.yml`) ·
-  1 sistema de diseño KMP · 2 fecha y hora comunes · 3 módulo `:shared` · 4 app iOS · 5 documentación (ADR-018).
-- **Falta:** autorización expresa para iniciar la implementación (etapa 0).
+  1 sistema de diseño KMP · 2 fecha y hora comunes · 3 módulo `:shared` · 4 app iOS · 5 documentación (ADR-019;
+  la propuesta lo llamaba ADR-018, número que pasó al protocolo de desarrollo).
+- **Falta:** con el protocolo (ADR-018), redactar la carta de la fase (`docs/phases/`) a partir de este plan y
+  que el autor la apruebe. Esa aprobación autoriza el inicio y todas las etapas, pero no los cambios sensibles.
 
 ---
 
@@ -203,7 +205,8 @@ Aprobado como planificación el 11 dic (no autoriza a programar):
 | #2 | Firma estable del APK con GitHub Actions Secrets | `ci/firma-estable` | Fusionado | eloypsa-alt | 2026-12-10 07:18 |
 | #3 | Fase 2A: infraestructura de datos local | `fase-2/datos-locales-espacios` | Fusionado | eloypsa-alt | 2026-12-11 11:02 |
 | #4 | Fase 2A-bis: base Kotlin Multiplatform | `fase-2/multiplataforma` | **Fusionado** | eloypsa-alt | **2026-12-11 15:35** |
-| #5 | Documentación: contexto del proyecto, instrucciones y registro de revisiones | `docs/contexto-proyecto` | **Abierto** en esta actualización; pendiente de la revisión de Memo y de la autorización del autor | — | — |
+| #5 | Documentación: contexto del proyecto, instrucciones y registro de revisiones | `docs/contexto-proyecto` | **Fusionado** (Squash and merge, `ef1055a`, autorizado por el autor) | eloypsa-alt | **2026-12-11 16:51** |
+| #6 | Protocolo de desarrollo autónomo supervisado | `ci/protocolo-autonomo` | **Abierto** en esta actualización | — | — |
 
 - Esta tabla describe el estado en la fecha de la última actualización. El PR que contiene este documento no
   puede registrar su propia fusión: si el PR 5 se fusiona, el siguiente PR que actualice este documento
@@ -213,8 +216,9 @@ Aprobado como planificación el 11 dic (no autoriza a programar):
   El autor confirmó después, durante la revisión del PR 5, que autorizó esa fusión. No había constancia escrita
   previa de la autorización: la confirmación es posterior a la fusión. La propuesta de la 2A-ter, escrita antes,
   todavía dice que "el PR 4 todavía no está fusionado"; ese texto quedó desactualizado.
-- Ramas remotas que siguen existiendo: las 4 de los PR ya fusionados, `prueba/room3` (experimento de Room 3,
-  commit `4a490e7`, no fusionado directamente) y `docs/contexto-proyecto` (PR 5). No hay decisión sobre
+- Ramas remotas que siguen existiendo: las 5 de los PR ya fusionados (incluida `docs/contexto-proyecto`, del
+  PR 5), `prueba/room3` (experimento de Room 3, commit `4a490e7`, no fusionado directamente) y
+  `ci/protocolo-autonomo`. No hay decisión sobre
   limpiarlas.
 
 ---
@@ -227,6 +231,7 @@ Aprobado como planificación el 11 dic (no autoriza a programar):
 | --- | --- | --- |
 | `android.yml` ("Android CI") | push a `main`, pull_request, manual | Pruebas JVM + Robolectric (`testDebugUnitTest`), lint, APK debug (`KIRA-debug-apk`), comprueba los 4 secretos por nombre, release firmado (artefacto `KIRA-apk`), verifica la firma y muestra la huella SHA-256 en el resumen del run, informes |
 | `multiplatform.yml` ("Multiplatform CI") | push a `main`, pull_request, manual | Linux: compila dominio y datos (y sus pruebas) para iOS. macOS 15 arm64, Xcode 16.4, iPhone 16 con iOS 18.6: `iosSimulatorArm64Test`, comprueba el recuento, publica `ios-test-reports`. Sin secretos ni APK |
+| `guards.yml` ("Guards", ADR-018) | pull_request (incluidas etiquetas), push a `main`, fin de Android CI en `main` | Guardas G1 (prohibido siempre), G2 (cambios sensibles con la etiqueta `sensible-autorizado`) y G3 (coherencia de Room). En `main`, compara la huella del APK firmado con la esperada carácter a carácter. Sin secretos |
 
 Recuento de pruebas actual (CI): **Linux 34** (dominio 9, datos 13, app 12) · **Simulador iOS 16** (dominio 9,
 datos 7). Los alias `testDebugUnitTest` y `lintDebug` de los módulos KMP fallan si se ejecutan menos pruebas de
@@ -294,6 +299,13 @@ estaban en verde.
 Claude Code **no** fusiona PR, **no** inicia fases nuevas y **no** ejecuta acciones irreversibles sin
 autorización explícita del autor.
 
+Desde el 11 de diciembre de 2026 rige el **protocolo de desarrollo autónomo supervisado**
+([`DEV_PROTOCOL.md`](DEV_PROTOCOL.md), ADR-018): iniciar una fase se autoriza aprobando su carta
+(`docs/phases/`), y dentro de ella Claude Code trabaja por etapas sin pedir permiso para lo rutinario. Siguen
+necesitando autorización expresa la fusión en `main` y los cambios sensibles (firma, secretos, esquema,
+migraciones, rutas de almacenamiento, protecciones y ADR anteriores), que se marcan con la etiqueta
+`sensible-autorizado`. Un subagente de solo lectura revisa cada PR antes de marcarlo como listo.
+
 ### 10.2 Método observado en el historial (evidencia en PR y documentos)
 
 1. Antes de programar, Claude Code entrega un **plan técnico** (documento) con decisiones a aprobar.
@@ -304,7 +316,8 @@ autorización explícita del autor.
 5. Cada informe da **recuentos reales de pruebas** sacados de la CI.
 6. Cada decisión de arquitectura se registra como **ADR** en `docs/DECISIONS.md` y se actualiza el `README.md`.
 7. La descripción del PR enlaza el plan aprobado y marca cada paso con su casilla.
-8. Fusionar un PR y empezar la fase siguiente son **autorizaciones separadas**.
+8. Fusionar un PR y empezar la fase siguiente son **autorizaciones separadas**. Con el protocolo, empezar una
+   fase equivale a aprobar su carta.
 9. Documentación y comunicación en español.
 
 ---
@@ -329,7 +342,7 @@ autorización explícita del autor.
 
 | Tema | Situación | Fuente |
 | --- | --- | --- |
-| Autorizar el inicio de la implementación de la 2A-ter (etapa 0) | Esperando autorización expresa | Propuesta 2A-ter (estado) |
+| Aprobar la carta de la 2A-ter (equivale a autorizar su inicio, ADR-018) | Carta por redactar a partir del plan aprobado | Propuesta 2A-ter; `DEV_PROTOCOL.md` |
 | Barra SwiftUI nativa con Liquid Glass y paso a Xcode 26 | Aplazada a una fase posterior propia (D2) | Propuesta 2A-ter, D2 |
 | Reglas de copia de seguridad de Android (`backup_rules.xml` y `data_extraction_rules.xml` siguen vacías) | Sin decidir; prevista para la Fase 2 | Revisión del PR 1, deuda 3 |
 | Pruebas instrumentadas en emulador | Prevista "Fase 2 o 9"; `release-check.yml` la cubriría en parte si se implementa la 2A-ter | Revisión del PR 1, deuda 6; propuesta 2A-ter, D7 |
@@ -344,7 +357,8 @@ autorización explícita del autor.
 ## 13. Propuestas todavía NO autorizadas (no implementar)
 
 - **Implementación de la 2A-ter** (etapas 0 a 5, `:shared`, `iosApp/`, Roborazzi, `release-check.yml`,
-  `check_apk.py`, línea base de dependencias, `KiraDataLayer.create(directory)` en iOS, ADR-018).
+  `check_apk.py`, línea base de dependencias, `KiraDataLayer.create(directory)` en iOS, ADR-019) hasta que el
+  autor apruebe su carta.
 - Barra de pestañas SwiftUI nativa / Liquid Glass / Xcode 26 (ADR-016; aplazada por D2 de la propuesta 2A-ter).
 - Firma, aprovisionamiento, TestFlight o App Store para iOS; pruebas en iPhone físico (propuesta 2A-ter, fuera
   del alcance; ADR-016, requisitos externos).
@@ -360,11 +374,11 @@ autorización explícita del autor.
 ## 14. Estado actual del proyecto (resumen)
 
 - **Fase 1:** terminada.
-- **Pull Requests:** PR 1 a PR 4 fusionados; PR 5 (solo documentación) abierto en esta actualización (§7).
+- **Pull Requests:** PR 1 a PR 5 fusionados; PR 6 (protocolo de desarrollo autónomo) abierto en esta actualización (§7).
 - **Fase 2:** en curso. 2A (PR 3) y 2A-bis (PR 4) **fusionadas**. 2A-ter **planificada y aprobada como plan, sin autorización
   para programar**. 2B pendiente.
-- **Próximo paso posible (requiere autorización expresa del autor):** etapa 0 de la 2A-ter en una rama nueva desde `main`
-  actualizado.
+- **Forma de trabajo:** protocolo de desarrollo autónomo supervisado (ADR-018), en adopción con el PR 6.
+- **Próximo paso posible:** carta de la 2A-ter, que el autor debe aprobar antes de empezar (ADR-018).
 - **Android:** APK firmado generado por la CI (artefacto `KIRA-apk`, no publicado en tiendas) con huella
   estable; ninguna pantalla guarda datos todavía.
 - **iOS:** dominio y datos probados en el simulador (16 pruebas); no existe app iOS.
@@ -381,7 +395,7 @@ autorización explícita del autor.
 
 ## Documentos de referencia
 
-- Repositorio: [`README.md`](../README.md), [`CLAUDE.md`](../CLAUDE.md), [`DECISIONS.md`](DECISIONS.md),
+- Repositorio: [`README.md`](../README.md), [`CLAUDE.md`](../CLAUDE.md), [`DEV_PROTOCOL.md`](DEV_PROTOCOL.md), [`DECISIONS.md`](DECISIONS.md),
   [`SIGNING.md`](SIGNING.md), [`BACKUP_FORMAT.md`](BACKUP_FORMAT.md), [`MEMO_REVIEWS.md`](MEMO_REVIEWS.md)
 - Revisión técnica del PR 1: <https://claude.ai/artifact/Y3bzgVvLk1CGMtj6ETKcCf>
 - Plan de la Fase 2: <https://claude.ai/artifact/EeK8fmDWwV7DtC4gXz8i8c>
