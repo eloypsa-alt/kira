@@ -120,7 +120,7 @@ fun KiraSpiral(
 @Composable
 fun KiraBlob(color: Color, modifier: Modifier = Modifier, seed: Int = 0) {
     Canvas(modifier) {
-        val radii = BlobShapes[Math.floorMod(seed, BlobShapes.size)]
+        val radii = BlobShapes[seed.mod(BlobShapes.size)]
         val c = Offset(size.width / 2f, size.height / 2f)
         val base = size.minDimension / 2f
         val n = radii.size

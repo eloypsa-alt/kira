@@ -13,6 +13,10 @@ plugins {
 // KIRA's design system for Android and iOS: palette, typography, spacing, shapes, motion, the
 // ten components and the illustrations drawn in code, all in commonMain (ADR-016, ADR-019).
 kotlin {
+    // UiTest is an expect/actual class (Beta in Kotlin 2.5): accepted on purpose.
+    compilerOptions {
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
     android {
         namespace = "app.kira.core.designsystem"
         // Compose 1.13 libraries require compiling against API 37.1 or later (AAR metadata check).
