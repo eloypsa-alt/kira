@@ -1,0 +1,45 @@
+name: Guards
+
+# Guardas del protocolo de desarrollo autónomo supervisado (docs/DEV_PROTOCOL.md §8, ADR-018).
+# No usa secretos ni toca android.yml, multiplatform.yml ni la firma. Permisos de solo lectura.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  guard-tests:
+    name: Guard self-tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Pruebas de guards.py (cada guarda falla con su caso)
+        run: python3 -m unittest discover -v -s .github/scripts -p "test_guards.py"
+
+  pr-guards:
+    name: PR guards
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: G1, G2 y G3 sobre el diff del PR
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          BASE=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
+          # Se ejecuta la versión de guards.py de la base: un PR no puede debilitar las guardas
+          # que lo revisan. Si la base aún no la tiene (el PR que la introduce), se usa la del PR.
+          if git show "$BASE:.github/scripts/guards.py" > "$RUNNER_TEMP/guards.py" 2>/dev/null; then
+            echo "guards.py de la base ($BASE)"
+          else
+            cp .github/scripts/guards.py "$RUNNER_TEMP/guards.py"
+            echo "guards.py del PR (la base todavía no lo tiene)"
+          fi
+          python3 "$RUNNER_TEMP/guards.py" --base "$BASE" --head "$HEAD_SHA" --labels "$LABELS"
