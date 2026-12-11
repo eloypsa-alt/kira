@@ -129,9 +129,9 @@ class ModeTest(unittest.TestCase):
                 self.assertEqual(hook.resolve_mode("observe"), "observe")
 
     def test_repository_mode_file_is_known(self):
-        # Etapa 2 (DEV_PROTOCOL §9): solo los centinelas actúan.
+        # Etapa 3 (DEV_PROTOCOL §9): modo preventivo.
         with open(hook.MODE_FILE, encoding="utf-8") as f:
-            self.assertEqual(f.read().strip(), "sentinels")
+            self.assertEqual(f.read().strip(), "enforce")
 
 
 class MainTest(unittest.TestCase):
