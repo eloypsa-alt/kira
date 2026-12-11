@@ -231,8 +231,9 @@ regla nueva se prueba contra el corpus. Ningún comando rutinario del corpus pue
 | --- | --- | --- |
 | 0. Comprobar la carga en un hilo nuevo | `observe` | Superada el 11 de diciembre: 6 de 6 acciones registradas, sin bloqueos |
 | 1. Corregir reglas, corpus, interruptor y resumen | `observe` | Fusionada (PR 7, `3adf3b3`) |
-| 2. Centinelas | `sentinels` | Autorizada el 11 de diciembre; activa desde el PR 8 |
-| 3. Preventivo | `enforce` | Pendiente de autorización |
+| 2. Centinelas | `sentinels` | Superada (PR 8, `25b77a1`): el centinela `deny` bloqueó, el `ask` preguntó y el interruptor de emergencia los dejó pasar |
+| 3. Preventivo | `enforce` | Autorizada el 11 de diciembre; activa desde el PR 9 |
+| 4. Periodo de prueba | `enforce` | Durante la Fase 2A-ter: resumen del registro en la carta |
 
 Cada cambio de etapa es un PR con la etiqueta `sensible-autorizado`, y solo afecta a las sesiones que empiecen
 después de fusionarlo. Para volver atrás: el interruptor de emergencia (inmediato para las sesiones nuevas), un
