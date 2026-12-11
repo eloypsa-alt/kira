@@ -107,7 +107,7 @@ corrección cambia el plan, se detiene y consulta.
 | 1 | Sistema de diseño KMP: `:core:designsystem` a KMP, Manrope en Compose Resources, clase base `UiTest` y 2 pruebas comunes | Las 10 capturas idénticas. Las 2 pruebas comunes se ejecutan en Linux (Robolectric) y en el simulador. `check_apk.py` encuentra Manrope en el release. Dependencias de Android sin cambios | `7cc8253`, `3e4c7dc` | Linux 47 (dominio 9, datos 13, diseño 2, app 23) / iOS 18 (dominio 9, datos 7, diseño 2) | [CI](https://github.com/eloypsa-alt/kira/actions/runs?query=branch%3Afase-2%2Finterfaz-compartida) |
 | 2 | Fecha y hora comunes: `Greeting` y `HomeViewModel` a `kotlinx-datetime`, todavía en `:app` | La prueba de equivalencia con `java.time` pasa con los 7 días y los 12 meses, con reloj y zona fijos. Capturas idénticas | `b63964c` | Linux 48 (dominio 9, datos 13, diseño 2, app 24) / iOS 18 | [Android CI](https://github.com/eloypsa-alt/kira/actions/runs/48885681495), [Release check](https://github.com/eloypsa-alt/kira/actions/runs/48885681500) |
 | 3 | Módulo `:shared`: se mueve con `git mv`, sin cambiar paquetes, el contenedor, las rutas, el armazón, las pantallas, los ViewModels y los textos. `KiraShellState` y `showBottomBar`. `:app` queda como envoltorio. Puede dividirse en 3a y 3b | Capturas idénticas. Recuentos de la propuesta (sección 7). `check_apk.py` encuentra las 76 claves. El emulador recorre las 5 pestañas, el cajón, un espacio y una herramienta con el release de R8. Huella del APK firmado sin cambios | `1c93b38`, `86e10fe` | Linux 48 (dominio 9, datos 13, diseño 2, shared 13, app 11) / iOS 29 (dominio 9, datos 7, diseño 2, shared 11). Huella `d4ef3a95…7fcd` | [Android CI](https://github.com/eloypsa-alt/kira/actions/runs/48891480318), [Multiplatform CI](https://github.com/eloypsa-alt/kira/actions/runs/48891480444), [Release check](https://github.com/eloypsa-alt/kira/actions/runs/48891480338) |
-| 4 | Aplicación iOS: `iosApp/`, `MainViewController()`, `KiraDataLayer.create(directory)` y prueba del contenedor de iOS | `iosApp` se compila sin firmar, se abre en el simulador (iPhone 16, iOS 18.6) y sigue abierta a los 10 segundos. Capturas de iOS publicadas. 30 pruebas en el simulador | | | |
+| 4 | Aplicación iOS: `iosApp/`, `MainViewController()`, `KiraDataLayer.create(directory)` y prueba del contenedor de iOS | `iosApp` se compila sin firmar, se abre en el simulador (iPhone 16, iOS 18.6) y sigue abierta a los 10 segundos. Capturas de iOS publicadas. 30 pruebas en el simulador | `4b0ff2a`, `14fb79d`, `75b803d` | Linux 48 (dominio 9, datos 13, diseño 2, shared 13, app 11) / iOS 30 (dominio 9, datos 7, diseño 2, shared 12). `iosApp` abierta a los 10 segundos (captura `ios-screens`). Huella `d4ef3a95…7fcd` | [Multiplatform CI](https://github.com/eloypsa-alt/kira/actions/runs/48896069356), [Android CI](https://github.com/eloypsa-alt/kira/actions/runs/48896069302), [Release check](https://github.com/eloypsa-alt/kira/actions/runs/48896069326) |
 | 5 | Documentación: ADR-019, `README.md` y `KIRA_CONTEXT.md`, con el resumen del vigilante local | CI completa en verde | | | |
 
 Los recuentos se copian de la CI, nunca de una ejecución local.
@@ -180,11 +180,13 @@ falsos positivos que aparezcan.
 
 | Fecha | Decisiones (allow / ask / deny) | Falsos positivos | Acción |
 | --- | --- | --- | --- |
+| 2026-12-11 (20:33 a 23:30 UTC, toda la implementación, modo `enforce`) | 198 / 1 / 0 | 1: añadir el ADR-019 al final de `docs/DECISIONS.md` con `cat >> … <<EOF` pidió confirmación como "ADR anterior". El vigilante no distingue añadir un ADR nuevo de modificar uno anterior cuando la escritura es por terminal | Se confirmó y se comprobó en el diff que solo se añade texto al final. Propuesta para más adelante (cambio de protecciones, necesita autorización): permitir los añadidos al final de `DECISIONS.md`. Mientras tanto, añadir ADR con una edición normal |
 
 ## Incidencias y paradas
 
 | Fecha | Qué pasó | Evidencia | Decisión del autor |
 | --- | --- | --- | --- |
+| 2026-12-11 | Dos fallos de CI corregidos dentro de los 3 intentos: las 4 pruebas de navegación fallaban en iOS (tipos de argumento enumerados) y la app de iOS se cerraba al abrirse (faltaba una clave de `Info.plist`). Ninguno afectó a Android, los datos ni la firma | Runs de `1c93b38` y `14fb79d` | No hizo falta parar |
 
 ## Cierre
 
