@@ -1,32 +1,46 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
-    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.android.kotlin.multiplatform.library)
+    // Android lint for a KMP module comes from the standalone lint plugin (lintAndroidMain).
+    alias(libs.plugins.android.lint)
 }
 
-// Pure Kotlin: no Android, no Room, no java.* APIs, so it can become common code for iOS
-// (ADR-016). Models, repository contracts and use cases (ADR-011).
-java {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
-}
-
+// Shared business logic for Android and iOS (ADR-016, ADR-017): models, repository contracts
+// and use cases, all in commonMain. No Android, Room or java.* APIs (ADR-011).
 kotlin {
-    compilerOptions {
-        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    android {
+        namespace = "app.kira.core.domain"
+        compileSdk {
+            version = release(37) { minorApiLevel = 2 }
+        }
+        minSdk = 26
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_17)
+        }
+        // Android host tests also run commonTest (source set tree "test").
+        withHostTest { }
+    }
+    iosArm64()
+    iosSimulatorArm64()
+
+    sourceSets {
+        commonMain.dependencies {
+            api(libs.kotlinx.coroutines.core)
+            api(libs.kotlinx.datetime)
+        }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
+        }
     }
 }
 
-dependencies {
-    api(libs.kotlinx.coroutines.core)
-    api(libs.kotlinx.datetime)
-
-    testImplementation(libs.junit)
-    testImplementation(libs.kotlinx.coroutines.test)
-}
-
-// CI runs `./gradlew testDebugUnitTest`; a JVM module only has `test`. This alias makes the
-// domain tests part of that same command without changing the workflow.
-tasks.register("testDebugUnitTest") {
-    group = "verification"
-    description = "Runs the domain unit tests (alias of test, for CI)."
-    dependsOn("test")
-}
+// android.yml runs `testDebugUnitTest` and `lintDebug`, which a KMP module does not have.
+// These aliases keep that workflow unchanged AND prove the work ran: they fail if fewer
+// tests than expected executed, or if no lint report was written (ADR-017).
+kiraVerifiedCiAliases(
+    hostTestTask = "testAndroidHostTest",
+    expectedHostTests = 9,
+)
