@@ -86,7 +86,7 @@ fun HomeScreen(
                 Spacer(Modifier.height(spacing.s))
                 KiraEntrance(1) {
                     KiraHeadline(
-                        stringResource(Greeting.greetingRes(now.toLocalTime())),
+                        stringResource(Greeting.greetingRes(now.time)),
                         style = KiraTheme.typography.display,
                     )
                 }
@@ -96,7 +96,7 @@ fun HomeScreen(
         Spacer(Modifier.height(spacing.s))
         KiraEntrance(2) {
             KiraText(
-                Greeting.formatDate(now.toLocalDate()),
+                Greeting.formatDate(now.date),
                 Modifier.padding(start = spacing.offset),
                 style = KiraTheme.typography.subtitle,
                 color = colors.onBackgroundMuted,

@@ -2,12 +2,16 @@ package app.kira.android.presentation.home
 
 import androidx.annotation.StringRes
 import app.kira.android.R
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.format.DateTimeFormatter
-import java.util.Locale
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.Month
 
-/** Pure presentation logic for the Inicio header. Kept free of Android types so it is unit-tested on the JVM. */
+/**
+ * Pure presentation logic for the Inicio header. Multiplatform since Phase 2A-ter: it uses
+ * kotlinx-datetime and writes the Spanish names itself instead of java.time and java.util.Locale.
+ * GreetingEquivalenceTest proves the date is identical to the java.time output it replaces.
+ */
 object Greeting {
 
     enum class DayPart { Morning, Afternoon, Night }
@@ -26,10 +30,34 @@ object Greeting {
         DayPart.Night -> R.string.greeting_night
     }
 
-    private val SpanishLocale: Locale = Locale.forLanguageTag("es")
-    private val DateFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("EEEE, d 'de' MMMM", SpanishLocale)
+    private val Weekdays = mapOf(
+        DayOfWeek.MONDAY to "lunes",
+        DayOfWeek.TUESDAY to "martes",
+        DayOfWeek.WEDNESDAY to "miércoles",
+        DayOfWeek.THURSDAY to "jueves",
+        DayOfWeek.FRIDAY to "viernes",
+        DayOfWeek.SATURDAY to "sábado",
+        DayOfWeek.SUNDAY to "domingo",
+    )
+
+    private val Months = mapOf(
+        Month.JANUARY to "enero",
+        Month.FEBRUARY to "febrero",
+        Month.MARCH to "marzo",
+        Month.APRIL to "abril",
+        Month.MAY to "mayo",
+        Month.JUNE to "junio",
+        Month.JULY to "julio",
+        Month.AUGUST to "agosto",
+        Month.SEPTEMBER to "septiembre",
+        Month.OCTOBER to "octubre",
+        Month.NOVEMBER to "noviembre",
+        Month.DECEMBER to "diciembre",
+    )
 
     /** "Jueves, 10 de diciembre". */
-    fun formatDate(date: LocalDate): String =
-        DateFormat.format(date).replaceFirstChar { it.titlecase(SpanishLocale) }
+    fun formatDate(date: LocalDate): String {
+        val weekday = Weekdays.getValue(date.dayOfWeek).replaceFirstChar { it.uppercaseChar() }
+        return "$weekday, ${date.day} de ${Months.getValue(date.month)}"
+    }
 }
