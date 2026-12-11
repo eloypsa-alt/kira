@@ -206,12 +206,20 @@ archivos protegidos que `guards.py`. Si falla, deja pasar (falla abierto) y lo r
    sin PR. Claude no puede cambiar esa configuración sin que el autor apruebe la tarjeta que la plataforma le
    muestra.
 2. El archivo `.claude/hooks/mode` del repositorio: `observe`, `sentinels` o `enforce`. Cambiarlo es un cambio
-   de protecciones (G2) y lo bloquea el propio vigilante desde la terminal.
+   de protecciones (G2). En modo `enforce`, el vigilante bloquea las escrituras en `.claude/` hechas con los
+   programas de terminal que reconoce (`>`, `sed -i`, `cp`, `mv`, `rm`, `tee`…) y pregunta en las ediciones
+   normales.
 3. El argumento `--mode` del registro (siempre `observe`).
 
 **Registro.** Cada decisión se anota en `/tmp/kira-hook.log`, que se pierde al cerrarse el contenedor. Al
 terminar una sesión de trabajo, Claude copia en la carta de fase o en el hilo el resumen de
 `python3 .claude/hooks/guard.py --summary`.
+
+**Límites conocidos.** Siempre habrá formas de escribir un comando que no reconoce: código dentro de
+`python3 -c`, sustituciones complejas o la API GraphQL de GitHub (bloqueada por el proxy del entorno). Por eso
+es una ayuda contra errores y no la barrera principal: lo que importa lo detectan también `guards.yml` y la
+huella de firma en `main`. Con el vigilante en `observe` o `sentinels`, forzar un push o fusionar siguen
+dependiendo solo de la norma y de la detección posterior (§4.2).
 
 **Pruebas.** `.github/scripts/test_hook.py` y el corpus `.github/scripts/hook_corpus.json` (comandos y
 ediciones del trabajo diario con la decisión esperada en modo `enforce`). Se ejecutan en `guard-tests`. Toda

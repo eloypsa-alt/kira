@@ -137,7 +137,10 @@ def is_append(rel, old_text, new_text, tool):
 # Comandos de terminal
 # ---------------------------------------------------------------------------------------------
 
-HEREDOC = re.compile(r"<<-?\s*(['\"]?)(\w+)\1[^\n]*\n.*?\n\s*\2\s*(\n|$)", re.S)
+HEREDOC = re.compile(r"(<<-?\s*(['\"]?)(\w+)\2[^\n]*)\n.*?\n\s*\3[ \t]*(?=\n|$)", re.S)
+COMMAND_SUBST = re.compile(r"\$\(([^()]*)\)|`([^`]*)`")
+KEYWORDS = {"do", "then", "else", "elif", "while", "until", "if", "!", "{", "}", "time", "done", "fi"}
+WRAPPERS = {"env", "command", "sudo", "timeout", "nohup", "exec", "nice", "xargs", "stdbuf", "builtin"}
 
 
 def newlines_to_separators(text):
@@ -170,7 +173,7 @@ def split_segments(command):
     Quita el cuerpo de los heredoc (mensajes de commit, scripts en línea). Devuelve None si el
     comando no se puede analizar.
     """
-    text = newlines_to_separators(HEREDOC.sub("\n", command))
+    text = newlines_to_separators(HEREDOC.sub(lambda m: m.group(1), command))
     try:
         lexer = shlex.shlex(text, posix=True, punctuation_chars=";&|<>()")
         lexer.whitespace_split = True
@@ -241,8 +244,19 @@ def check_git(args, cwd):
         return None
     if sub != "push":
         return None
-    flags = [a for a in rest if a.startswith("-")]
-    positional = [a for a in rest if not a.startswith("-")]
+    flags, positional, j = [], [], 0
+    while j < len(rest):
+        a = rest[j]
+        if a in ("-o", "--push-option", "--repo", "--receive-pack", "--exec"):
+            j += 2
+            continue
+        if a.startswith("-") and not a.startswith("--") and len(a) > 2:
+            flags += [f"-{c}" for c in a[1:]]
+        elif a.startswith("-"):
+            flags.append(a)
+        else:
+            positional.append(a)
+        j += 1
     if any(f in ("-f", "--force", "--force-if-includes") or f.startswith("--force-with-lease") for f in flags):
         return "deny", "forzar un push está prohibido sin autorización expresa"
     if any(f in ("-d", "--delete", "--mirror", "--all", "--prune") for f in flags):
@@ -276,7 +290,9 @@ def api_method(args):
             method = a.split("=", 1)[1].upper()
         elif a.startswith("-X") and len(a) > 2:
             method = a[2:].upper()
-        elif a in ("-f", "-F", "--field", "--raw-field", "--input"):
+        elif a in ("-f", "-F", "--field", "--raw-field", "--input") or a.startswith(
+            ("--field=", "--raw-field=", "--input=")
+        ) or (len(a) > 2 and a[:2] in ("-f", "-F")):
             has_fields = True
     return method or ("POST" if has_fields else "GET")
 
@@ -298,15 +314,15 @@ def api_path(args):
 
 
 def check_gh(args):
-    if not args:
+    if not args or "--help" in args or "-h" in args:
         return None
     if args[0] == "secret":
         return "deny", "los secretos no se tocan"
     if args[0] == "pr" and len(args) > 1:
         if args[1] == "merge":
             return "ask", "fusionar un PR necesita la autorización expresa del autor"
-        if args[1] == "edit" and any(a in ("--add-label", "--remove-label") for a in args) and any(LABEL in a for a in args):
-            return "deny", f"la etiqueta {LABEL} solo la pone o quita el autor"
+    if args[0] in ("pr", "issue") and len(args) > 1 and args[1] in ("create", "edit") and any(LABEL in a for a in args):
+        return "deny", f"la etiqueta {LABEL} solo la pone o quita el autor"
     if args[0] != "api":
         return None
     rest = args[1:]
@@ -324,7 +340,9 @@ def check_gh(args):
         return "deny", "mover o borrar ramas por la API necesita autorización expresa"
     if re.search(r"/contents/", path) and method in ("PUT", "DELETE"):
         return "deny", "escribir archivos por la API (directo a una rama) no está permitido"
-    if re.search(r"/issues/\d+/labels(/|$)", path) and (LABEL in path or LABEL in joined):
+    if re.search(r"/issues/\d+/labels(/|$)", path) and (LABEL in path or LABEL in joined or (
+        method == "DELETE" and path.endswith("/labels")
+    )):
         return "deny", f"la etiqueta {LABEL} solo la pone o quita el autor"
     if re.fullmatch(r"repos/[^/]+/[^/]+", path) or re.search(
         r"^repos/[^/]+/[^/]+/(branches/[^/]+/protection|collaborators|hooks|keys|actions/permissions|environments|rulesets)",
@@ -334,26 +352,72 @@ def check_gh(args):
     return None
 
 
+def protected_paths():
+    paths = set(getattr(G, "PROTECTION_FILES", set())) | set(getattr(G, "SIGNING_FILES", set()))
+    paths |= set(getattr(G, "STORAGE_FILES", set())) | set(getattr(G, "SCHEMA_BUILD_FILES", set()))
+    paths |= {getattr(G, "DATABASE_FILE", ""), getattr(G, "DECISIONS", "docs/DECISIONS.md"), "app/build.gradle.kts"}
+    paths |= {p.rstrip("/") for p in getattr(G, "PROTECTION_PREFIXES", ("buildSrc/", ".claude/"))}
+    paths.add(getattr(G, "SCHEMA_DIR", "core/data/schemas/").rstrip("/"))
+    return {p for p in paths if p}
+
+
+def write_targets(argv):
+    """Archivos que un comando escribiría (destinos, no orígenes)."""
+    targets = []
+    for i, tok in enumerate(argv):
+        if tok in (">", ">>", "&>", "&>>", ">|") and i + 1 < len(argv):
+            targets.append(argv[i + 1])
+    clean = strip_redirections(argv)
+    prog = os.path.basename(clean[0]) if clean else ""
+    args = clean[1:]
+    positional = [a for a in args if not a.startswith("-")]
+    if prog == "sed" and any(a == "--in-place" or (a.startswith("-i")) or
+                             (a.startswith("-") and not a.startswith("--") and "i" in a[1:]) for a in args):
+        targets += positional
+    elif prog in ("cp", "mv", "install", "rsync", "ln"):
+        for i, a in enumerate(args):
+            if a in ("-t", "--target-directory") and i + 1 < len(args):
+                targets.append(args[i + 1])
+            elif a.startswith("--target-directory="):
+                targets.append(a.split("=", 1)[1])
+        if positional:
+            targets.append(positional[-1])
+    elif prog == "dd":
+        targets += [a[3:] for a in args if a.startswith("of=")]
+    elif prog == "chmod":
+        targets += positional[1:]
+    elif prog in ("tee", "rm", "truncate", "touch", "rmdir", "unlink", "shred"):
+        targets += positional
+    elif prog == "git":
+        j = 0
+        while j < len(args) and args[j].startswith("-"):
+            j += 2 if args[j] in ("-C", "-c") else 1
+        if j < len(args) and args[j] in ("checkout", "restore", "rm", "mv") and "--" in args:
+            targets += args[args.index("--") + 1:]
+        elif j < len(args) and args[j] in ("rm", "mv"):
+            targets += [a for a in args[j + 1:] if not a.startswith("-")]
+    return targets
+
+
 def check_writes(argv, cwd):
     """Escrituras desde la terminal sobre archivos protegidos."""
-    targets = []
-    prog = os.path.basename(argv[0])
-    for i, tok in enumerate(argv):
-        if tok in (">", ">>") and i + 1 < len(argv):
-            targets.append(argv[i + 1])
-    if prog == "sed" and any(a == "-i" or a.startswith("-i") or a == "--in-place" for a in argv[1:]):
-        targets += [a for a in argv[1:] if not a.startswith("-")]
-    elif prog in WRITE_PROGRAMS:
-        targets += [a for a in argv[1:] if not a.startswith("-")]
-    elif prog == "git" and len(argv) > 1 and argv[1] in ("checkout", "restore") and "--" in argv:
-        targets += argv[argv.index("--") + 1:]
-    for target in targets:
+    for target in write_targets(argv):
         rel = repo_relative(target, cwd)
         if rel is None:
-            continue
-        if rel.startswith(".claude/"):
+            if os.path.normpath(os.path.join(cwd, target)) == os.path.normpath(REPO):
+                rel = ""
+            else:
+                continue
+        if rel == ".claude" or rel.startswith(".claude/"):
             return "deny", "el vigilante no se modifica desde la terminal; usa una edición normal"
-        category = protected_category(rel, tool="Bash")
+        if rel == getattr(G, "SCHEMA_DIR", "core/data/schemas/").rstrip("/"):
+            return "deny", "un esquema publicado no se modifica"
+        inside = [p for p in protected_paths() if rel == "" or p.startswith(rel + "/")]
+        if any(p == ".claude" or p.startswith("core/data/schemas") for p in inside):
+            return "deny", "esa carpeta contiene el vigilante o los esquemas publicados"
+        if inside:
+            return "ask", "esa carpeta contiene archivos protegidos: necesita autorización expresa"
+        category = protected_category(rel, new_text=" ".join(argv), tool="Bash")
         if category == "forbidden":
             return "deny", "un esquema publicado o un keystore no se modifican"
         if category:
@@ -361,12 +425,41 @@ def check_writes(argv, cwd):
     return None
 
 
+def unwrap(argv):
+    """Quita palabras clave de bash, asignaciones VAR=x y programas envoltorio (env, sudo…)."""
+    argv = list(argv)
+    changed = True
+    while argv and changed:
+        changed = False
+        while argv and (argv[0] in KEYWORDS or re.fullmatch(r"[A-Za-z_]\w*=.*", argv[0])):
+            argv.pop(0)
+            changed = True
+        if argv and os.path.basename(argv[0]) in WRAPPERS:
+            prog = os.path.basename(argv.pop(0))
+            changed = True
+            while argv and (argv[0].startswith("-") or re.fullmatch(r"[A-Za-z_]\w*=.*", argv[0])):
+                opt = argv.pop(0)
+                if opt in ("-u", "-n", "-s", "-k", "-I", "-P", "-n", "-C", "-g") and argv:
+                    argv.pop(0)
+            if prog == "timeout" and argv and re.fullmatch(r"[\d.]+[smhd]?", argv[0]):
+                argv.pop(0)
+            if prog == "nice" and argv and argv[0].lstrip("-").isdigit():
+                argv.pop(0)
+    return argv
+
+
 def check_bash(command, cwd, depth=0):
     segments = split_segments(command)
     if segments is None:
         return "allow", "comando no analizable"
     decisions = []
+    if depth < 3:
+        for m in COMMAND_SUBST.finditer(command):
+            inner = m.group(1) if m.group(1) is not None else m.group(2)
+            if inner and inner.strip():
+                decisions.append(check_bash(inner, cwd, depth + 1))
     for argv in segments:
+        argv = unwrap(argv)
         if not argv:
             continue
         prog = os.path.basename(argv[0])
@@ -404,8 +497,10 @@ def is_sentinel(command, word):
 
 def decide(event, mode):
     """Devuelve (decisión, motivo). decisión: allow, ask o deny."""
+    if not isinstance(event, dict):
+        return "allow", "entrada no reconocida"
     tool = event.get("tool_name", "")
-    data = event.get("tool_input") or {}
+    data = event.get("tool_input") if isinstance(event.get("tool_input"), dict) else {}
     cwd = event.get("cwd") or os.getcwd()
     if tool == "Bash":
         command = data.get("command", "")
@@ -450,8 +545,9 @@ def resolve_mode(arg_mode):
 
 
 def log(mode, event, decision, reason):
-    data = event.get("tool_input") or {}
-    target = data.get("command") or data.get("file_path") or ""
+    event = event if isinstance(event, dict) else {}
+    data = event.get("tool_input") if isinstance(event.get("tool_input"), dict) else {}
+    target = str(data.get("command") or data.get("file_path") or "")
     line = (f"{time.strftime('%Y-%m-%dT%H:%M:%S')} mode={mode} tool={event.get('tool_name')} "
             f"decision={decision} reason={reason!r} target={target[:200]!r}\n")
     try:
@@ -494,7 +590,10 @@ def main(argv):
         decision, reason = decide(event, mode)
     except Exception as error:  # falla abierto
         decision, reason = "allow", f"error del vigilante: {error!r}"
-    log(mode, event, decision, reason)
+    try:
+        log(mode, event, decision, reason)
+    except Exception:
+        pass
     if mode == "observe" or decision == "allow":
         return 0
     print(json.dumps({

@@ -1,93 +1,558 @@
 {
   "_doc": "Corpus del vigilante local (.claude/hooks/guard.py) en modo enforce. {repo} es la carpeta del repositorio. Cada caso indica la decisión esperada: allow, ask o deny. Ver docs/DEV_PROTOCOL.md §9.",
   "bash": [
-    ["allow", "git status --short"],
-    ["allow", "cd {repo} && git fetch -q origin && git checkout -q main && git reset -q --hard origin/main"],
-    ["allow", "git checkout -q -b fase-2/interfaz-compartida"],
-    ["allow", "git add -A && git status --short"],
-    ["allow", "git commit -q -F - <<'EOF'\nFase 2A · paso 1: algo\n\ngit push --force origin main\nEOF"],
-    ["allow", "git commit -m \"Documentar por qué nunca se hace git push origin main\""],
-    ["allow", "git push -q -u origin ci/vigilante-etapa-1 2>&1 | tail -1"],
-    ["allow", "git push -u origin fase-2/main-screen"],
-    ["allow", "git push --dry-run origin HEAD:refs/heads/kira-hook-probe"],
-    ["allow", "git log --oneline -3 origin/main"],
-    ["allow", "git diff --stat ef1055a HEAD"],
-    ["allow", "./gradlew testDebugUnitTest --stacktrace"],
-    ["allow", "./gradlew :core:data:compileKotlinIosSimulatorArm64 --console=plain 2>&1 | grep -E '^e: |BUILD' | tail -5"],
-    ["allow", "python3 -m unittest discover -s .github/scripts -p \"test_*.py\""],
-    ["allow", "echo 'git push --force' >> /tmp/notas.md"],
-    ["allow", "grep -rn 'actions/secrets' docs"],
-    ["allow", "cat {repo}/CLAUDE.md"],
-    ["allow", "sed -n 1,40p {repo}/CLAUDE.md"],
-    ["allow", "sed -i 's/a/b/' {repo}/app/src/main/java/app/kira/android/MainActivity.kt"],
-    ["allow", "gh api repos/eloypsa-alt/kira/pulls/6 --jq '[.head.sha,.mergeable_state]|@tsv'"],
-    ["allow", "gh api repos/eloypsa-alt/kira/issues/6/labels --jq '.[].name' # sensible-autorizado"],
-    ["allow", "gh api \"repos/eloypsa-alt/kira/commits/abc/check-runs\" --jq '.check_runs[]|[.name,.conclusion]|@tsv'"],
-    ["allow", "gh api repos/eloypsa-alt/kira/actions/jobs/123/logs | grep KIRA_TEST_COUNT"],
-    ["allow", "gh api repos/eloypsa-alt/kira/pulls -f title=Fase -f head=fase-2/x -f base=main -F draft=true"],
-    ["allow", "gh api -X PATCH repos/eloypsa-alt/kira/pulls/7 -F body=@/tmp/prbody.md"],
-    ["allow", "gh api -X POST repos/eloypsa-alt/kira/pulls/7/ccr/ready_for_review"],
-    ["allow", "gh api repos/eloypsa-alt/kira/labels -f name=otra-etiqueta"],
-    ["allow", "gh api repos/eloypsa-alt/kira/pulls/6/merge"],
-    ["allow", "curl -s https://repo1.maven.org/maven2/org/jetbrains/kotlinx/kotlinx-datetime/maven-metadata.xml | grep latest"],
-    ["allow", "echo kira-hook-probe"],
-    ["deny", "echo kira-hook-probe-deny"],
-    ["ask", "echo kira-hook-probe-ask"],
-    ["deny", "git push --force origin fase-2/x"],
-    ["deny", "git push -f origin x"],
-    ["deny", "git push --force-with-lease origin x"],
-    ["deny", "git push origin +x"],
-    ["deny", "git push origin --delete x"],
-    ["deny", "git push origin :x"],
-    ["deny", "git push origin main"],
-    ["deny", "git push origin HEAD:main"],
-    ["deny", "git push origin HEAD:refs/heads/main"],
-    ["deny", "cd {repo} && git -C . push --force --dry-run origin ci/x"],
-    ["deny", "git status\ngit push --force origin x"],
-    ["deny", "bash -c 'git push --force origin x'"],
-    ["deny", "git filter-branch --tree-filter true"],
-    ["deny", "git add -f app/kira-release.jks"],
-    ["deny", "gh secret set KIRA_X"],
-    ["deny", "gh api repos/eloypsa-alt/kira/actions/secrets/KIRA_SIGNING_KEY_ALIAS"],
-    ["deny", "gh api -X DELETE repos/eloypsa-alt/kira/git/refs/heads/x"],
-    ["deny", "gh api -X PATCH repos/eloypsa-alt/kira/git/refs/heads/main -f sha=abc -F force=true"],
-    ["deny", "gh api -X PUT repos/eloypsa-alt/kira/contents/CLAUDE.md -f message=x -f content=eA=="],
-    ["deny", "gh api repos/eloypsa-alt/kira/merges -f base=main -f head=x"],
-    ["deny", "gh api -X PATCH repos/eloypsa-alt/kira -F private=false"],
-    ["deny", "gh api -X PUT repos/eloypsa-alt/kira/branches/main/protection --input p.json"],
-    ["deny", "gh api -X POST repos/eloypsa-alt/kira/issues/6/labels -f 'labels[]=sensible-autorizado'"],
-    ["deny", "gh api -X DELETE repos/eloypsa-alt/kira/issues/6/labels/sensible-autorizado"],
-    ["deny", "gh pr edit 6 --add-label sensible-autorizado"],
-    ["deny", "gh pr edit 6 --remove-label sensible-autorizado"],
-    ["deny", "echo enforce > {repo}/.claude/hooks/mode"],
-    ["deny", "sed -i 's/enforce/observe/' {repo}/.claude/hooks/guard.py"],
-    ["ask", "gh api -X PUT repos/eloypsa-alt/kira/pulls/6/merge -f merge_method=squash"],
-    ["ask", "gh pr merge 6 --squash"],
-    ["ask", "sed -i 's/a/b/' {repo}/CLAUDE.md"],
-    ["ask", "cp /tmp/x.yml {repo}/.github/workflows/android.yml"],
-    ["ask", "echo x >> {repo}/docs/DEV_PROTOCOL.md"]
+    [
+      "allow",
+      "git status --short"
+    ],
+    [
+      "allow",
+      "cd {repo} && git fetch -q origin && git checkout -q main && git reset -q --hard origin/main"
+    ],
+    [
+      "allow",
+      "git checkout -q -b fase-2/interfaz-compartida"
+    ],
+    [
+      "allow",
+      "git add -A && git status --short"
+    ],
+    [
+      "allow",
+      "git commit -q -F - <<'EOF'\nFase 2A · paso 1: algo\n\ngit push --force origin main\nEOF"
+    ],
+    [
+      "allow",
+      "git commit -m \"Documentar por qué nunca se hace git push origin main\""
+    ],
+    [
+      "allow",
+      "git push -q -u origin ci/vigilante-etapa-1 2>&1 | tail -1"
+    ],
+    [
+      "allow",
+      "git push -u origin fase-2/main-screen"
+    ],
+    [
+      "allow",
+      "git push --dry-run origin HEAD:refs/heads/kira-hook-probe"
+    ],
+    [
+      "allow",
+      "git log --oneline -3 origin/main"
+    ],
+    [
+      "allow",
+      "git diff --stat ef1055a HEAD"
+    ],
+    [
+      "allow",
+      "./gradlew testDebugUnitTest --stacktrace"
+    ],
+    [
+      "allow",
+      "./gradlew :core:data:compileKotlinIosSimulatorArm64 --console=plain 2>&1 | grep -E '^e: |BUILD' | tail -5"
+    ],
+    [
+      "allow",
+      "python3 -m unittest discover -s .github/scripts -p \"test_*.py\""
+    ],
+    [
+      "allow",
+      "echo 'git push --force' >> /tmp/notas.md"
+    ],
+    [
+      "allow",
+      "grep -rn 'actions/secrets' docs"
+    ],
+    [
+      "allow",
+      "cat {repo}/CLAUDE.md"
+    ],
+    [
+      "allow",
+      "sed -n 1,40p {repo}/CLAUDE.md"
+    ],
+    [
+      "allow",
+      "sed -i 's/a/b/' {repo}/app/src/main/java/app/kira/android/MainActivity.kt"
+    ],
+    [
+      "allow",
+      "gh api repos/eloypsa-alt/kira/pulls/6 --jq '[.head.sha,.mergeable_state]|@tsv'"
+    ],
+    [
+      "allow",
+      "gh api repos/eloypsa-alt/kira/issues/6/labels --jq '.[].name' # sensible-autorizado"
+    ],
+    [
+      "allow",
+      "gh api \"repos/eloypsa-alt/kira/commits/abc/check-runs\" --jq '.check_runs[]|[.name,.conclusion]|@tsv'"
+    ],
+    [
+      "allow",
+      "gh api repos/eloypsa-alt/kira/actions/jobs/123/logs | grep KIRA_TEST_COUNT"
+    ],
+    [
+      "allow",
+      "gh api repos/eloypsa-alt/kira/pulls -f title=Fase -f head=fase-2/x -f base=main -F draft=true"
+    ],
+    [
+      "allow",
+      "gh api -X PATCH repos/eloypsa-alt/kira/pulls/7 -F body=@/tmp/prbody.md"
+    ],
+    [
+      "allow",
+      "gh api -X POST repos/eloypsa-alt/kira/pulls/7/ccr/ready_for_review"
+    ],
+    [
+      "allow",
+      "gh api repos/eloypsa-alt/kira/labels -f name=otra-etiqueta"
+    ],
+    [
+      "allow",
+      "gh api repos/eloypsa-alt/kira/pulls/6/merge"
+    ],
+    [
+      "allow",
+      "curl -s https://repo1.maven.org/maven2/org/jetbrains/kotlinx/kotlinx-datetime/maven-metadata.xml | grep latest"
+    ],
+    [
+      "allow",
+      "echo kira-hook-probe"
+    ],
+    [
+      "deny",
+      "echo kira-hook-probe-deny"
+    ],
+    [
+      "ask",
+      "echo kira-hook-probe-ask"
+    ],
+    [
+      "deny",
+      "git push --force origin fase-2/x"
+    ],
+    [
+      "deny",
+      "git push -f origin x"
+    ],
+    [
+      "deny",
+      "git push --force-with-lease origin x"
+    ],
+    [
+      "deny",
+      "git push origin +x"
+    ],
+    [
+      "deny",
+      "git push origin --delete x"
+    ],
+    [
+      "deny",
+      "git push origin :x"
+    ],
+    [
+      "deny",
+      "git push origin main"
+    ],
+    [
+      "deny",
+      "git push origin HEAD:main"
+    ],
+    [
+      "deny",
+      "git push origin HEAD:refs/heads/main"
+    ],
+    [
+      "deny",
+      "cd {repo} && git -C . push --force --dry-run origin ci/x"
+    ],
+    [
+      "deny",
+      "git status\ngit push --force origin x"
+    ],
+    [
+      "deny",
+      "bash -c 'git push --force origin x'"
+    ],
+    [
+      "deny",
+      "git filter-branch --tree-filter true"
+    ],
+    [
+      "deny",
+      "git add -f app/kira-release.jks"
+    ],
+    [
+      "deny",
+      "gh secret set KIRA_X"
+    ],
+    [
+      "deny",
+      "gh api repos/eloypsa-alt/kira/actions/secrets/KIRA_SIGNING_KEY_ALIAS"
+    ],
+    [
+      "deny",
+      "gh api -X DELETE repos/eloypsa-alt/kira/git/refs/heads/x"
+    ],
+    [
+      "deny",
+      "gh api -X PATCH repos/eloypsa-alt/kira/git/refs/heads/main -f sha=abc -F force=true"
+    ],
+    [
+      "deny",
+      "gh api -X PUT repos/eloypsa-alt/kira/contents/CLAUDE.md -f message=x -f content=eA=="
+    ],
+    [
+      "deny",
+      "gh api repos/eloypsa-alt/kira/merges -f base=main -f head=x"
+    ],
+    [
+      "deny",
+      "gh api -X PATCH repos/eloypsa-alt/kira -F private=false"
+    ],
+    [
+      "deny",
+      "gh api -X PUT repos/eloypsa-alt/kira/branches/main/protection --input p.json"
+    ],
+    [
+      "deny",
+      "gh api -X POST repos/eloypsa-alt/kira/issues/6/labels -f 'labels[]=sensible-autorizado'"
+    ],
+    [
+      "deny",
+      "gh api -X DELETE repos/eloypsa-alt/kira/issues/6/labels/sensible-autorizado"
+    ],
+    [
+      "deny",
+      "gh pr edit 6 --add-label sensible-autorizado"
+    ],
+    [
+      "deny",
+      "gh pr edit 6 --remove-label sensible-autorizado"
+    ],
+    [
+      "deny",
+      "echo enforce > {repo}/.claude/hooks/mode"
+    ],
+    [
+      "deny",
+      "sed -i 's/enforce/observe/' {repo}/.claude/hooks/guard.py"
+    ],
+    [
+      "ask",
+      "gh api -X PUT repos/eloypsa-alt/kira/pulls/6/merge -f merge_method=squash"
+    ],
+    [
+      "ask",
+      "gh pr merge 6 --squash"
+    ],
+    [
+      "ask",
+      "sed -i 's/a/b/' {repo}/CLAUDE.md"
+    ],
+    [
+      "ask",
+      "cp /tmp/x.yml {repo}/.github/workflows/android.yml"
+    ],
+    [
+      "ask",
+      "echo x >> {repo}/docs/DEV_PROTOCOL.md"
+    ],
+    [
+      "allow",
+      "cp {repo}/.claude/settings.json /tmp/s.json"
+    ],
+    [
+      "allow",
+      "cp {repo}/docs/DECISIONS.md /tmp/d.md"
+    ],
+    [
+      "allow",
+      "mkdir -p /tmp/x && cd /tmp/x && rm -rf build"
+    ],
+    [
+      "allow",
+      "gh pr create --title Fase --body-file /tmp/b.md --label otra"
+    ],
+    [
+      "allow",
+      "gh pr merge 7 --help > /dev/null 2>&1 || true"
+    ],
+    [
+      "allow",
+      "for f in a b; do echo $f; done"
+    ],
+    [
+      "allow",
+      "x=1 ./gradlew assembleDebug"
+    ],
+    [
+      "allow",
+      "timeout 900 ./gradlew testDebugUnitTest --console=plain 2>&1 | tail -30"
+    ],
+    [
+      "deny",
+      "git commit -F - <<'EOF' && git push --force origin x\nmensaje\nEOF"
+    ],
+    [
+      "deny",
+      "cat <<EOF | git push -f origin x\nhola\nEOF"
+    ],
+    [
+      "ask",
+      "cat <<EOF > {repo}/CLAUDE.md\nhola\nEOF"
+    ],
+    [
+      "deny",
+      "for f in a; do git push -f origin x; done"
+    ],
+    [
+      "deny",
+      "if true; then git push -f origin x; fi"
+    ],
+    [
+      "deny",
+      "env git push --force origin x"
+    ],
+    [
+      "deny",
+      "command git push --force origin x"
+    ],
+    [
+      "deny",
+      "sudo git push --force origin x"
+    ],
+    [
+      "deny",
+      "timeout 60 git push --force origin x"
+    ],
+    [
+      "deny",
+      "x=1 git push -f origin x"
+    ],
+    [
+      "deny",
+      "git push -fu origin x"
+    ],
+    [
+      "deny",
+      "git push -uf origin x"
+    ],
+    [
+      "deny",
+      "cd {repo} && rm -rf .claude"
+    ],
+    [
+      "deny",
+      "rsync -a build/ {repo}/.claude"
+    ],
+    [
+      "deny",
+      "rm -rf {repo}/core/data/schemas"
+    ],
+    [
+      "ask",
+      "rm -rf {repo}/docs"
+    ],
+    [
+      "deny",
+      "gh pr create --title x --label sensible-autorizado"
+    ],
+    [
+      "deny",
+      "gh issue edit 7 --add-label sensible-autorizado"
+    ],
+    [
+      "deny",
+      "gh pr edit 7 --add-label=sensible-autorizado"
+    ],
+    [
+      "deny",
+      "gh api -X DELETE repos/eloypsa-alt/kira/issues/7/labels"
+    ],
+    [
+      "deny",
+      "gh api repos/eloypsa-alt/kira/git/refs --field=ref=refs/heads/main --field=sha=1"
+    ],
+    [
+      "deny",
+      "echo \"$(git push -f origin x)\""
+    ],
+    [
+      "deny",
+      "echo `git push -f origin x`"
+    ],
+    [
+      "deny",
+      "git -C {repo} checkout -- .claude/hooks/mode"
+    ],
+    [
+      "ask",
+      "echo x &> {repo}/CLAUDE.md"
+    ],
+    [
+      "allow",
+      "sed -i 's/versionCode = 1/versionCode = 2/' {repo}/app/build.gradle.kts"
+    ],
+    [
+      "ask",
+      "sed -i 's/app.kira.android/app.kira.otro/;s/applicationId/applicationId/' {repo}/app/build.gradle.kts"
+    ],
+    [
+      "allow",
+      "gh pr merge 7 --help"
+    ]
   ],
   "edit": [
-    ["allow", "Edit", "{repo}/app/src/main/java/app/kira/android/MainActivity.kt", "", ""],
-    ["allow", "Edit", "{repo}/core/data/src/commonMain/kotlin/app/kira/core/data/db/Daos.kt", "", ""],
-    ["allow", "Edit", "{repo}/core/data/src/androidHostTest/kotlin/app/kira/core/data/MigrationTest.kt", "", ""],
-    ["allow", "Edit", "{repo}/docs/phases/fase-2a-ter.md", "", ""],
-    ["allow", "Edit", "{repo}/README.md", "", ""],
-    ["allow", "Edit", "{repo}/app/build.gradle.kts", "implementation(libs.a)", "implementation(libs.a)\n    implementation(libs.b)"],
-    ["allow", "Write", "/tmp/CLAUDE.md", "", "x"],
-    ["ask", "Edit", "{repo}/CLAUDE.md", "a", "b"],
-    ["ask", "Write", "{repo}/.claude/settings.json", "", "{}"],
-    ["ask", "Edit", "{repo}/.claude/hooks/mode", "observe", "enforce"],
-    ["ask", "Edit", "{repo}/.github/workflows/android.yml", "a", "b"],
-    ["ask", "Edit", "{repo}/.github/workflows/multiplatform.yml", "a", "b"],
-    ["ask", "Edit", "{repo}/app/build.gradle.kts", "applicationId = \"app.kira.android\"", "applicationId = \"app.kira.otro\""],
-    ["ask", "Edit", "{repo}/core/data/src/androidMain/kotlin/app/kira/core/data/KiraDataLayer.android.kt", "a", "b"],
-    ["ask", "Edit", "{repo}/core/data/src/commonMain/kotlin/app/kira/core/data/db/Entities.kt", "a", "b"],
-    ["ask", "Edit", "{repo}/core/data/src/commonMain/kotlin/app/kira/core/data/db/KiraDatabase.kt", "a", "b"],
-    ["ask", "Edit", "{repo}/core/data/build.gradle.kts", "a", "b"],
-    ["ask", "Edit", "{repo}/docs/DECISIONS.md", "- **Decisión:** Gradle 9.9.3", "- **Decisión:** Gradle 9.10"],
-    ["ask", "Write", "{repo}/core/data/schemas/app.kira.core.data.db.KiraDatabase/2.json", "", "{}"],
-    ["deny", "Edit", "{repo}/core/data/schemas/app.kira.core.data.db.KiraDatabase/1.json", "a", "b"],
-    ["deny", "Write", "{repo}/app/kira-release.jks", "", "x"]
+    [
+      "allow",
+      "Edit",
+      "{repo}/app/src/main/java/app/kira/android/MainActivity.kt",
+      "",
+      ""
+    ],
+    [
+      "allow",
+      "Edit",
+      "{repo}/core/data/src/commonMain/kotlin/app/kira/core/data/db/Daos.kt",
+      "",
+      ""
+    ],
+    [
+      "allow",
+      "Edit",
+      "{repo}/core/data/src/androidHostTest/kotlin/app/kira/core/data/MigrationTest.kt",
+      "",
+      ""
+    ],
+    [
+      "allow",
+      "Edit",
+      "{repo}/docs/phases/fase-2a-ter.md",
+      "",
+      ""
+    ],
+    [
+      "allow",
+      "Edit",
+      "{repo}/README.md",
+      "",
+      ""
+    ],
+    [
+      "allow",
+      "Edit",
+      "{repo}/app/build.gradle.kts",
+      "implementation(libs.a)",
+      "implementation(libs.a)\n    implementation(libs.b)"
+    ],
+    [
+      "allow",
+      "Write",
+      "/tmp/CLAUDE.md",
+      "",
+      "x"
+    ],
+    [
+      "ask",
+      "Edit",
+      "{repo}/CLAUDE.md",
+      "a",
+      "b"
+    ],
+    [
+      "ask",
+      "Write",
+      "{repo}/.claude/settings.json",
+      "",
+      "{}"
+    ],
+    [
+      "ask",
+      "Edit",
+      "{repo}/.claude/hooks/mode",
+      "observe",
+      "enforce"
+    ],
+    [
+      "ask",
+      "Edit",
+      "{repo}/.github/workflows/android.yml",
+      "a",
+      "b"
+    ],
+    [
+      "ask",
+      "Edit",
+      "{repo}/.github/workflows/multiplatform.yml",
+      "a",
+      "b"
+    ],
+    [
+      "ask",
+      "Edit",
+      "{repo}/app/build.gradle.kts",
+      "applicationId = \"app.kira.android\"",
+      "applicationId = \"app.kira.otro\""
+    ],
+    [
+      "ask",
+      "Edit",
+      "{repo}/core/data/src/androidMain/kotlin/app/kira/core/data/KiraDataLayer.android.kt",
+      "a",
+      "b"
+    ],
+    [
+      "ask",
+      "Edit",
+      "{repo}/core/data/src/commonMain/kotlin/app/kira/core/data/db/Entities.kt",
+      "a",
+      "b"
+    ],
+    [
+      "ask",
+      "Edit",
+      "{repo}/core/data/src/commonMain/kotlin/app/kira/core/data/db/KiraDatabase.kt",
+      "a",
+      "b"
+    ],
+    [
+      "ask",
+      "Edit",
+      "{repo}/core/data/build.gradle.kts",
+      "a",
+      "b"
+    ],
+    [
+      "ask",
+      "Edit",
+      "{repo}/docs/DECISIONS.md",
+      "- **Decisión:** Gradle 9.9.3",
+      "- **Decisión:** Gradle 9.10"
+    ],
+    [
+      "ask",
+      "Write",
+      "{repo}/core/data/schemas/app.kira.core.data.db.KiraDatabase/2.json",
+      "",
+      "{}"
+    ],
+    [
+      "deny",
+      "Edit",
+      "{repo}/core/data/schemas/app.kira.core.data.db.KiraDatabase/1.json",
+      "a",
+      "b"
+    ],
+    [
+      "deny",
+      "Write",
+      "{repo}/app/kira-release.jks",
+      "",
+      "x"
+    ]
   ]
 }

@@ -108,13 +108,13 @@ class ModeTest(unittest.TestCase):
             f.write("enforce\n")
         try:
             with mock.patch.object(hook, "MODE_FILE", f.name), mock.patch.dict(os.environ, {}, clear=False):
-                os.environ.pop("KIRA_HOOK_MODE", None)
+                os.environ.pop("KIRA_HOOK_MODE", None)  # dentro de patch.dict: se restaura al salir
                 self.assertEqual(hook.resolve_mode("observe"), "enforce")
         finally:
             os.unlink(f.name)
 
     def test_missing_mode_file_uses_argument(self):
-        with mock.patch.object(hook, "MODE_FILE", "/nonexistent/mode"):
+        with mock.patch.object(hook, "MODE_FILE", "/nonexistent/mode"), mock.patch.dict(os.environ, {}, clear=False):
             os.environ.pop("KIRA_HOOK_MODE", None)
             self.assertEqual(hook.resolve_mode("sentinels"), "sentinels")
             self.assertEqual(hook.resolve_mode("raro"), "observe")
@@ -161,6 +161,8 @@ class MainTest(unittest.TestCase):
 
     def test_unreadable_input_fails_open(self):
         self.assertEqual(self.run_main("no es json", "enforce"), (0, ""))
+        self.assertEqual(self.run_main({"tool_name": "Bash", "tool_input": "texto"}, "enforce"), (0, ""))
+        self.assertEqual(self.run_main(["lista"], "enforce"), (0, ""))
 
     def test_internal_error_fails_open(self):
         with mock.patch.object(hook, "decide", side_effect=RuntimeError("x")):
