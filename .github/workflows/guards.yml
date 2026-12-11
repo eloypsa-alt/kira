@@ -5,6 +5,13 @@ name: Guards
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled]
+  push:
+    branches: [main]
+  # Solo se activa desde la rama por defecto: empieza a funcionar al fusionar este archivo.
+  workflow_run:
+    workflows: ["Android CI"]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
@@ -12,6 +19,7 @@ permissions:
 jobs:
   guard-tests:
     name: Guard self-tests
+    if: github.event_name != 'workflow_run'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -43,3 +51,93 @@ jobs:
             echo "guards.py del PR (la base todavía no lo tiene)"
           fi
           python3 "$RUNNER_TEMP/guards.py" --base "$BASE" --head "$HEAD_SHA" --labels "$LABELS"
+
+  main-guards:
+    name: Main guards
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: G1, G2 y G3 sobre el commit de main (alarma si algo entró sin autorización)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            BEFORE=$(git rev-parse "$SHA^")
+          fi
+          # Etiquetas del PR que llevó este commit a main. Sin PR (push directo), no hay etiquetas
+          # y cualquier cambio sensible falla.
+          LABELS=$(gh api "repos/$REPO/commits/$SHA/pulls" \
+            --jq '[.[] | select(.merged_at != null) | .labels[].name] | join(",")' || true)
+          echo "Etiquetas del PR: ${LABELS:-ninguna}"
+          python3 .github/scripts/guards.py --base "$BEFORE" --head "$SHA" --labels "$LABELS"
+
+  signing-fingerprint:
+    name: Signing fingerprint
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    env:
+      # Huella pública del certificado de firma (docs/SIGNING.md). No es un secreto.
+      # Cambiarla es un cambio de protecciones (G2) y de firma: necesita autorización expresa.
+      EXPECTED_SIGNING_SHA256: d4ef3a95c9c8860e49a3a0356245564b45620cd3b063607c0219bcb745f77fcd
+      EXPECTED_APPLICATION_ID: app.kira.android
+    steps:
+      - name: Descargar KIRA-apk del run de Android CI en main
+        id: download
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: KIRA-apk
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: apk
+
+      - name: Comparar la firma con la esperada
+        env:
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          {
+            echo "## Huella de firma en main"
+            echo ""
+            echo "Run de Android CI: $RUN_URL (commit $RUN_SHA)"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ ! -f apk/KIRA.apk ]; then
+            echo "::error::No existe el artefacto KIRA-apk en el run de main. Probablemente faltan los secretos de firma."
+            echo "FALLA: no existe KIRA-apk" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --verbose --print-certs apk/KIRA.apk > "$RUNNER_TEMP/verify.txt"
+          if ! grep -qE "^Verified using v2 scheme \(APK Signature Scheme v2\): true" "$RUNNER_TEMP/verify.txt"; then
+            echo "::error::La firma v2 no se verificó."
+            echo "FALLA: firma v2 no verificada" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          ACTUAL=$(grep -m1 -E "certificate SHA-256 digest" "$RUNNER_TEMP/verify.txt" | sed -E 's/.*digest: *//' | tr -d '[:space:]')
+          APP_ID=$("$BT/aapt2" dump packagename apk/KIRA.apk | tr -d '[:space:]')
+          echo "Esperada: $EXPECTED_SIGNING_SHA256" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Obtenida: $ACTUAL" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "applicationId: $APP_ID" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$ACTUAL" != "$EXPECTED_SIGNING_SHA256" ]; then
+            echo "::error::La huella de firma NO coincide con la esperada."
+            echo "FALLA: la huella no coincide" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          if [ "$APP_ID" != "$EXPECTED_APPLICATION_ID" ]; then
+            echo "::error::El applicationId no es $EXPECTED_APPLICATION_ID."
+            echo "FALLA: applicationId distinto" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "OK: huella y applicationId idénticos a los esperados" >> "$GITHUB_STEP_SUMMARY"
