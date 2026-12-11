@@ -4,9 +4,10 @@
 
 KIRA es una aplicación de organización integral para Android e iOS (iOS 18 o posterior),
 escrita en Kotlin: estudio, vida cotidiana, proyectos, ideas, notas, archivos, calendario y
-planificación en un único workspace, con estilo editorial y almacenamiento local. Hoy compila
-para Android; la lógica y la interfaz se comparten con iOS mediante Kotlin Multiplatform y
-Compose Multiplatform (ADR-016).
+planificación en un único workspace, con estilo editorial y almacenamiento local. Hoy se publica
+para Android. El dominio y los datos ya son Kotlin Multiplatform y se prueban en el simulador de
+iOS; la aplicación iOS (versión mínima prevista: iOS 18) y la interfaz compartida con Compose
+Multiplatform llegarán en fases siguientes (ADR-016, ADR-017).
 
 ## Estado
 
@@ -31,8 +32,11 @@ app/                         Aplicación (applicationId app.kira.android)
   presentation/home/         Inicio (saludo y fecha reales, estados vacíos)
   presentation/section/      Pantalla editorial para secciones de fases posteriores
 app/.../di/                  Contenedor de dependencias (AppContainer) y fábricas de ViewModel
-core/domain/                 Kotlin puro sin APIs de Java: modelos, contratos de repositorio y casos de uso
-core/data/                   Room 3, DataStore e implementaciones de repositorios (KiraDataLayer)
+core/domain/                 Kotlin Multiplatform (commonMain): modelos, contratos de repositorio y casos de uso
+core/data/                   Kotlin Multiplatform: Room 3, DataStore y repositorios (KiraDataLayer)
+  src/commonMain/            Código compartido por Android e iOS
+  src/androidMain/           Driver y rutas de Android
+  src/iosMain/               Driver y rutas de iOS (Application Support)
 core/data/schemas/           Esquemas exportados de Room, base de las pruebas de migración
 core/designsystem/           Sistema de diseño KIRA (módulo independiente)
   theme/                     Paleta, Manrope, espaciado, formas, movimiento, KiraTheme
@@ -50,9 +54,16 @@ El formato de respaldo está definido en `docs/BACKUP_FORMAT.md`.
 Requisitos: JDK 21 y Android SDK con la plataforma 37.
 
 ```bash
-./gradlew testDebugUnitTest   # pruebas JVM + Robolectric
+./gradlew testDebugUnitTest   # pruebas JVM + Robolectric (dominio 9, datos 13, app 12)
+./gradlew lintDebug           # lint de todos los módulos
 ./gradlew assembleDebug       # APK de depuración
+./gradlew :core:data:compileKotlinIosSimulatorArm64   # compilación iOS (también en Linux)
+./gradlew :core:domain:iosSimulatorArm64Test :core:data:iosSimulatorArm64Test   # solo macOS con Xcode
 ```
 
-Cada push y cada pull request se compila en GitHub Actions; el APK de depuración queda como artefacto
-`KIRA-debug-apk` y el release firmado como `KIRA-apk` (ver `docs/SIGNING.md`).
+Cada push y cada pull request se compila en GitHub Actions:
+
+- `android.yml`: pruebas, lint, APK de depuración (`KIRA-debug-apk`) y release firmado (`KIRA-apk`,
+  ver `docs/SIGNING.md`).
+- `multiplatform.yml`: compilación iOS en Linux y pruebas en el simulador iPhone 16 con iOS 18.6
+  en macOS (informes en `ios-test-reports`).
