@@ -11,7 +11,7 @@ import app.kira.core.domain.repository.PreferencesRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
-import java.io.IOException
+import okio.IOException
 
 /** User preferences in a Preferences DataStore file (`kira_preferences.preferences_pb`). */
 class DataStorePreferencesRepository(

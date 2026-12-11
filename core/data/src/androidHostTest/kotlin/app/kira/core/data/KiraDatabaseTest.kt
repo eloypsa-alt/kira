@@ -5,6 +5,7 @@ import android.database.SQLException
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.kira.core.data.db.KiraDatabase
+import app.kira.core.data.db.build
 import app.kira.core.data.db.ProjectEntity
 import app.kira.core.data.db.SemesterEntity
 import app.kira.core.data.db.SubjectEntity

@@ -1,7 +1,6 @@
 package app.kira.core.data
 
 import android.content.Context
-import androidx.room3.Room
 import androidx.room3.testing.MigrationTestHelper
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.sqlite.execSQL
@@ -9,6 +8,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.kira.core.data.db.KiraDatabase
+import app.kira.core.data.db.build
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -51,10 +51,8 @@ class MigrationTest {
             helper.runMigrationsAndValidate(version, KiraDatabase.MIGRATIONS.toList()).close()
         }
 
-        val db = Room.databaseBuilder(context, KiraDatabase::class.java, dbName)
-            .setDriver(AndroidSQLiteDriver())
-            .addMigrations(*KiraDatabase.MIGRATIONS)
-            .build()
+        // Opened with the production configuration (no destructive fallback).
+        val db = KiraDatabase.build(context, dbName)
         run {
             val semester = db.semesterDao().getById("s1")
             assertNotNull(semester)

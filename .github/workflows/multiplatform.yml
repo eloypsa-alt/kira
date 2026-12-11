@@ -13,7 +13,7 @@ permissions:
 
 env:
   # Minimum number of tests that must EXECUTE on the iOS simulator, per module.
-  KIRA_EXPECTED_IOS_TESTS: "core/domain=9"
+  KIRA_EXPECTED_IOS_TESTS: "core/domain=9,core/data=3"
 
 jobs:
   ios-compile:
@@ -47,6 +47,9 @@ jobs:
           :core:domain:compileKotlinIosArm64
           :core:domain:compileKotlinIosSimulatorArm64
           :core:domain:compileTestKotlinIosSimulatorArm64
+          :core:data:compileKotlinIosArm64
+          :core:data:compileKotlinIosSimulatorArm64
+          :core:data:compileTestKotlinIosSimulatorArm64
 
   ios-tests:
     name: iOS simulator tests (macOS)
@@ -98,6 +101,7 @@ jobs:
           ./gradlew --stacktrace
           -Pkira.iosSimulatorId="$KIRA_IOS_SIMULATOR_ID"
           :core:domain:iosSimulatorArm64Test
+          :core:data:iosSimulatorArm64Test
 
       - name: Check that the expected tests ran
         run: python3 .github/scripts/count_tests.py iosSimulatorArm64Test "$KIRA_EXPECTED_IOS_TESTS"

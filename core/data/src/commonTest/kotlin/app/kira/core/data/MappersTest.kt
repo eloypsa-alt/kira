@@ -6,8 +6,8 @@ import app.kira.core.data.db.toDomain
 import app.kira.core.data.db.toEntity
 import app.kira.core.domain.model.ColorTag
 import app.kira.core.domain.model.ProjectStatus
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class MappersTest {
     @Test

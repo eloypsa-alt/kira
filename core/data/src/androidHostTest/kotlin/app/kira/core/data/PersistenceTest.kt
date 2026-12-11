@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.kira.core.data.db.KiraDatabase
+import app.kira.core.data.db.build
 import app.kira.core.data.repository.RoomProjectRepository
 import app.kira.core.data.repository.RoomSemesterRepository
 import app.kira.core.data.repository.RoomSubjectRepository
