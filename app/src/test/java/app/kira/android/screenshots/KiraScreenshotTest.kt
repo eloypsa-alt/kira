@@ -8,10 +8,12 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.kira.android.di.LocalAppContainer
@@ -84,7 +86,8 @@ class KiraScreenshotTest {
     @Test
     fun inicioBottom() {
         showApp()
-        compose.onNodeWithText("Everything has a place.").performScrollTo()
+        // Scroll Inicio to its end with real swipes, as a person would.
+        compose.onNodeWithTag(KiraTestTags.Home).performTouchInput { repeat(4) { swipeUp() } }
         capture()
     }
 
