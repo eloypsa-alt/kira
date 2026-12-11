@@ -56,6 +56,9 @@ class HookTest(unittest.TestCase):
             "gh api -X DELETE repos/o/r/git/refs/heads/x",
             "gh api -X POST repos/o/r/issues/6/labels -f 'labels[]=" + hook.LABEL + "'",
             "git add -f app/kira-release.jks",
+            "gh pr edit 6 --add-label " + hook.LABEL,
+            "gh pr edit 6 --remove-label " + hook.LABEL,
+            "gh api -X DELETE repos/o/r/issues/6/labels/" + hook.LABEL,
         ]:
             self.assertEqual(self.decision(bash(command)), "deny", command)
 

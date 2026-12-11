@@ -46,7 +46,11 @@ STORAGE_FILES = {
     "core/data/src/iosMain/kotlin/app/kira/core/data/KiraDataLayer.ios.kt",
 }
 STORAGE_LINE = re.compile(r"FILE_NAME|kira\.db|kira_preferences|getDatabasePath|NSApplicationSupportDirectory")
-SCHEMA_LINE = re.compile(r"\bVERSION\b|\bMIGRATIONS\b|\bversion\s*=")
+# Un archivo con estas anotaciones define el esquema: cualquier cambio puede cambiar el identityHash.
+SCHEMA_SOURCE = re.compile(r"@(Entity|Database|DatabaseView|Fts3|Fts4)\b")
+MIGRATION_SOURCE = re.compile(r"\b(Migration|AutoMigration)\s*\(")
+# Configuración de Room y de las pruebas de migración (schemaDirectory, assets de MigrationTest).
+SCHEMA_BUILD_FILES = {"core/data/build.gradle.kts"}
 PROTECTION_FILES = {
     "CLAUDE.md",
     "docs/DEV_PROTOCOL.md",
@@ -55,6 +59,8 @@ PROTECTION_FILES = {
     ".github/scripts/test_guards.py",
     ".github/scripts/test_hook.py",
     ".github/scripts/count_tests.py",
+    ".github/scripts/find_simulator.py",
+    ".github/workflows/multiplatform.yml",
 }
 PROTECTION_PREFIXES = ("buildSrc/", ".claude/")
 
@@ -136,6 +142,11 @@ def strip_kotlin_comments(source):
     return "".join(out)
 
 
+def is_test_source(path):
+    """Pruebas de cualquier módulo (src/test, src/androidHostTest, src/iosTest, …)."""
+    return bool(re.search(r"/src/(test|\w*Test)/", path))
+
+
 def is_main_source(path):
     """Código de producción de :core:data (no las pruebas: src/test, src/*Test)."""
     return path.startswith("core/data/src/") and not re.match(r"core/data/src/(test|\w*Test)/", path)
@@ -167,7 +178,7 @@ def check_g1(repo, base, head, files, report):
             problems.append(f"esquema publicado {'modificado' if status == 'M' else 'borrado'}: `{path}`")
         if status != "D" and SECRET_FILE.search(path):
             problems.append(f"archivo de clave o certificado: `{path}`")
-        if status != "D" and path.endswith((".kt", ".kts")):
+        if status != "D" and path.endswith((".kt", ".kts")) and not is_test_source(path):
             code = strip_kotlin_comments(show(repo, head, path) or "")
             for pattern in DESTRUCTIVE_PATTERNS:
                 match = pattern.search(code)
@@ -198,11 +209,14 @@ def sensitive_changes(repo, base, head, files):
                 found.append(("firma", "líneas de firma o applicationId en `app/build.gradle.kts`"))
         if path.startswith(SCHEMA_DIR) and status == "A":
             found.append(("esquema", f"esquema nuevo `{path}`"))
-        if path == DATABASE_FILE:
-            if any(SCHEMA_LINE.search(l) for l in changed_lines(repo, base, head, path)):
-                found.append(("esquema", "`KiraDatabase.VERSION`, `MIGRATIONS` o la versión de la base"))
-        if is_main_source(path) and "Migration" in os.path.basename(path):
-            found.append(("migración", f"`{path}`"))
+        if path in SCHEMA_BUILD_FILES:
+            found.append(("esquema", f"configuración de Room en `{path}`"))
+        if is_main_source(path) and path.endswith(".kt"):
+            sources = (show(repo, base, path) or "") + (show(repo, head, path) or "")
+            if path == DATABASE_FILE or SCHEMA_SOURCE.search(sources):
+                found.append(("esquema", f"definición del esquema en `{path}`"))
+            if "Migration" in os.path.basename(path) or MIGRATION_SOURCE.search(sources):
+                found.append(("migración", f"`{path}`"))
         if path in STORAGE_FILES:
             found.append(("rutas", f"`{path}`"))
         elif is_main_source(path) and any(
@@ -262,7 +276,11 @@ def check_g3(repo, head, report):
             if path.endswith(".kt"):
                 code += strip_kotlin_comments(show(repo, head, path) or "")
         for v in range(1, version):
-            if not re.search(rf"Migration\(\s*{v}\s*,\s*{v + 1}\s*\)|MIGRATION_{v}_{v + 1}\b", code):
+            if not re.search(
+                rf"Migration\(\s*{v}\s*,\s*{v + 1}\s*\)|MIGRATION_{v}_{v + 1}\b"
+                rf"|AutoMigration\(\s*from\s*=\s*{v}\s*,\s*to\s*=\s*{v + 1}\s*[,)]",
+                code,
+            ):
                 problems.append(f"no hay migración de {v} a {v + 1}")
         if show(repo, head, MIGRATION_TEST) is None:
             problems.append("no existe `MigrationTest`")

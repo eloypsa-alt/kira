@@ -38,6 +38,9 @@ DENY_BASH = [
     (re.compile(r"-X\s*DELETE\b[^|;&]*git/refs|git/refs[^|;&]*-X\s*DELETE\b"), "borrar ramas necesita autorización expresa"),
     (re.compile(r"\bissues/\d+/labels\b[^|;&]*" + LABEL + r"|" + LABEL + r"[^|;&]*\bissues/\d+/labels\b"),
      f"la etiqueta {LABEL} solo la pone o quita el autor"),
+    (re.compile(r"\bgh\s+(pr|issue)\s+edit\b[^|;&]*--(add|remove)-label\b[^|;&]*" + LABEL),
+     f"la etiqueta {LABEL} solo la pone o quita el autor"),
+    (re.compile(r"\blabels/" + LABEL + r"\b"), f"la etiqueta {LABEL} solo la pone o quita el autor"),
     (re.compile(r"\bgit\s+add\b[^|;&]*\.(jks|keystore|p12|pfx)\b", re.I), "los keystores nunca entran en el repositorio"),
 ]
 ASK_BASH = [

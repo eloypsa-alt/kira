@@ -170,6 +170,37 @@ class GuardsTest(unittest.TestCase):
         self.write(guards.MIGRATION_TEST, "class MigrationTest\n")
         self.assert_g2("esquema")
 
+    def test_g2_entity_change_without_version(self):
+        self.write("core/data/src/commonMain/kotlin/app/kira/core/data/db/Entities.kt",
+                   "@Entity(tableName = \"workspace\")\ndata class WorkspaceEntity(val id: String, val extra: Int)\n")
+        self.assert_g2("esquema")
+
+    def test_g2_migration_sql_inside_database_file(self):
+        self.append(DB, "val m = Migration(1, 2) { it.execSQL(\"ALTER TABLE x ADD y\") }\n")
+        self.assert_g2("migración")
+
+    def test_g2_room_build_config(self):
+        self.write("core/data/build.gradle.kts", "room3 { schemaDirectory(\"x\") }\n")
+        self.assert_g2("esquema")
+
+    def test_g2_multiplatform_workflow(self):
+        self.write(".github/workflows/multiplatform.yml", "name: x\n")
+        self.assert_g2("protecciones")
+
+    def test_g1_ignores_test_sources(self):
+        self.write("core/data/src/androidHostTest/kotlin/NoDestructiveTest.kt",
+                   'val forbidden = "fallbackToDestructive' + 'Migration"\n')
+        report = self.run_guards()
+        self.assertEqual(self.failures(report, "G1"), [], report.markdown())
+
+    def test_g3_accepts_auto_migration(self):
+        self.write(SCHEMA_2, "{}\n")
+        self.write(DB, DB_SOURCE.replace("VERSION = 1", "VERSION = 2").replace(
+            "@Database(", "@Database(autoMigrations = [AutoMigration(from = 1, to = 2)], "))
+        self.write(guards.MIGRATION_TEST, "class MigrationTest\n")
+        report = self.run_guards(labels=[guards.LABEL])
+        self.assertEqual(self.failures(report, "G3"), [], report.markdown())
+
     def test_g2_storage_path(self):
         self.write(ANDROID_LAYER, 'val path = context.getDatabasePath("otra.db")\n')
         self.assert_g2("rutas")

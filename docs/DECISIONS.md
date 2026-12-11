@@ -213,6 +213,8 @@ Registro breve de decisiones de arquitectura. Cada entrada indica contexto, deci
      G1 (prohibido siempre, sin excepción), G2 (cambios sensibles, solo con la etiqueta `sensible-autorizado`)
      y G3 (coherencia de Room); en `main`, las mismas guardas como alarma y la comparación exacta de la huella
      del APK firmado con la constante pública `EXPECTED_SIGNING_SHA256`. Sin secretos y con permisos de lectura.
+     `pr-guards` usa `pull_request_target` y el `guards.py` de la base, para que un PR no pueda debilitar las
+     guardas que lo revisan.
   2. **Reglas escritas:** `CLAUDE.md`, `DEV_PROTOCOL.md` y una **carta por fase** (`docs/phases/`). Aprobar la
      carta autoriza la fase y todas sus etapas (cambio A1 en `CLAUDE.md`).
   3. **Hook local `PreToolUse`**, solo si se valida antes en el entorno, sin riesgo y en tres fases (observar,

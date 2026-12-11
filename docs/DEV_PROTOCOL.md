@@ -20,8 +20,11 @@ paradas.
 | 3. Hook local `PreToolUse` | `.claude/settings.json` y `.claude/hooks/guard.py` | Bloquea antes de ejecutar las operaciones prohibidas y pide confirmación en las sensibles | No, pero solo si el entorno lo carga (§8) |
 | 4. Revisión independiente | Subagente de solo lectura | Errores y desviaciones del alcance antes de marcar el PR como listo | Sí |
 
-Ninguna protección crítica depende solo del hook. Todo lo que bloquea el hook también lo frena `guards.yml`,
-el proxy del entorno o ambos. Las protecciones que ya existían siguen igual: pruebas y recuentos mínimos
+Ninguna protección crítica depende solo del hook. Lo que toca los datos, la firma, los secretos y el esquema
+también lo frena `guards.yml`, el proxy del entorno o ambos. Hay tres casos en los que, sin el hook, solo quedan
+la norma y la detección posterior, porque el repositorio no tiene protección de rama (§10): fusionar un PR,
+forzar un push y poner la etiqueta `sensible-autorizado`. Ninguno de los tres puede borrar datos de los
+usuarios ni cambiar la firma sin que `main-guards` o `signing-fingerprint` lo detecten en `main`. Las protecciones que ya existían siguen igual: pruebas y recuentos mínimos
 (`android.yml`, `multiplatform.yml`, `buildSrc`), `SchemaExportTest`, `MigrationTest`, la validación del
 `identityHash` al abrir la base y el `.gitignore` de material secreto.
 
@@ -66,10 +69,10 @@ el proxy del entorno o ambos. Las protecciones que ya existían siguen igual: pr
 | Operación | Barrera técnica además de la norma |
 | --- | --- |
 | Aprobar la carta, es decir, iniciar la fase | — |
-| Fusionar en `main`, con el método indicado | Hook (pregunta) |
+| Fusionar en `main`, con el método indicado | Hook (pregunta), cuando esté en modo aplicar. Hoy: norma y detección posterior |
 | Todo lo de §4.3 | `guards.yml` (etiqueta) y, según el caso, la huella exacta en `main` o el hook |
 | Dependencias, archivos o módulos fuera de la carta | Revisión independiente e informe |
-| Borrar ramas, forzar un push, reescribir la historia | Proxy (borrado de ramas) y hook |
+| Borrar ramas, forzar un push, reescribir la historia | Proxy (borrado de ramas) y hook. Forzar un push: hoy solo norma |
 | Servicios externos, datos fuera del dispositivo, publicar o comentar en nombre del autor | Norma |
 
 ### 4.3 Lo que una carta de fase no autoriza nunca
@@ -157,8 +160,9 @@ Sin secretos. Permisos de solo lectura (`contents`, `actions`, `pull-requests`).
 
 | Job | Cuándo | Qué comprueba |
 | --- | --- | --- |
-| `pr-guards` | Cada PR, también al poner o quitar etiquetas | G1, G2 y G3 sobre el diff entre la base y la cabeza del PR |
-| `main-guards` | Cada push a `main` | G1 y G3 sobre el commit. Para G2 busca el PR del commit y comprueba que llevaba la etiqueta. Si falla, `main` ya cambió: es una alarma, y Claude se detiene y avisa |
+| `guard-tests` | Cada PR y cada push a `main` | Pruebas de `guards.py` y del hook: cada regla falla con su caso |
+| `pr-guards` | Cada PR, también al poner o quitar etiquetas (`pull_request_target`) | G1, G2 y G3 sobre el diff entre la base y la cabeza del PR |
+| `main-guards` | Cada push a `main` | G1, G2 y G3 sobre todos los commits del push. Para G2 lee las etiquetas del PR fusionado que los llevó a `main`. Si falla, `main` ya cambió: es una alarma, y Claude se detiene y avisa |
 | `signing-fingerprint` | Al terminar Android CI en `main` | Descarga `KIRA-apk` de ese run (falla si no existe), exige firma v2 verificada, compara la huella SHA-256 con la esperada carácter a carácter y comprueba el `applicationId` |
 
 - **G1, prohibido siempre (sin excepción):** modificar o borrar un esquema publicado de `core/data/schemas/`;
@@ -169,8 +173,13 @@ Sin secretos. Permisos de solo lectura (`contents`, `actions`, `pull-requests`).
 - **G3, coherencia de Room (sin excepción):** `KiraDatabase.VERSION` igual al esquema exportado más alto; si la
   versión es mayor que 1, hay una migración por cada salto y existe `MigrationTest`.
 
-La huella esperada es pública (aparece en cada run de `android.yml` y en `docs/SIGNING.md`) y está escrita como
-constante en `guards.yml`. El job no tiene acceso a la clave ni a ningún secreto: solo descarga el APK ya
+**Un PR no puede debilitar las guardas que lo revisan:** `pr-guards` usa `pull_request_target`, que ejecuta
+`guards.yml` tal como está en `main`, y tanto `pr-guards` como `main-guards` ejecutan el `guards.py` anterior
+al cambio. Ninguno ejecuta código del PR. Consecuencia: el PR que introduce `guards.yml` no tiene `pr-guards`
+(la base aún no lo tiene) y lo revisa `main-guards` al fusionarse.
+
+La huella esperada es pública (aparece en el resumen de cada run de `android.yml` y en `KIRA_CONTEXT.md` §8.2)
+y está escrita como constante en `guards.yml`. El job no tiene acceso a la clave ni a ningún secreto: solo descarga el APK ya
 firmado. Cambiar esa constante es un cambio de protecciones (G2).
 
 ## 9. Hook local `PreToolUse`
@@ -198,5 +207,11 @@ el hook no funciona en el entorno, se retira y el protocolo sigue con las otras 
   etiqueta. La etiqueta es una barrera de norma y de hook, no criptográfica.
 - `main` no tiene protección de rama (repositorio privado sin GitHub Pro). Una fusión o un push directo no se
   impiden en el servidor: `main-guards` y `signing-fingerprint` lo detectan después.
+- `main-guards` lee las etiquetas del PR cuando se ejecuta, no en el momento de la fusión. Si alguien pusiera la
+  etiqueta después de fusionar y repitiera el job, la alarma desaparecería. Repetir ese job sin una causa ajena
+  al contenido (por ejemplo, un fallo de GitHub) también es una decisión del autor.
+- Las comprobaciones de G2 son por archivo y por patrón: detectan los cambios sensibles conocidos, pero no
+  sustituyen a las pruebas existentes (`SchemaExportTest`, `MigrationTest`, validación del `identityHash`) ni a
+  la revisión independiente.
 - Los workflows con `workflow_run` solo se activan desde la rama por defecto. `signing-fingerprint` empieza a
   funcionar en el primer run de `main` después de fusionar `guards.yml`.
