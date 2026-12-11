@@ -9,10 +9,10 @@
 | Campo | Valor |
 | --- | --- |
 | Plan técnico de origen | "KIRA: propuesta técnica de la Fase 2A-ter (interfaz compartida)", aprobada como planificación el 11 de diciembre de 2026 (D1, D3, D4, D5, D6 y D7; D2 con condiciones) |
-| Carta aprobada por el autor | pendiente |
+| Carta aprobada por el autor | 11 de diciembre de 2026, 20:33 UTC (tarjeta de decisión en el hilo del proyecto) |
 | Rama | `fase-2/interfaz-compartida` |
-| PR | se abre como borrador junto con esta carta |
-| Estado | Borrador |
+| PR | [#10](https://github.com/eloypsa-alt/kira/pull/10) (borrador) |
+| Estado | En curso |
 
 ## Condiciones del autor, que forman parte de la carta
 
@@ -73,8 +73,8 @@
 - `settings.gradle.kts` (añadir `:shared`), `build.gradle.kts` raíz (declarar plugins) y
   `gradle/libs.versions.toml`
 - `gradle/dependency-baseline/**` (nuevo)
-- `.github/workflows/release-check.yml` (nuevo) y `.github/scripts/check_apk.py` (nuevo) con su referencia de
-  claves
+- `.github/workflows/release-check.yml` (nuevo), `.github/scripts/check_apk.py` (nuevo) con su referencia de
+  claves (`apk_strings.json`) y `.github/scripts/walk_app.py` (nuevo, recorrido en el emulador)
 - `.github/workflows/multiplatform.yml` y `core/data/src/iosMain/.../KiraDataLayer.ios.kt`, solo con la
   autorización específica correspondiente
 - `docs/DECISIONS.md` (solo añadir), `docs/phases/fase-2a-ter.md`, `docs/KIRA_CONTEXT.md` y `README.md`
@@ -148,6 +148,10 @@ conceden igualmente por separado, con su tarjeta.
 | Fecha | Decisión | Motivo | Alternativa descartada |
 | --- | --- | --- | --- |
 | 2026-12-11 | El ADR de la interfaz compartida será ADR-019 | La propuesta lo llamaba ADR-018, pero ese número ya es el protocolo (PR 6) | — |
+| 2026-12-11 | Las capturas de referencia se graban en la CI (job `screenshots` de `release-check.yml`, solo cuando faltan o con `[capturas]` en el commit) y `android.yml` las verifica con `roborazzi.test.verify=true` en `gradle.properties` | En este entorno Maven Central devuelve 429 para Robolectric, y grabar y verificar en la misma imagen de Ubuntu evita diferencias de píxeles entre máquinas. `android.yml` no se toca | Grabarlas en local; un workflow aparte |
+| 2026-12-11 | El recorrido del emulador usa `uiautomator` desde un script (`walk_app.py`), sin pruebas instrumentadas | Prueba el APK de release tal cual, con R8, sin compilar un APK de pruebas aparte | Pruebas instrumentadas sobre `release`, que obligan a cambiar `testBuildType` |
+| 2026-12-11 | `release-check.yml` también se ejecuta cuando cambian sus propios scripts (`check_apk.py`, `apk_strings.json` y `walk_app.py`) | Forman parte del propio control (condición D7: "el propio workflow") | — |
+| 2026-12-11 | `check_apk.py` busca Manrope por su SHA-256, no por su nombre | R8 acorta las rutas de los recursos (hoy la fuente está en `res/-z.ttf`) | Buscar `manrope.ttf` por nombre |
 
 ## Revisión independiente
 

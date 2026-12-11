@@ -1,0 +1,143 @@
+name: Release check
+
+# Phase 2A-ter (D7): proves that the release build with R8 still works while the UI moves to
+# Compose Multiplatform. It does NOT replace android.yml: it uses no secrets, does not touch the
+# stable signing key, does not repeat the unit tests or lint, and only runs when app code,
+# modules, Gradle settings or this check itself change.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "shared/**"
+      - "core/**"
+      - "gradle/**"
+      - ".github/workflows/release-check.yml"
+      - ".github/scripts/check_apk.py"
+      - ".github/scripts/apk_strings.json"
+      - ".github/scripts/walk_app.py"
+  pull_request:
+    paths:
+      - "app/**"
+      - "shared/**"
+      - "core/**"
+      - "gradle/**"
+      - ".github/workflows/release-check.yml"
+      - ".github/scripts/check_apk.py"
+      - ".github/scripts/apk_strings.json"
+      - ".github/scripts/walk_app.py"
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Release with R8 on an emulator
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Accept SDK licences
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      # Without the KIRA signing secrets Gradle builds an unsigned APK with exactly the same R8
+      # configuration as the signed one: signing does not change the contents.
+      - name: Build release (R8) and check the Android dependency baseline
+        run: ./gradlew :app:assembleRelease :app:checkAndroidDependencyBaseline
+
+      - name: Check APK contents (Manrope and the 76 texts)
+        run: |
+          python3 .github/scripts/check_apk.py app/build/outputs/apk/release/app-release-unsigned.apk \
+            --font core/designsystem/src/main/res/font/manrope.ttf \
+            --strings .github/scripts/apk_strings.json | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # A throwaway key created inside this job, only so the emulator accepts the APK. It is not
+      # the KIRA key, it is never stored and the fingerprint of this APK means nothing.
+      - name: Sign with a temporary key
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          keytool -genkeypair -keystore "$RUNNER_TEMP/throwaway.p12" -storetype PKCS12 \
+            -storepass throwaway -alias throwaway -keyalg RSA -keysize 2048 -validity 1 \
+            -dname "CN=KIRA release check (throwaway)" > /dev/null
+          "$BT/zipalign" -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/throwaway.p12" --ks-pass pass:throwaway \
+            --out release-check.apk "$RUNNER_TEMP/aligned.apk"
+          rm -f "$RUNNER_TEMP/throwaway.p12"
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install and walk the app on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            adb install -r release-check.apk
+            python3 .github/scripts/walk_app.py release-check-screens
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-check-screens
+          path: release-check-screens/
+          if-no-files-found: ignore
+
+  # Reference screenshots (Roborazzi, D6). android.yml verifies them on every run once they are in
+  # app/screenshots. This job only records them when they are missing, or compares and publishes
+  # the images when the last commit message contains "[capturas]".
+  screenshots:
+    name: Reference screenshots (record or compare)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Decide
+        id: mode
+        run: |
+          if ! ls app/screenshots/*.png > /dev/null 2>&1; then
+            echo "mode=record" >> "$GITHUB_OUTPUT"
+          elif git log -1 --format=%B | grep -q "\[capturas\]"; then
+            echo "mode=compare" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=none" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-java@v5
+        if: steps.mode.outputs.mode != 'none'
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v5
+        if: steps.mode.outputs.mode != 'none'
+
+      - name: Record or compare the screenshots
+        if: steps.mode.outputs.mode != 'none'
+        run: |
+          ./gradlew :app:testDebugUnitTest --tests 'app.kira.android.screenshots.*' \
+            -Proborazzi.test.${{ steps.mode.outputs.mode }}=true -Proborazzi.test.verify=false
+
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.mode.outputs.mode != 'none'
+        with:
+          name: roborazzi-${{ steps.mode.outputs.mode }}
+          path: |
+            app/screenshots/
+            app/build/outputs/roborazzi/
+          if-no-files-found: ignore

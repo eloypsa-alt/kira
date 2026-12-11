@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.roborazzi)
 }
 
 android {
@@ -82,5 +83,71 @@ dependencies {
     testImplementation(libs.androidx.test.ext.junit)
     testImplementation(platform(libs.androidx.compose.bom))
     testImplementation(libs.androidx.compose.ui.test.junit4)
+    // Reference screenshots of the current Android UI (Phase 2A-ter, D6). Tests only.
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
+    testImplementation(libs.roborazzi.junit.rule)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+}
+
+// Reference screenshots live in the repository (app/screenshots) so every later stage of
+// Phase 2A-ter is compared against the UI as it was before the migration.
+roborazzi {
+    outputDir.set(file("screenshots"))
+}
+
+// Android dependency baseline (Phase 2A-ter): the shared UI must not change the versions of
+// Compose, Navigation, Lifecycle or SavedState that the Android app resolves today.
+// ./gradlew :app:checkAndroidDependencyBaseline            compares and fails on any change
+// ./gradlew :app:checkAndroidDependencyBaseline -PupdateBaseline   rewrites the baseline file
+val dependencyBaselineFile = rootProject.layout.projectDirectory
+    .file("gradle/dependency-baseline/app-releaseRuntimeClasspath.txt")
+val updateDependencyBaseline = providers.gradleProperty("updateBaseline").isPresent
+tasks.register("checkAndroidDependencyBaseline") {
+    group = "verification"
+    description = "Compares the resolved Compose/Navigation/Lifecycle/SavedState versions with the baseline."
+    val baseline = dependencyBaselineFile.asFile
+    // Looked up when the task is configured: AGP creates the configuration after this script runs.
+    val root = configurations.named("releaseRuntimeClasspath")
+        .flatMap { it.incoming.resolutionResult.rootComponent }
+    val update = updateDependencyBaseline
+    doLast {
+        val watched = listOf(
+            "androidx.compose", "androidx.navigation", "androidx.lifecycle",
+            "androidx.savedstate", "org.jetbrains.compose", "org.jetbrains.androidx",
+        )
+        val seen = sortedSetOf<String>()
+        val queue = ArrayDeque(listOf(root.get()))
+        val visited = mutableSetOf<String>()
+        while (queue.isNotEmpty()) {
+            val component = queue.removeFirst()
+            if (!visited.add(component.id.displayName)) continue
+            val id = component.moduleVersion
+            if (id != null && watched.any { id.group == it || id.group.startsWith("$it.") }) {
+                seen += "${id.group}:${id.name}:${id.version}"
+            }
+            component.dependencies
+                .filterIsInstance<org.gradle.api.artifacts.result.ResolvedDependencyResult>()
+                .forEach { queue.addLast(it.selected) }
+        }
+        val current = seen.joinToString("\n", postfix = "\n")
+        if (update) {
+            baseline.parentFile.mkdirs()
+            baseline.writeText(current)
+            logger.lifecycle("KIRA_DEPENDENCY_BASELINE escrita: ${seen.size} módulos")
+            return@doLast
+        }
+        if (!baseline.exists()) throw GradleException("Falta ${baseline.path}. Créala con -PupdateBaseline.")
+        val expected = baseline.readLines().filter { it.isNotBlank() }.toSortedSet()
+        val added = seen - expected
+        val removed = expected - seen
+        if (added.isNotEmpty() || removed.isNotEmpty()) {
+            throw GradleException(
+                "Las dependencias de Android cambiaron respecto a la línea base.\n" +
+                    "Nuevas o con otra versión:\n  " + added.joinToString("\n  ") +
+                    "\nYa no presentes o con otra versión:\n  " + removed.joinToString("\n  "),
+            )
+        }
+        logger.lifecycle("KIRA_DEPENDENCY_BASELINE sin cambios: ${seen.size} módulos")
+    }
 }
