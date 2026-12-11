@@ -23,7 +23,12 @@ kotlin {
         withHostTest { }
     }
     iosArm64()
-    iosSimulatorArm64()
+    iosSimulatorArm64 {
+        // The macOS CI job picks the exact simulator (iPhone 16, iOS 18.6) and passes its id.
+        providers.gradleProperty("kira.iosSimulatorId").orNull?.let { id ->
+            testRuns.named("test") { deviceId = id }
+        }
+    }
 
     sourceSets {
         commonMain.dependencies {
