@@ -85,7 +85,7 @@ pide cuando llega a esa etapa, con una tarjeta de decisión. Mientras espera, si
 - **Rutas de almacenamiento:** `KiraDataLayer.android.kt`, `KiraDataLayer.ios.kt`, `KiraDatabase.FILE_NAME`
   y el nombre del archivo de preferencias.
 - **Las propias protecciones:** `CLAUDE.md`, este documento, `.github/workflows/guards.yml`,
-  `.github/scripts/guards.py` y sus pruebas, `.github/scripts/count_tests.py`, `buildSrc/` y `.claude/`.
+  `.github/scripts/guards.py`, sus pruebas y las del hook (`test_guards.py`, `test_hook.py`), `.github/scripts/count_tests.py`, `buildSrc/` y `.claude/`.
 - **Modificar o sustituir un ADR anterior.** Añadir uno nuevo no cuenta.
 
 Lo que `CLAUDE.md` llama "Prohibido siempre" sigue prohibido **incluso con autorización**, y `guards.yml` no

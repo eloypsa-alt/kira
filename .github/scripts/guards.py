@@ -53,6 +53,7 @@ PROTECTION_FILES = {
     ".github/workflows/guards.yml",
     ".github/scripts/guards.py",
     ".github/scripts/test_guards.py",
+    ".github/scripts/test_hook.py",
     ".github/scripts/count_tests.py",
 }
 PROTECTION_PREFIXES = ("buildSrc/", ".claude/")
