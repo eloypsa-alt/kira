@@ -208,7 +208,7 @@ Aprobado como planificación el 11 dic (no autoriza a programar):
 | #5 | Documentación: contexto del proyecto, instrucciones y registro de revisiones | `docs/contexto-proyecto` | **Fusionado** (Squash and merge, `ef1055a`, autorizado por el autor) | eloypsa-alt | **2026-12-11 16:51** |
 | #6 | Protocolo de desarrollo autónomo supervisado | `ci/protocolo-autonomo` | **Fusionado** (Squash and merge, `99607cb`, etiqueta `sensible-autorizado`) | eloypsa-alt | **2026-12-11 17:34** |
 | #7 | Vigilante local, etapa 1 | `ci/vigilante-etapa-1` | **Fusionado** (Squash and merge, `3adf3b3`, etiqueta `sensible-autorizado`) | eloypsa-alt | **2026-12-11 19:28** |
-| #8 | Vigilante local, etapa 2 (centinelas) | `ci/vigilante-etapa-2` | **Fusionado** (Squash and merge, `25b77a1`, etiqueta `sensible-autorizado`) | eloypsa-alt | **2026-12-11 19:46** |
+| #8 | Vigilante local, etapa 2 (centinelas) | `ci/vigilante-etapa-2` | **Fusionado** (Squash and merge, `25b77a1`, etiqueta `sensible-autorizado`) | eloypsa-alt | **2026-12-11 19:45** |
 | #9 | Vigilante local, etapa 3 (preventivo) | `ci/vigilante-etapa-3` | **Abierto** en esta actualización | — | — |
 
 - Esta tabla describe el estado en la fecha de la última actualización. El PR que contiene este documento no
@@ -220,9 +220,9 @@ Aprobado como planificación el 11 dic (no autoriza a programar):
   previa de la autorización: la confirmación es posterior a la fusión. La propuesta de la 2A-ter, escrita antes,
   todavía dice que "el PR 4 todavía no está fusionado"; ese texto quedó desactualizado.
 - Ramas remotas que siguen existiendo: las 8 de los PR ya fusionados (incluidas `docs/contexto-proyecto`, del
-  PR 5, y `ci/protocolo-autonomo`, del PR 6), `prueba/room3` (experimento de Room 3, commit `4a490e7`, no
-  fusionado directamente), `ci/vigilante-etapa-1` (PR 7), `ci/vigilante-etapa-2` (PR 8) y `ci/vigilante-etapa-3`
-  (PR 9). No hay decisión sobre limpiarlas.
+  PR 5, `ci/protocolo-autonomo`, del PR 6, `ci/vigilante-etapa-1`, del PR 7, y `ci/vigilante-etapa-2`, del PR 8),
+  `prueba/room3` (experimento de Room 3, commit `4a490e7`, no fusionado directamente) y `ci/vigilante-etapa-3`
+  (PR 9, abierto). No hay decisión sobre limpiarlas.
 
 ---
 
