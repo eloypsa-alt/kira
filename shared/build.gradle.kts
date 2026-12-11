@@ -40,7 +40,13 @@ kotlin {
             isIncludeAndroidResources = true
         }
     }
-    iosArm64()
+    // Static framework "Shared" for iosApp (built by embedAndSignAppleFrameworkForXcode from Xcode).
+    listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
+        target.binaries.framework {
+            baseName = "Shared"
+            isStatic = true
+        }
+    }
     iosSimulatorArm64 {
         // The macOS CI job picks the exact simulator (iPhone 16, iOS 18.6) and passes its id.
         providers.gradleProperty("kira.iosSimulatorId").orNull?.let { id ->

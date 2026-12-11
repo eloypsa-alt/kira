@@ -1,6 +1,6 @@
 package app.kira.android.di
 
-import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.kira.android.UiTest
 import app.kira.core.domain.common.SaveResult
 import app.kira.core.domain.model.AnimationMode
 import app.kira.core.domain.model.WorkspaceKind
@@ -8,15 +8,15 @@ import app.kira.core.domain.usecase.ProjectDraft
 import app.kira.core.domain.usecase.SemesterDraft
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.assertEquals
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.annotation.Config
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
-/** The container wires use cases to the real repositories (end to end, in memory). */
-@RunWith(AndroidJUnit4::class)
-@Config(sdk = [35])
-class DefaultAppContainerTest {
+/**
+ * The container wires use cases to the real repositories, end to end: in memory on Android
+ * (Robolectric) and over a real database in a temporary folder on the iOS simulator.
+ * Extends [UiTest] only for its Robolectric runner on Android.
+ */
+class DefaultAppContainerTest : UiTest() {
     @Test
     fun useCasesReachTheSameStorage() = runTest {
         val (container, data) = testAppContainer()
