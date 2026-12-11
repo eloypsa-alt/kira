@@ -1,6 +1,12 @@
 package app.kira.android.presentation.shell
 
+import android.content.Context
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.test.core.app.ApplicationProvider
+import app.kira.android.di.LocalAppContainer
+import app.kira.android.di.testAppContainer
+import org.junit.rules.TemporaryFolder
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.filterToOne
 import androidx.compose.ui.test.hasAnyAncestor
@@ -28,10 +34,16 @@ class KiraAppNavigationTest {
     @get:Rule
     val compose = createComposeRule()
 
+    @get:Rule
+    val tmp = TemporaryFolder()
+
     @Before
     fun setUp() {
+        val (container, _) = testAppContainer(ApplicationProvider.getApplicationContext<Context>(), tmp.root)
         compose.setContent {
-            KiraTheme(motion = KiraMotion(enabled = false)) { KiraApp() }
+            CompositionLocalProvider(LocalAppContainer provides container) {
+                KiraTheme(motion = KiraMotion(enabled = false)) { KiraApp() }
+            }
         }
     }
 

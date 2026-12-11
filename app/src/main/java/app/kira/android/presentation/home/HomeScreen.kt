@@ -14,12 +14,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.kira.android.R
+import app.kira.android.di.LocalAppContainer
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import app.kira.android.navigation.ToolKind
 import app.kira.android.navigation.WorkspaceKind
 import app.kira.android.navigation.glyph
@@ -37,31 +39,32 @@ import app.kira.core.designsystem.component.KiraText
 import app.kira.core.designsystem.illustration.KiraScribble
 import app.kira.core.designsystem.illustration.KiraSpiral
 import app.kira.core.designsystem.theme.KiraTheme
-import kotlinx.coroutines.delay
-import java.time.Clock
-import java.time.LocalDateTime
-import java.time.temporal.ChronoUnit
 
 /**
- * Inicio. In Phase 1 only the greeting and the date are live (they come from the device
- * clock). Agenda, tasks and recent activity show designed empty states until their data
+ * Inicio. The greeting and the date are live (device clock, through [HomeViewModel]). Agenda, tasks and recent activity show designed empty states until their data
  * sources exist; nothing here is sample data.
  */
+/** Route: obtains the ViewModel from the container and hands plain state to the screen. */
 @Composable
-fun HomeScreen(
+fun HomeRoute(
     onOpenWorkspace: (WorkspaceKind) -> Unit,
     onOpenTool: (ToolKind) -> Unit,
     modifier: Modifier = Modifier,
-    clock: Clock = Clock.systemDefaultZone(),
 ) {
-    val now by produceState(initialValue = LocalDateTime.now(clock), clock) {
-        while (true) {
-            val current = LocalDateTime.now(clock)
-            value = current
-            val nextMinute = current.truncatedTo(ChronoUnit.MINUTES).plusMinutes(1)
-            delay(ChronoUnit.MILLIS.between(current, nextMinute).coerceAtLeast(1_000))
-        }
-    }
+    val container = LocalAppContainer.current
+    val viewModel: HomeViewModel = viewModel(factory = HomeViewModel.factory(container))
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    HomeScreen(state, onOpenWorkspace, onOpenTool, modifier)
+}
+
+@Composable
+fun HomeScreen(
+    state: HomeUiState,
+    onOpenWorkspace: (WorkspaceKind) -> Unit,
+    onOpenTool: (ToolKind) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val now = state.now
     val spacing = KiraTheme.spacing
     val colors = KiraTheme.colors
 

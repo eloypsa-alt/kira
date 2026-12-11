@@ -38,7 +38,7 @@ import app.kira.android.navigation.navigateToTool
 import app.kira.android.navigation.navigateToTopLevel
 import app.kira.android.navigation.navigateToWorkspace
 import app.kira.android.navigation.topLevelOwner
-import app.kira.android.presentation.home.HomeScreen
+import app.kira.android.presentation.home.HomeRoute
 import app.kira.android.presentation.section.SectionCatalog
 import app.kira.android.presentation.section.SectionScreen
 import app.kira.core.designsystem.component.KiraBottomBar
@@ -131,7 +131,7 @@ private fun KiraNavHost(navController: NavHostController, motion: KiraMotion) {
         popExitTransition = { exit },
     ) {
         composable<HomeRoute> {
-            HomeScreen(
+            HomeRoute(
                 modifier = Modifier.testTag(KiraTestTags.Home),
                 onOpenWorkspace = navController::navigateToWorkspace,
                 onOpenTool = navController::navigateToTool,

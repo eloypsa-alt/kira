@@ -22,3 +22,5 @@ dependencyResolutionManagement {
 rootProject.name = "KIRA"
 include(":app")
 include(":core:designsystem")
+include(":core:domain")
+include(":core:data")
