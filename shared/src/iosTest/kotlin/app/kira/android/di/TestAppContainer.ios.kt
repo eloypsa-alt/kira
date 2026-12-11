@@ -10,6 +10,8 @@ import platform.Foundation.NSTemporaryDirectory
 
 @OptIn(ExperimentalUuidApi::class)
 actual fun testDataLayer(): KiraDataLayer {
+    // A new folder inside the simulator app's own temporary directory, which the system empties;
+    // never the app's real storage (Application Support).
     val dir = NSTemporaryDirectory().toPath() / "kira-test-${Uuid.random()}"
     FileSystem.SYSTEM.createDirectories(dir)
     return KiraDataLayer.create(directory = dir)

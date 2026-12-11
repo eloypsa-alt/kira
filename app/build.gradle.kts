@@ -100,7 +100,7 @@ roborazzi {
 }
 
 // Android dependency baseline (Phase 2A-ter): the shared UI must not change the versions of
-// Compose, Navigation, Lifecycle or SavedState (androidx) that the Android app resolves today.
+// Compose, Navigation, Lifecycle, SavedState or Annotation (androidx) that the Android app resolves today.
 // ./gradlew :app:checkAndroidDependencyBaseline            compares and fails on any change
 // ./gradlew :app:checkAndroidDependencyBaseline -PupdateBaseline   rewrites the baseline file
 val dependencyBaselineFile = rootProject.layout.projectDirectory
@@ -115,7 +115,7 @@ tasks.register("checkAndroidDependencyBaseline") {
         .flatMap { it.incoming.resolutionResult.rootComponent }
     val update = updateDependencyBaseline
     doLast {
-        val watched = listOf("androidx.compose", "androidx.navigation", "androidx.lifecycle", "androidx.savedstate")
+        val watched = listOf("androidx.compose", "androidx.navigation", "androidx.lifecycle", "androidx.savedstate", "androidx.annotation")
         // The org.jetbrains.compose / org.jetbrains.androidx artifacts publish, for Android, empty
         // stubs that point to the androidx ones; only components-resources carries code. They are
         // listed in the log for the stage report, not compared.
@@ -160,3 +160,27 @@ tasks.register("checkAndroidDependencyBaseline") {
         logger.lifecycle("KIRA_DEPENDENCY_BASELINE sin cambios: ${seen.size} módulos")
     }
 }
+
+// :app has no KMP alias that counts its tests (buildSrc), so android.yml would stay green if the
+// 10 reference screenshots or the startup test stopped running. Fail when fewer than the expected
+// tests execute. Only on CI (CI=true), where the suite is never filtered with --tests.
+val expectedAppTests = 11
+val onCi = providers.environmentVariable("CI").orNull == "true"
+tasks.withType<Test>().matching { it.name == "testDebugUnitTest" }.configureEach {
+    val resultsDir = reports.junitXml.outputLocation
+    doLast {
+        if (!onCi) return@doLast
+        val executed = resultsDir.get().asFile
+            .listFiles { f -> f.name.startsWith("TEST-") && f.name.endsWith(".xml") }.orEmpty()
+            .sumOf { file ->
+                val head = file.readText().substringBefore(">")
+                fun attr(name: String) = Regex("""\b$name="(\d+)"""").find(head)?.groupValues?.get(1)?.toInt() ?: 0
+                attr("tests") - attr("skipped")
+            }
+        println("KIRA_TEST_COUNT :app testDebugUnitTest: $executed pruebas ejecutadas (mínimo $expectedAppTests)")
+        check(executed >= expectedAppTests) {
+            "Solo se ejecutaron $executed pruebas en :app; se esperaban al menos $expectedAppTests (ADR-019)."
+        }
+    }
+}
+

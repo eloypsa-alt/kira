@@ -256,7 +256,8 @@ Registro breve de decisiones de arquitectura. Cada entrada indica contexto, deci
   2. **`:core:designsystem`** pasa a KMP. Manrope y los textos usan **Compose Resources**.
   3. **Compose Multiplatform 1.13.0** con Navigation 2.10.0 y Lifecycle 2.11.0 de JetBrains. En Android esos
      artefactos resuelven a las mismas bibliotecas `androidx` de antes; la línea base de dependencias
-     (`gradle/dependency-baseline/`) lo comprueba en cada compilación del release.
+     (`gradle/dependency-baseline/`) lo comprueba en `release-check.yml` cuando cambian `app/`, `shared/`, `core/`
+     o `gradle/`.
   4. **Barra inferior Compose compartida** (D2). `KiraShellState` y `showBottomBar` dejan preparada una barra
      SwiftUI nativa posterior sin rehacer pantallas. ADR-016 no cambia.
   5. **Código común sin plataforma:** fechas con `kotlinx-datetime`; preferencia de movimiento del sistema como
@@ -272,6 +273,9 @@ Registro breve de decisiones de arquitectura. Cada entrada indica contexto, deci
      compara píxel a píxel. `release-check.yml` (sin secretos, sin tocar `android.yml`) compila el release con
      R8, comprueba Manrope y los 76 textos en el APK y lo recorre en un emulador. `multiplatform.yml` compila
      `iosApp`, la abre en el simulador y comprueba que sigue abierta a los 10 segundos.
+  8. **Límites de lo probado en iOS:** la preferencia Reducir movimiento está compilada pero no probada en el
+     simulador. La prueba común de la fuente solo comprueba el tema; que Manrope se dibuja en iOS se ha visto en
+     la captura del simulador (revisión visual), no con una prueba automática.
 - **Consecuencias:** las pantallas del 2B se escriben una sola vez para Android e iOS. Android no cambia: las 10
   capturas siguen idénticas, la huella de firma es la misma y las dependencias `androidx` no cambian de versión.
   Se puede deshacer revirtiendo el PR 10, sin efecto en los datos (no cambian el esquema, las migraciones ni las

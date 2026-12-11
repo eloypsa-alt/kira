@@ -73,6 +73,7 @@
 - `settings.gradle.kts` (añadir `:shared`), `build.gradle.kts` raíz (declarar plugins) y
   `gradle/libs.versions.toml`
 - `gradle/dependency-baseline/**` (nuevo)
+- `gradle.properties`, solo para `roborazzi.test.verify=true` (añadido durante la fase; ver la revisión independiente, hallazgo 1)
 - `.github/workflows/release-check.yml` (nuevo), `.github/scripts/check_apk.py` (nuevo) con su referencia de
   claves (`apk_strings.json`) y `.github/scripts/walk_app.py` (nuevo, recorrido en el emulador)
 - `.github/workflows/multiplatform.yml` y `core/data/src/iosMain/.../KiraDataLayer.ios.kt`, solo con la
@@ -91,6 +92,7 @@
 | `org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose` y `lifecycle-runtime-compose` | 2.11.0 | ViewModels en código común. En Android resuelve a 2.11.1 |
 | `io.github.takahirom.roborazzi` (plugin, `roborazzi`, `roborazzi-compose`, `roborazzi-junit-rule`) | 1.81.0 | Capturas de referencia de Android, solo en pruebas de `:app` |
 | `org.jetbrains.kotlin.plugin.serialization` en `:shared` | la de Kotlin 2.5.0 | Rutas `@Serializable` (ya se usa en `:app`) |
+| `androidx.annotation:annotation` en `androidMain` de `:shared` (añadida durante la fase) | 1.9.1 declarada; Android resuelve 1.10.0, la misma que en `main` | `@Keep` para las rutas (`KeepForR8`). Comprobado con `releaseRuntimeClasspath` en la rama y en `main`; ahora también en la línea base |
 
 En Android ninguna versión de las que la app usa hoy cambia ni baja. Lo comprueba la línea base de dependencias
 en cada etapa.
@@ -137,7 +139,7 @@ Claude los pide al llegar a la etapa, con una tarjeta de decisión. El autor la 
 
 | Cambio exacto | Categoría | Etapa | Concedida (fecha) |
 | --- | --- | --- | --- |
-| 1. `.github/workflows/multiplatform.yml`: añadir `core/designsystem` y `shared` a `KIRA_EXPECTED_IOS_TESTS` con su recuento real, y en la etapa 4 compilar `iosApp` sin firmar, abrirla en el simulador y guardar capturas. No toca firma ni secretos | Protecciones | 1, 3 y 4 | 2026-12-11 21:38 UTC (tarjeta de decisión) |
+| 1. `.github/workflows/multiplatform.yml`: añadir `core/designsystem` y `shared` a `KIRA_EXPECTED_IOS_TESTS` con su recuento real, y en la etapa 4 compilar `iosApp` sin firmar, abrirla en el simulador y guardar capturas. Incluye, por necesidad, compilar diseño y `:shared` para iOS en el job de Linux y ejecutar sus `iosSimulatorArm64Test`. No toca firma ni secretos | Protecciones | 1, 3 y 4 | 2026-12-11 21:38 UTC (tarjeta de decisión) |
 | 2. `core/data/src/iosMain/.../KiraDataLayer.ios.kt`: hacer pública la creación de la capa de datos en una carpeta dada (`KiraDataLayer.create(directory)`) para las pruebas de iOS. No cambia rutas, nombres de archivo ni el comportamiento de `create()` | Rutas de almacenamiento | 3 (adelantada: la usan las pruebas comunes de `:shared`) | 2026-12-11 22:20 UTC (tarjeta de decisión) |
 
 Como todas van en el mismo PR, la etiqueta se pone una sola vez, cuando el autor conceda la primera. Las demás se
@@ -148,13 +150,14 @@ conceden igualmente por separado, con su tarjeta.
 | Fecha | Decisión | Motivo | Alternativa descartada |
 | --- | --- | --- | --- |
 | 2026-12-11 | El ADR de la interfaz compartida será ADR-019 | La propuesta lo llamaba ADR-018, pero ese número ya es el protocolo (PR 6) | — |
-| 2026-12-11 | Las capturas de referencia se graban en la CI (job `screenshots` de `release-check.yml`, solo cuando faltan o con `[capturas]` en el commit) y `android.yml` las verifica con `roborazzi.test.verify=true` en `gradle.properties` | En este entorno Maven Central devuelve 429 para Robolectric, y grabar y verificar en la misma imagen de Ubuntu evita diferencias de píxeles entre máquinas. `android.yml` no se toca | Grabarlas en local; un workflow aparte |
+| 2026-12-11 | Las capturas de referencia se grabaron en la CI (job `screenshots` de `release-check.yml`, que las grababa si faltaban y las comparaba si el commit llevaba `[capturas]`; retirado en la revisión, ver abajo) y `android.yml` las verifica con `roborazzi.test.verify=true` en `gradle.properties` | En este entorno Maven Central devuelve 429 para Robolectric, y grabar y verificar en la misma imagen de Ubuntu evita diferencias de píxeles entre máquinas. `android.yml` no se toca | Grabarlas en local; un workflow aparte |
 | 2026-12-11 | El recorrido del emulador usa `uiautomator` desde un script (`walk_app.py`), sin pruebas instrumentadas | Prueba el APK de release tal cual, con R8, sin compilar un APK de pruebas aparte | Pruebas instrumentadas sobre `release`, que obligan a cambiar `testBuildType` |
 | 2026-12-11 | `release-check.yml` también se ejecuta cuando cambian sus propios scripts (`check_apk.py`, `apk_strings.json` y `walk_app.py`) | Forman parte del propio control (condición D7: "el propio workflow") | — |
 | 2026-12-11 | `check_apk.py` busca Manrope por su SHA-256, no por su nombre | R8 acorta las rutas de los recursos (hoy la fuente está en `res/-z.ttf`) | Buscar `manrope.ttf` por nombre |
 | 2026-12-11 | El autor revisó las 10 capturas de referencia (21:38 UTC: "me encanta") | Puerta de la etapa 0 | — |
 | 2026-12-11 | Idea del autor de iconos animados queda **fuera de esta fase**, como propuesta para una fase posterior que él debe autorizar | Esta fase exige que Android no cambie ni un píxel | Incluirla ahora |
 | 2026-12-11 | Idea del autor de apagar alarmas y notificaciones deslizando el dedo, con animación y sonido de burbuja, queda **fuera de esta fase**. Se anota junto a los iconos animados como propuesta para la Fase 7 (alertas) o una fase de diseño posterior: un efecto propio de KIRA inspirado en la idea, sin copiar el de otra marca | Esta fase exige que Android no cambie ni un píxel y no añade sonidos | Incluirla ahora |
+| 2026-12-11 | Comentario del autor sobre el menú lateral: no le gustan la estrella pequeña junto a "KIRA" ni los separadores amarillos de las secciones "A · Espacios" y "B · Herramientas". Solo en el menú; el resto le gusta. Queda **fuera de esta fase** y se anota para el inicio del 2B | Esta fase exige que Android no cambie ni un píxel | Cambiarlo ahora y regrabar las capturas |
 | 2026-12-11 | `@Keep` de `androidx.annotation` no está disponible en código común (la propuesta lo daba por hecho y era un error). Las rutas usan `@KeepForR8`, una anotación opcional `expect` que en Android es `androidx.annotation.Keep` y en iOS no existe. Además, `:shared` publica las reglas de R8 de la app como reglas de consumo | Mantener las rutas a salvo de R8 sin dependencias de Android en `commonMain` | Reglas solo en `proguard-rules.pro` de la app |
 | 2026-12-11 | `KiraShellState.currentTab` es `TopLevelDestination?`: vale `null` cuando la pantalla visible no es una pestaña (un espacio o una herramienta) | Refleja el estado real sin inventar una pestaña | Recordar la última pestaña |
 | 2026-12-11 | La autorización 2 se aplica en la etapa 3 y no en la 4: el contenedor de pruebas común de `:shared` la necesita para ejecutar las mismas pruebas en el simulador | Las pruebas de `:shared` corren en iOS desde la etapa 3 | Esperar a la etapa 4 sin pruebas de iOS de `:shared` |
@@ -172,6 +175,19 @@ conceden igualmente por separado, con su tarjeta.
 
 | # | Hallazgo del revisor | Resolución (Corregido / Rechazado / Escalado) | Commit o motivo |
 | --- | --- | --- | --- |
+| 1 | `gradle.properties` no estaba en los archivos permitidos | Corregido: añadido a la lista con su motivo; el README avisa de que las capturas se verifican en la CI de Ubuntu | este commit |
+| 2 | `androidx.annotation` no estaba en la tabla de dependencias ni en la línea base | Corregido: Android resuelve 1.10.0, igual que en `main` (comprobado en las dos ramas). Añadida a la tabla y a la línea base | este commit |
+| 3 | El job `screenshots` de `release-check.yml` ejecutaba pruebas con Robolectric, en contra de la condición D7 | Corregido: job retirado. `android.yml` ya compara las 10 capturas en cada ejecución | este commit |
+| 4 | Sin evidencia del control sobre el `KIRA-apk` firmado ni de la comparación de capturas del emulador | Corregido: `check_apk.py` pasa sobre el `KIRA-apk` del run [48896069302](https://github.com/eloypsa-alt/kira/actions/runs/48896069302) (Manrope y 76 claves, huella `d4ef3a95…7fcd` con `apksigner`). Capturas del emulador comparadas por programa con las de la etapa 0: 02 a 08 iguales salvo la barra de gestos del sistema; 01 (Inicio) variaba entre ejecuciones porque se tomaba durante la animación de apertura del sistema. `walk_app.py` espera ahora a que la pantalla se estabilice | este commit |
+| 5 | `:app` no tenía guarda de recuento: las capturas podrían dejar de ejecutarse sin que la CI fallara | Corregido: `app/build.gradle.kts` falla en la CI si se ejecutan menos de 11 pruebas en `:app` | este commit |
+| 6 | La prueba común de la fuente no demuestra que Manrope se dibuja en iOS | Aceptado y documentado en el ADR-019 (punto 8): en iOS se comprobó de forma visual en la captura del simulador | este commit |
+| 7 | `currentTab` publicaba un `null` falso en el primer fotograma; `showBottomBar = false` y `select()` no tenían prueba | Corregido: no se publica sin entrada de navegación; prueba nueva común `shellStateDrivesTabsWithoutComposeBar` (Linux y simulador) | este commit |
+| 8 | Reducir movimiento en iOS no está probado | Aceptado y documentado en el ADR-019 (punto 8) | este commit |
+| 9 | Carpetas temporales de las pruebas sin borrar | Corregido en Android (se borran al terminar); en iOS quedan en el directorio temporal de la app del simulador, que el sistema vacía (comentado) | este commit |
+| 10 | `release-check.yml` no se dispara con `gradle.properties` ni los `build.gradle.kts` de la raíz | Aceptado: las rutas siguen la letra de D7. `android.yml` compila el release en todos los casos. Ampliarlas sería decisión del autor | — |
+| 11 | La fila de la autorización 1 no nombraba las tareas de diseño y `:shared` | Corregido en la fila | este commit |
+| 12 | Incoherencias de documentación (graba/compara, `onResume`, §6 de KIRA_CONTEXT, etapa del vigilante, CI de `main`, comando de iOS del README, línea base en el ADR-019) | Corregidas | este commit |
+| 13 | Cambios sin commit | Incluidos en este commit | este commit |
 
 ## Vigilante local (etapa 4 de su activación, periodo de prueba)
 

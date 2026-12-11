@@ -61,11 +61,12 @@ El formato de respaldo está definido en `docs/BACKUP_FORMAT.md`.
 Requisitos: JDK 21 y Android SDK con la plataforma 37.
 
 ```bash
-./gradlew testDebugUnitTest   # pruebas JVM + Robolectric (dominio 9, datos 13, diseño 2, shared 13, app 11)
+./gradlew testDebugUnitTest   # pruebas JVM + Robolectric (dominio 9, datos 13, diseño 2, shared 14, app 11)
 ./gradlew lintDebug           # lint de todos los módulos
 ./gradlew assembleDebug       # APK de depuración
 ./gradlew :core:data:compileKotlinIosSimulatorArm64   # compilación iOS (también en Linux)
-./gradlew :shared:iosSimulatorArm64Test   # pruebas en el simulador, solo macOS con Xcode
+./gradlew :core:domain:iosSimulatorArm64Test :core:data:iosSimulatorArm64Test \
+  :core:designsystem:iosSimulatorArm64Test :shared:iosSimulatorArm64Test   # simulador, solo macOS con Xcode
 # App iOS: abrir iosApp/iosApp.xcodeproj en Xcode 16.4 (solo macOS)
 ```
 
@@ -77,7 +78,11 @@ Cada push y cada pull request se compila en GitHub Actions:
   iOS 18.6 (informes en `ios-test-reports`) y la app `iosApp` compilada sin firmar, abierta en el
   simulador (captura en `ios-screens`).
 - `release-check.yml`: release con R8 sin secretos, línea base de dependencias, Manrope y los 76 textos
-  dentro del APK, recorrido en un emulador Android y capturas de referencia (Roborazzi).
+  dentro del APK y recorrido en un emulador Android.
+
+Las 10 capturas de referencia de Android (`app/screenshots/`, Roborazzi) se comparan píxel a píxel en
+`android.yml` (`roborazzi.test.verify=true` en `gradle.properties`). Se grabaron en la imagen Ubuntu de la
+CI, así que en otro equipo pueden salir pequeñas diferencias de dibujo; la referencia es la CI.
 - `guards.yml`: guardas del protocolo de desarrollo (prohibido siempre, cambios sensibles con la etiqueta
   `sensible-autorizado`, coherencia de Room) y, en `main`, comparación exacta de la huella de firma
   (`docs/DEV_PROTOCOL.md` §8).

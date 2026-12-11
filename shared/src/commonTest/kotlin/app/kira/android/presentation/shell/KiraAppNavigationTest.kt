@@ -3,11 +3,13 @@ package app.kira.android.presentation.shell
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.filterToOne
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -27,12 +29,12 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalTestApi::class)
 class KiraAppNavigationTest : UiTest() {
 
-    private fun ComposeUiTest.showApp(shellState: KiraShellState? = null) {
+    private fun ComposeUiTest.showApp(shellState: KiraShellState? = null, showBottomBar: Boolean = true) {
         val (container, _) = testAppContainer()
         setContent {
             CompositionLocalProvider(LocalAppContainer provides container) {
                 KiraTheme(motion = KiraMotion(enabled = false)) {
-                    KiraApp(shellState = shellState ?: KiraShellState())
+                    KiraApp(shellState = shellState ?: KiraShellState(), showBottomBar = showBottomBar)
                 }
             }
         }
@@ -58,6 +60,20 @@ class KiraAppNavigationTest : UiTest() {
         tab("Núcleo").performClick()
         onNodeWithText("ARCHIVOS · SEMESTRES").assertIsDisplayed()
         assertEquals(TopLevelDestination.Nucleo, shell.currentTab.value)
+    }
+
+    @Test
+    fun shellStateDrivesTabsWithoutComposeBar() = runComposeUiTest {
+        // D2: with the Compose bar hidden (a future native iOS tab bar), the shell state alone
+        // switches tabs and reports the current one.
+        val shell = KiraShellState()
+        showApp(shell, showBottomBar = false)
+        onAllNodesWithTag(KiraTestTags.BottomBar).assertCountEquals(0)
+        assertEquals(TopLevelDestination.Home, shell.currentTab.value)
+
+        runOnIdle { shell.select(TopLevelDestination.Plan) }
+        onNodeWithText("TAREAS · OBJETIVOS").assertIsDisplayed()
+        assertEquals(TopLevelDestination.Plan, shell.currentTab.value)
     }
 
     @Test

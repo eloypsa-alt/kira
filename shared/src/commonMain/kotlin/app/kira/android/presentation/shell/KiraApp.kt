@@ -77,7 +77,9 @@ fun KiraApp(
         shellState.navController = navController
         onDispose { shellState.navController = null }
     }
-    SideEffect { shellState.onTopLevelOwnerChanged(currentTab) }
+    // Nothing is published before the NavHost has its first entry, so currentTab never shows a
+    // false null at start-up.
+    SideEffect { if (backStackEntry != null) shellState.onTopLevelOwnerChanged(currentTab) }
 
     val tabs = TopLevelDestination.entries.map { KiraTabItem(stringResource(it.labelRes), it.glyph) }
 

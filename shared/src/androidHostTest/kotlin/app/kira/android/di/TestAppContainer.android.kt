@@ -8,7 +8,9 @@ import java.io.File
 import java.nio.file.Files
 
 actual fun testDataLayer(): KiraDataLayer {
-    val dir = Files.createTempDirectory("kira-test").toFile().apply { deleteOnExit() }
+    // A new temporary folder per test, removed with everything inside when the test JVM exits.
+    val dir = Files.createTempDirectory("kira-test").toFile()
+    Runtime.getRuntime().addShutdownHook(Thread { dir.deleteRecursively() })
     return KiraDataLayer.inMemory(
         ApplicationProvider.getApplicationContext<Context>(),
         File(dir, "test_preferences.preferences_pb"),

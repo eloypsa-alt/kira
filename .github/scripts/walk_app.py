@@ -79,9 +79,25 @@ def scroll_until(text, tries=8):
     raise SystemExit(f"ERROR  No apareció {text!r} al desplazar")
 
 
-def shot(out, name):
+def screencap():
+    return subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True, check=True).stdout
+
+
+def shot(out, name, timeout=10):
+    """Saves the screen once it has settled: two captures in a row, half a second apart, are identical.
+    Without this the first capture can land in the middle of the system's launch animation."""
+    previous = screencap()
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        time.sleep(0.5)
+        current = screencap()
+        if current == previous:
+            break
+        previous = current
+    else:
+        print(f"AVISO  {name}: la pantalla no se estabilizó en {timeout} s; se guarda la última captura")
     with open(os.path.join(out, f"{name}.png"), "wb") as f:
-        f.write(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True, check=True).stdout)
+        f.write(previous)
     print(f"OK  {name}")
 
 

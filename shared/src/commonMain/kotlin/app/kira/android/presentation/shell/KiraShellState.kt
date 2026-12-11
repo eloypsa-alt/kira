@@ -25,7 +25,10 @@ class KiraShellState {
 
     internal var navController: NavHostController? = null
 
-    /** Same navigation as the bottom bar: one back stack per tab, saved and restored. */
+    /**
+     * Same navigation as the bottom bar: one back stack per tab, saved and restored. Calls made
+     * while no KiraApp is showing this state are ignored.
+     */
     fun select(destination: TopLevelDestination) {
         navController?.navigateToTopLevel(destination)
     }
