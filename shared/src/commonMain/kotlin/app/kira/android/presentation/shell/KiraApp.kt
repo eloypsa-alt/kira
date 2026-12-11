@@ -35,8 +35,10 @@ import app.kira.android.navigation.KeepRoute
 import app.kira.android.navigation.NucleoRoute
 import app.kira.android.navigation.PlanRoute
 import app.kira.android.navigation.ToolRoute
+import app.kira.android.navigation.ToolRouteTypeMap
 import app.kira.android.navigation.TopLevelDestination
 import app.kira.android.navigation.WorkspaceRoute
+import app.kira.android.navigation.WorkspaceRouteTypeMap
 import app.kira.android.navigation.navigateToTool
 import app.kira.android.navigation.navigateToWorkspace
 import app.kira.android.navigation.topLevelOwner
@@ -155,10 +157,10 @@ private fun KiraNavHost(navController: NavHostController, motion: KiraMotion) {
         composable<CalendarRoute> { SectionScreen(SectionCatalog.calendar) }
         composable<PlanRoute> { SectionScreen(SectionCatalog.plan) }
         composable<NucleoRoute> { SectionScreen(SectionCatalog.nucleo) }
-        composable<WorkspaceRoute> { entry ->
+        composable<WorkspaceRoute>(typeMap = WorkspaceRouteTypeMap) { entry ->
             SectionScreen(SectionCatalog.workspace(entry.toRoute<WorkspaceRoute>().space))
         }
-        composable<ToolRoute> { entry ->
+        composable<ToolRoute>(typeMap = ToolRouteTypeMap) { entry ->
             SectionScreen(SectionCatalog.tool(entry.toRoute<ToolRoute>().tool))
         }
     }
