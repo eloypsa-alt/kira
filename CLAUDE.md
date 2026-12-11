@@ -35,6 +35,9 @@ KIRA es un proyecto de desarrollo **a largo plazo**, por fases (1 a 9). Trabaja 
   que borre o recree datos (ADR-013, ADR-017).
 - Cambiar el esquema de datos sin versión nueva exportada en `core/data/schemas/`, migración y prueba de que
   los datos sobreviven (ADR-013). Un esquema ya publicado (v1 y su `identityHash`) no se modifica.
+- Guardar en el repositorio contraseñas, tokens, claves privadas, keystores (`*.jks`, `*.keystore`),
+  certificados privados o valores de secretos, incluso con autorización del autor (`docs/SIGNING.md`).
+  Sí se pueden documentar los nombres de los secretos de GitHub Actions.
 
 ## Nunca sin autorización explícita del autor
 
@@ -48,7 +51,8 @@ KIRA es un proyecto de desarrollo **a largo plazo**, por fases (1 a 9). Trabaja 
 
 - Primero un **plan técnico** con las decisiones a aprobar; después la rama (`fase-N/<tema>` o `ci/<tema>`,
   como en los PR anteriores).
-- **Un commit por paso**, con la CI en verde antes del siguiente. Informa con los **recuentos reales** de la CI.
+- **Cada paso identificable y revisable** por separado (en uno o varios commits, sin un número fijo), con la CI
+  en verde antes del siguiente. Informa con los **recuentos reales** de la CI.
 - Cada decisión de arquitectura: un ADR nuevo en `docs/DECISIONS.md`. En cada PR, actualiza `README.md` si
   cambia el estado y `docs/KIRA_CONTEXT.md` siempre que cambien estado o decisiones.
 - En cada decisión importante, explica sus **consecuencias**: qué cambia, qué riesgo tiene, qué se puede deshacer

@@ -3,7 +3,8 @@
 > **Qué es:** el documento de contexto que permite a una conversación nueva entender KIRA sin el historial de
 > otras conversaciones. Lo leen Claude Code (ver `CLAUDE.md`), Memo y el autor.
 > **Auditoría:** 11 de diciembre de 2026, sobre `main` en `e6ca40a` ("Fase 2A-bis: base Kotlin Multiplatform (#4)").
-> **Última actualización:** 11 de diciembre de 2026, en el PR 5 (correcciones de la revisión técnica H1 a H6).
+> **Última actualización:** 11 de diciembre de 2026, en el PR 5 (correcciones de la revisión técnica H1 a H6 y
+> confirmación del autor sobre la fusión del PR 4).
 >
 > Regla de lectura: lo que aparece aquí como **aprobado** tiene evidencia en el repositorio, en un PR fusionado o
 > en un documento de planificación marcado como aprobado. Lo que no tiene evidencia aparece como **pendiente**,
@@ -207,9 +208,10 @@ Aprobado como planificación el 11 dic (no autoriza a programar):
 - Esta tabla describe el estado en la fecha de la última actualización. El PR que contiene este documento no
   puede registrar su propia fusión: si el PR 5 se fusiona, el siguiente PR que actualice este documento
   sustituye su fila por la fecha y quién lo fusionó. Para el estado actual, consulta la API (ver `CLAUDE.md`).
-- **PR 4:** consta como fusionado el 11 de diciembre de 2026 a las 15:35 UTC por la cuenta `eloypsa-alt`
-  (dato de la API de GitHub). El autor cree que la fusión fue intencionada, pero no hay constancia escrita de
-  esa autorización, así que se registra como probable y no como certeza. La propuesta de la 2A-ter, escrita antes,
+- **PR 4:** fusionado el 11 de diciembre de 2026 a las 15:35 UTC por la cuenta `eloypsa-alt` (dato de la API de
+  GitHub). Fue un Squash and merge: los 6 commits del PR quedaron en `main` como un único commit, `e6ca40a`.
+  El autor confirmó después, durante la revisión del PR 5, que autorizó esa fusión. No había constancia escrita
+  previa de la autorización: la confirmación es posterior a la fusión. La propuesta de la 2A-ter, escrita antes,
   todavía dice que "el PR 4 todavía no está fusionado"; ese texto quedó desactualizado.
 - Ramas remotas que siguen existiendo: las 4 de los PR ya fusionados, `prueba/room3` (experimento de Room 3,
   commit `4a490e7`, no fusionado directamente) y `docs/contexto-proyecto` (PR 5). No hay decisión sobre
@@ -315,7 +317,7 @@ autorización explícita del autor.
 | 2 | Contenido de las conversaciones anteriores | Solo se conoce lo que quedó en el repositorio y en los documentos |
 | 3 | Las 11 entidades restantes del modelo de datos (notas, etiquetas, archivos, eventos, tareas…) | Diseño de las fases siguientes |
 | 4 | Revisiones anteriores de Memo | No hay rastro escrito. Las nuevas se registran en [`MEMO_REVIEWS.md`](MEMO_REVIEWS.md) |
-| 5 | Constancia escrita de la autorización del PR 4 | Fusionado el 11 dic; el autor cree que fue intencionado (§7) |
+| 5 | Autorización de la fusión del PR 4 | **Resuelto:** el autor confirmó después que autorizó el Squash and merge (§7). No existía constancia escrita previa |
 | 6 | Política de versionado (`versionCode` / `versionName`) | Sigue en 1 / "0.1.0-fase1" |
 | 7 | Canal de distribución de Android (APK directo, Play Store…) e iOS (cuenta Apple Developer Program) | Afecta firma y publicación |
 | 8 | Limpieza de ramas ya fusionadas y de `prueba/room3` | Mantenimiento |
