@@ -173,7 +173,7 @@ tasks.withType<Test>().matching { it.name == "testDebugUnitTest" }.configureEach
         val executed = resultsDir.get().asFile
             .listFiles { f -> f.name.startsWith("TEST-") && f.name.endsWith(".xml") }.orEmpty()
             .sumOf { file ->
-                val head = file.readText().substringBefore(">")
+                val head = file.readText().substringAfter("<testsuite").substringBefore(">")
                 fun attr(name: String) = Regex("""\b$name="(\d+)"""").find(head)?.groupValues?.get(1)?.toInt() ?: 0
                 attr("tests") - attr("skipped")
             }
