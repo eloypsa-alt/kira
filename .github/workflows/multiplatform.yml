@@ -39,12 +39,14 @@ jobs:
           key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
 
       # Compiles the shared code (and, for :core:data, Room's KSP output) to iOS klibs.
-      # Linking and running Apple binaries is not possible on Linux: that is the macOS job.
+      # Test sources are compiled too, so Native-only errors (such as illegal
+      # characters in test names) show up here. Linking and running Apple binaries is not possible on Linux: that is the macOS job.
       - name: Compile for iosArm64 and iosSimulatorArm64
         run: >
           ./gradlew --stacktrace
           :core:domain:compileKotlinIosArm64
           :core:domain:compileKotlinIosSimulatorArm64
+          :core:domain:compileTestKotlinIosSimulatorArm64
 
   ios-tests:
     name: iOS simulator tests (macOS)

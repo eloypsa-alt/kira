@@ -37,7 +37,7 @@ class SemesterUseCasesTest {
     }
 
     @Test
-    fun `rejects empty name, long name and inverted dates`() = runTest {
+    fun `rejects empty name and long name and inverted dates`() = runTest {
         val r = save(SemesterDraft(name = "   ", startDate = LocalDate(2027, 7, 1), endDate = LocalDate(2027, 3, 1)))
         assertEquals(setOf(ValidationError.NameRequired, ValidationError.EndBeforeStart), (r as SaveResult.Invalid).errors)
         val long = save(SemesterDraft(name = "x".repeat(81)))
