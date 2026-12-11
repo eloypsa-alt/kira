@@ -128,9 +128,10 @@ class ModeTest(unittest.TestCase):
             with mock.patch.dict(os.environ, {"KIRA_HOOK_MODE": "enforce"}):
                 self.assertEqual(hook.resolve_mode("observe"), "observe")
 
-    def test_repository_mode_file_is_observe(self):
+    def test_repository_mode_file_is_known(self):
+        # Etapa 2 (DEV_PROTOCOL §9): solo los centinelas actúan.
         with open(hook.MODE_FILE, encoding="utf-8") as f:
-            self.assertEqual(f.read().strip(), "observe")
+            self.assertEqual(f.read().strip(), "sentinels")
 
 
 class MainTest(unittest.TestCase):

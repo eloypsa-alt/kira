@@ -230,8 +230,8 @@ regla nueva se prueba contra el corpus. Ningún comando rutinario del corpus pue
 | Etapa | Modo | Estado |
 | --- | --- | --- |
 | 0. Comprobar la carga en un hilo nuevo | `observe` | Superada el 11 de diciembre: 6 de 6 acciones registradas, sin bloqueos |
-| 1. Corregir reglas, corpus, interruptor y resumen | `observe` | Este PR |
-| 2. Centinelas | `sentinels` | Pendiente de autorización |
+| 1. Corregir reglas, corpus, interruptor y resumen | `observe` | Fusionada (PR 7, `3adf3b3`) |
+| 2. Centinelas | `sentinels` | Autorizada el 11 de diciembre; activa desde el PR 8 |
 | 3. Preventivo | `enforce` | Pendiente de autorización |
 
 Cada cambio de etapa es un PR con la etiqueta `sensible-autorizado`, y solo afecta a las sesiones que empiecen
