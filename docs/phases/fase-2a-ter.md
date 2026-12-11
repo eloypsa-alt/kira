@@ -1,0 +1,175 @@
+# Carta de fase · 2A-ter: interfaz compartida (Compose Multiplatform)
+
+> Carta redactada a partir de la propuesta técnica aprobada. Sigue el protocolo de desarrollo autónomo supervisado
+> ([`../DEV_PROTOCOL.md`](../DEV_PROTOCOL.md), ADR-018). Esta carta autoriza la fase cuando el autor la
+> aprueba. No autoriza ninguno de los cambios sensibles de la sección "Autorizaciones específicas pendientes".
+
+## Estado
+
+| Campo | Valor |
+| --- | --- |
+| Plan técnico de origen | "KIRA: propuesta técnica de la Fase 2A-ter (interfaz compartida)", aprobada como planificación el 11 de diciembre de 2026 (D1, D3, D4, D5, D6 y D7; D2 con condiciones) |
+| Carta aprobada por el autor | pendiente |
+| Rama | `fase-2/interfaz-compartida` |
+| PR | se abre como borrador junto con esta carta |
+| Estado | Borrador |
+
+## Condiciones del autor, que forman parte de la carta
+
+1. **D2:** se mantiene la barra inferior Compose compartida en las dos plataformas. La arquitectura deja preparada
+   una futura barra SwiftUI nativa (Liquid Glass) sin rehacer pantallas: `KiraShellState` común y parámetro
+   `showBottomBar`. ADR-016 no se modifica.
+2. **D6:** Roborazzi solo para Android. Las capturas de iOS son una comprobación independiente en el simulador.
+3. **D7:** `release-check.yml` no modifica ni sustituye `android.yml` ni los workflows de firma, no usa secretos
+   y conserva la huella. Solo compila el release y lo prueba en el emulador. No repite las pruebas unitarias ni
+   el lint, y solo se ejecuta cuando cambian `app/`, `shared/`, `core/`, `gradle/` o el propio workflow.
+4. La migración de `java.time` a `kotlinx-datetime` incluye pruebas de equivalencia con reloj y zona horaria
+   controlados.
+5. La etapa 1 demuestra la ejecución real de `runComposeUiTest` con Robolectric antes de mover las pantallas.
+   Si falla, se aplica la alternativa de la propuesta (sección 7) y se actualizan los recuentos.
+6. Los objetivos de pruebas (48 en Linux y 30 en iOS, o 46 y 30 con la alternativa) no cuentan como cumplidos
+   hasta que la CI los demuestre.
+
+## Alcance
+
+**Incluye:**
+
+- `:core:designsystem` pasa a Kotlin Multiplatform (Android, `iosArm64` e `iosSimulatorArm64`). Manrope pasa a
+  Compose Resources.
+- Módulo nuevo `:shared` (KMP) con el contenedor de dependencias, la navegación tipada, el armazón, las pantallas,
+  los ViewModels y los 76 textos en Compose Resources. Se conservan los paquetes `app.kira.android.*`.
+- `KiraShellState` y `showBottomBar` (D2).
+- Preferencia de movimiento del sistema como `expect`/`actual` (Android: `ANIMATOR_DURATION_SCALE`; iOS:
+  Reducir movimiento).
+- `Greeting` y `HomeViewModel` pasan de `java.time` y `java.util.Locale` a `kotlinx-datetime`.
+- `:app` queda como envoltorio Android: `MainActivity`, `KiraApplication`, iconos, tema de ventana, R8 y firma,
+  sin cambios funcionales.
+- Aplicación iOS mínima en `iosApp/` (SwiftUI, iOS 18.0 mínimo) que aloja `MainViewController()`. Se compila sin
+  firmar en la CI.
+- Pruebas de captura con Roborazzi en `:app` (10 capturas), prueba de arranque de `MainActivity`, línea base de
+  dependencias de Android, `check_apk.py` y el workflow nuevo `release-check.yml`.
+- ADR nuevo (ADR-019, interfaz compartida), `README.md` y `docs/KIRA_CONTEXT.md`.
+
+**Queda fuera (no se toca en esta fase):**
+
+- Pantallas y funciones del PR 2B (semestres, asignaturas, proyectos) y de fases posteriores.
+- Barra SwiftUI nativa, Liquid Glass y el paso a Xcode 26.
+- Firma, aprovisionamiento, TestFlight o App Store para iOS, y pruebas en un iPhone físico.
+- La firma de Android: `signingConfigs`, `applicationId`, `versionCode`, `minSdk`, `android.yml`, los secretos y
+  `docs/SIGNING.md`.
+- El esquema v1, las migraciones y las rutas o nombres de almacenamiento.
+- `:core:domain` y `:core:data`, salvo la función añadida `KiraDataLayer.create(directory)` en iOS (autorización
+  pendiente 2).
+- Cambios de diseño, componentes nuevos, traducciones, modo claro y sincronización en la nube.
+- Cambiar el nombre de los paquetes `app.kira.android.*`.
+- ADR-016 y cualquier otro ADR anterior.
+
+**Archivos y módulos permitidos:**
+
+- `core/designsystem/**`
+- `shared/**` (nuevo)
+- `app/**`, salvo las líneas de firma de `app/build.gradle.kts`
+- `iosApp/**` (nuevo)
+- `settings.gradle.kts` (añadir `:shared`), `build.gradle.kts` raíz (declarar plugins) y
+  `gradle/libs.versions.toml`
+- `gradle/dependency-baseline/**` (nuevo)
+- `.github/workflows/release-check.yml` (nuevo) y `.github/scripts/check_apk.py` (nuevo) con su referencia de
+  claves
+- `.github/workflows/multiplatform.yml` y `core/data/src/iosMain/.../KiraDataLayer.ios.kt`, solo con la
+  autorización específica correspondiente
+- `docs/DECISIONS.md` (solo añadir), `docs/phases/fase-2a-ter.md`, `docs/KIRA_CONTEXT.md` y `README.md`
+
+**Dependencias nuevas o actualizadas (con versión exacta):**
+
+| Dependencia | Versión | Motivo |
+| --- | --- | --- |
+| Plugin `org.jetbrains.compose` | 1.13.0 | Compose Resources (fuente y textos) |
+| `org.jetbrains.compose.runtime`, `foundation`, `ui`, `animation`, `material3` | 1.13.0 | Interfaz en código común. En Android resuelven a las `androidx` actuales (BOM 2026.12.00) |
+| `org.jetbrains.compose.components:components-resources` | 1.13.0 | Compose Resources |
+| `org.jetbrains.compose.ui:ui-test` | 1.13.0 | `runComposeUiTest` en `commonTest` |
+| `org.jetbrains.androidx.navigation:navigation-compose` | 2.10.0 | Navigation tipada multiplataforma (ADR-007). En Android resuelve a 2.10.2 |
+| `org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose` y `lifecycle-runtime-compose` | 2.11.0 | ViewModels en código común. En Android resuelve a 2.11.1 |
+| `io.github.takahirom.roborazzi` (plugin, `roborazzi`, `roborazzi-compose`, `roborazzi-junit-rule`) | 1.81.0 | Capturas de referencia de Android, solo en pruebas de `:app` |
+| `org.jetbrains.kotlin.plugin.serialization` en `:shared` | la de Kotlin 2.5.0 | Rutas `@Serializable` (ya se usa en `:app`) |
+
+En Android ninguna versión de las que la app usa hoy cambia ni baja. Lo comprueba la línea base de dependencias
+en cada etapa.
+
+## Etapas y criterios de aceptación
+
+Cada etapa compila en Android y en los dos destinos iOS y termina con `android.yml`, `multiplatform.yml` y
+`guards.yml` en verde antes de la siguiente. Si una puerta falla, Claude corrige dentro de la etapa. Si la
+corrección cambia el plan, se detiene y consulta.
+
+| # | Etapa | Criterio de aceptación | Commit | Recuento de la CI (Linux / iOS) | Run |
+| --- | --- | --- | --- | --- | --- |
+| 0 | Referencias: Roborazzi y 10 capturas en `:app`, prueba de arranque, línea base de dependencias, `check_apk.py` con las 76 claves y `release-check.yml`. Ningún código de producción | Capturas grabadas en la CI y **revisadas por el autor**. `release-check.yml` en verde con la app actual. Linux: 34 + 11 = 45 | | | |
+| 1 | Sistema de diseño KMP: `:core:designsystem` a KMP, Manrope en Compose Resources, clase base `UiTest` y 2 pruebas comunes | Las 10 capturas idénticas. Las 2 pruebas comunes se ejecutan en Linux (Robolectric) y en el simulador. `check_apk.py` encuentra Manrope en el release. Dependencias de Android sin cambios | | | |
+| 2 | Fecha y hora comunes: `Greeting` y `HomeViewModel` a `kotlinx-datetime`, todavía en `:app` | La prueba de equivalencia con `java.time` pasa con los 7 días y los 12 meses, con reloj y zona fijos. Capturas idénticas | | | |
+| 3 | Módulo `:shared`: se mueve con `git mv`, sin cambiar paquetes, el contenedor, las rutas, el armazón, las pantallas, los ViewModels y los textos. `KiraShellState` y `showBottomBar`. `:app` queda como envoltorio. Puede dividirse en 3a y 3b | Capturas idénticas. Recuentos de la propuesta (sección 7). `check_apk.py` encuentra las 76 claves. El emulador recorre las 5 pestañas, el cajón, un espacio y una herramienta con el release de R8. Huella del APK firmado sin cambios | | | |
+| 4 | Aplicación iOS: `iosApp/`, `MainViewController()`, `KiraDataLayer.create(directory)` y prueba del contenedor de iOS | `iosApp` se compila sin firmar, se abre en el simulador (iPhone 16, iOS 18.6) y sigue abierta a los 10 segundos. Capturas de iOS publicadas. 30 pruebas en el simulador | | | |
+| 5 | Documentación: ADR-019, `README.md` y `KIRA_CONTEXT.md`, con el resumen del vigilante local | CI completa en verde | | | |
+
+Los recuentos se copian de la CI, nunca de una ejecución local.
+
+**Criterios de aceptación de la fase:**
+
+- **Android igual que hoy.** Las 10 capturas coinciden píxel a píxel con las de la etapa 0, y las del emulador no
+  muestran diferencias visibles.
+- **Firma intacta.** La huella del APK firmado sigue siendo
+  `d4ef3a95c9c8860e49a3a0356245564b45620cd3b063607c0219bcb745f77fcd`. `android.yml`, los secretos,
+  `signingConfigs`, el `applicationId`, `versionCode` y `minSdk` no cambian.
+- **Release funcional.** El release con R8 contiene Manrope (mismo SHA-256) y las 76 claves, y en el emulador
+  recorre la app sin cerrarse. El mismo control pasa sobre el `KIRA-apk` firmado.
+- **Dependencias de Android sin cambios** frente a la línea base.
+- **Pruebas.** Las 34 pruebas actuales de Linux y las 16 del simulador siguen ejecutándose. El recuento final
+  coincide con la columna que confirme la etapa 1.
+- **iOS.** La app se compila sin firmar y se abre en el simulador. No se presenta como compatibilidad iOS
+  completa.
+- **D2 preparada.** `KiraShellState` controla la pestaña actual y la barra de Compose se puede ocultar.
+- **Decisiones intactas.** Persistencia, inyección manual, arquitectura del PR 4, ADR-004, ADR-007 y ADR-016.
+
+## Autorizaciones específicas pendientes
+
+Cambios que la aprobación de esta carta **no** autoriza ([`../DEV_PROTOCOL.md`](../DEV_PROTOCOL.md) §4.3).
+Claude los pide al llegar a la etapa, con una tarjeta de decisión. El autor la concede y pone la etiqueta
+`sensible-autorizado` en el PR.
+
+| Cambio exacto | Categoría | Etapa | Concedida (fecha) |
+| --- | --- | --- | --- |
+| 1. `.github/workflows/multiplatform.yml`: añadir `core/designsystem` y `shared` a `KIRA_EXPECTED_IOS_TESTS` con su recuento real, y en la etapa 4 compilar `iosApp` sin firmar, abrirla en el simulador y guardar capturas. No toca firma ni secretos | Protecciones | 1, 3 y 4 | |
+| 2. `core/data/src/iosMain/.../KiraDataLayer.ios.kt`: hacer pública la creación de la capa de datos en una carpeta dada (`KiraDataLayer.create(directory)`) para las pruebas de iOS. No cambia rutas, nombres de archivo ni el comportamiento de `create()` | Rutas de almacenamiento | 4 | |
+
+Como todas van en el mismo PR, la etiqueta se pone una sola vez, cuando el autor conceda la primera. Las demás se
+conceden igualmente por separado, con su tarjeta.
+
+## Decisiones tomadas durante la fase
+
+| Fecha | Decisión | Motivo | Alternativa descartada |
+| --- | --- | --- | --- |
+| 2026-12-11 | El ADR de la interfaz compartida será ADR-019 | La propuesta lo llamaba ADR-018, pero ese número ya es el protocolo (PR 6) | — |
+
+## Revisión independiente
+
+| # | Hallazgo del revisor | Resolución (Corregido / Rechazado / Escalado) | Commit o motivo |
+| --- | --- | --- | --- |
+
+## Vigilante local (etapa 4 de su activación, periodo de prueba)
+
+Resumen de `python3 .claude/hooks/guard.py --summary` al final de cada sesión de trabajo de la fase, con los
+falsos positivos que aparezcan.
+
+| Fecha | Decisiones (allow / ask / deny) | Falsos positivos | Acción |
+| --- | --- | --- | --- |
+
+## Incidencias y paradas
+
+| Fecha | Qué pasó | Evidencia | Decisión del autor |
+| --- | --- | --- | --- |
+
+## Cierre
+
+- Fusión: pendiente
+- `main-guards` y `signing-fingerprint` en `main`: pendiente
+- Limitaciones que quedan: el simulador no sustituye a un iPhone real; sin firma ni distribución de iOS; sin
+  Liquid Glass hasta la fase de la barra nativa; accesibilidad de iOS revisada solo de forma básica.
