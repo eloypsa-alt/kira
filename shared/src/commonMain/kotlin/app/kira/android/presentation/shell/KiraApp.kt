@@ -1,0 +1,172 @@
+package app.kira.android.presentation.shell
+
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.rememberDrawerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import org.jetbrains.compose.resources.stringResource
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import app.kira.shared.resources.*
+import app.kira.android.navigation.CalendarRoute
+import app.kira.android.navigation.HomeRoute
+import app.kira.android.navigation.KeepRoute
+import app.kira.android.navigation.NucleoRoute
+import app.kira.android.navigation.PlanRoute
+import app.kira.android.navigation.ToolRoute
+import app.kira.android.navigation.TopLevelDestination
+import app.kira.android.navigation.WorkspaceRoute
+import app.kira.android.navigation.navigateToTool
+import app.kira.android.navigation.navigateToWorkspace
+import app.kira.android.navigation.topLevelOwner
+import app.kira.android.presentation.home.HomeRoute
+import app.kira.android.presentation.section.SectionCatalog
+import app.kira.android.presentation.section.SectionScreen
+import app.kira.core.designsystem.component.KiraBottomBar
+import app.kira.core.designsystem.component.KiraTabItem
+import app.kira.core.designsystem.component.KiraTopBar
+import app.kira.core.designsystem.illustration.KiraGlyph
+import app.kira.core.designsystem.theme.KiraMotion
+import app.kira.core.designsystem.theme.KiraTheme
+import kotlinx.coroutines.launch
+
+/**
+ * Hybrid navigation shell (spec section 4):
+ *  - primary bar with the five tabs, always visible (showBottomBar = false is reserved for a
+ *    future native iOS tab bar driven by [KiraShellState], D2);
+ *  - drawer with the four workspaces and the four complementary tools;
+ *  - workspaces and tools open as pushed screens with a back affordance.
+ */
+@Composable
+fun KiraApp(
+    navController: NavHostController = rememberNavController(),
+    shellState: KiraShellState = remember { KiraShellState() },
+    showBottomBar: Boolean = true,
+) {
+    val colors = KiraTheme.colors
+    val motion = KiraTheme.motion
+    val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentTab = backStackEntry?.destination.topLevelOwner()
+    val isTopLevel = currentTab != null
+    DisposableEffect(shellState, navController) {
+        shellState.navController = navController
+        onDispose { shellState.navController = null }
+    }
+    SideEffect { shellState.onTopLevelOwnerChanged(currentTab) }
+
+    val tabs = TopLevelDestination.entries.map { KiraTabItem(stringResource(it.labelRes), it.glyph) }
+
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        // The edge swipe only opens the drawer from top-level screens; on pushed screens the
+        // same gesture is the system back gesture.
+        gesturesEnabled = isTopLevel || drawerState.isOpen,
+        scrimColor = colors.background.copy(alpha = 0.72f),
+        drawerContent = {
+            KiraDrawerContent(
+                currentEntry = backStackEntry,
+                onWorkspace = {
+                    scope.launch { drawerState.close() }
+                    navController.navigateToWorkspace(it)
+                },
+                onTool = {
+                    scope.launch { drawerState.close() }
+                    navController.navigateToTool(it)
+                },
+                onClose = { scope.launch { drawerState.close() } },
+            )
+        },
+    ) {
+        Column(Modifier.fillMaxSize().background(colors.background)) {
+            Box(Modifier.statusBarsPadding()) {
+                if (isTopLevel) {
+                    KiraTopBar(
+                        navigationGlyph = KiraGlyph.Menu,
+                        navigationLabel = stringResource(Res.string.nav_open_menu),
+                        onNavigationClick = { scope.launch { drawerState.open() } },
+                        trailingMicrotext = stringResource(Res.string.kira_motto),
+                    )
+                } else {
+                    KiraTopBar(
+                        navigationGlyph = KiraGlyph.Back,
+                        navigationLabel = stringResource(Res.string.nav_back),
+                        onNavigationClick = { navController.popBackStack() },
+                    )
+                }
+            }
+            Box(Modifier.weight(1f)) {
+                KiraNavHost(navController, motion)
+            }
+            if (showBottomBar) {
+                KiraBottomBar(
+                    items = tabs,
+                    selectedIndex = currentTab?.ordinal ?: -1,
+                    onSelect = { shellState.select(TopLevelDestination.entries[it]) },
+                    modifier = Modifier.testTag(KiraTestTags.BottomBar),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun KiraNavHost(navController: NavHostController, motion: KiraMotion) {
+    val enter: EnterTransition = if (motion.enabled) fadeIn(tween(260, easing = KiraMotion.EditorialEasing)) else EnterTransition.None
+    val exit: ExitTransition = if (motion.enabled) fadeOut(tween(160)) else ExitTransition.None
+    NavHost(
+        navController = navController,
+        startDestination = HomeRoute,
+        enterTransition = { enter },
+        exitTransition = { exit },
+        popEnterTransition = { enter },
+        popExitTransition = { exit },
+    ) {
+        composable<HomeRoute> {
+            HomeRoute(
+                modifier = Modifier.testTag(KiraTestTags.Home),
+                onOpenWorkspace = navController::navigateToWorkspace,
+                onOpenTool = navController::navigateToTool,
+            )
+        }
+        composable<KeepRoute> { SectionScreen(SectionCatalog.keep) }
+        composable<CalendarRoute> { SectionScreen(SectionCatalog.calendar) }
+        composable<PlanRoute> { SectionScreen(SectionCatalog.plan) }
+        composable<NucleoRoute> { SectionScreen(SectionCatalog.nucleo) }
+        composable<WorkspaceRoute> { entry ->
+            SectionScreen(SectionCatalog.workspace(entry.toRoute<WorkspaceRoute>().space))
+        }
+        composable<ToolRoute> { entry ->
+            SectionScreen(SectionCatalog.tool(entry.toRoute<ToolRoute>().tool))
+        }
+    }
+}
+
+/** Stable tags so UI tests can tell the drawer, the tab bar and Inicio apart. */
+object KiraTestTags {
+    const val BottomBar = "kira_bottom_bar"
+    const val Drawer = "kira_drawer"
+    const val Home = "kira_home"
+}

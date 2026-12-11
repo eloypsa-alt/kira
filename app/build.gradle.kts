@@ -61,6 +61,9 @@ android {
 }
 
 dependencies {
+    // The whole UI (Phase 2A-ter, ADR-019). The androidx libraries below stay declared so the
+    // Android app keeps resolving exactly the versions it used before the migration.
+    implementation(project(":shared"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:domain"))
     implementation(project(":core:data"))
