@@ -142,16 +142,24 @@ jobs:
           xcrun simctl boot "$KIRA_IOS_SIMULATOR_ID" || true
           xcrun simctl bootstatus "$KIRA_IOS_SIMULATOR_ID" -b
           xcrun simctl install "$KIRA_IOS_SIMULATOR_ID" "$APP"
-          OUT="$(xcrun simctl launch "$KIRA_IOS_SIMULATOR_ID" "$BUNDLE_ID")"
+          mkdir -p build/ios-screens
+          # The app's own output (an uncaught Kotlin exception is printed there) is kept.
+          OUT="$(xcrun simctl launch --stdout="$PWD/build/ios-screens/stdout.txt" \
+            --stderr="$PWD/build/ios-screens/stderr.txt" "$KIRA_IOS_SIMULATOR_ID" "$BUNDLE_ID")"
           PID="${OUT##*: }"
           echo "Launched $BUNDLE_ID, pid $PID"
           sleep 10
-          mkdir -p build/ios-screens
           xcrun simctl io "$KIRA_IOS_SIMULATOR_ID" screenshot build/ios-screens/inicio.png
           if ! kill -0 "$PID" 2>/dev/null; then
             echo "::error::KIRA is no longer running 10 seconds after launch."
+            echo "--- stderr ---"; cat build/ios-screens/stderr.txt || true
+            echo "--- stdout ---"; tail -100 build/ios-screens/stdout.txt || true
+            for f in ~/Library/Logs/DiagnosticReports/KIRA*; do
+              [ -e "$f" ] || continue
+              echo "--- $f ---"; head -150 "$f"; cp "$f" build/ios-screens/ || true
+            done
             xcrun simctl spawn "$KIRA_IOS_SIMULATOR_ID" log show --last 2m --style compact \
-              --predicate 'process == "KIRA"' | tail -150 || true
+              --predicate 'process == "KIRA" AND (messageType == error OR messageType == fault)' | tail -80 || true
             exit 1
           fi
           echo "KIRA para iOS sigue abierta 10 segundos después de abrirse (simulador iPhone 16, iOS 18.6)." | tee -a "$GITHUB_STEP_SUMMARY"
