@@ -96,11 +96,9 @@ fun DesignCatalog() {
         KiraListRow("List row", KiraGlyph.Inbox, onClick = {}, caption = "Caption")
         KiraListRow("Selected row", KiraGlyph.Focus, onClick = {}, selected = true)
         // Panels.
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            KiraPanel(Modifier.width(110.dp).height(56.dp)) { KiraText("Graphite") }
-            KiraPanel(Modifier.width(110.dp).height(56.dp), tone = KiraPanelTone.Accent) { KiraText("Accent") }
-            KiraPanel(Modifier.width(110.dp).height(56.dp), tone = KiraPanelTone.Outline, mirrored = true) { KiraText("Outline") }
-        }
+        KiraPanel(Modifier.fillMaxWidth()) { KiraText("Panel graphite") }
+        KiraPanel(Modifier.fillMaxWidth(), tone = KiraPanelTone.Accent) { KiraText("Panel accent", color = colors.onAccent) }
+        KiraPanel(Modifier.fillMaxWidth(), tone = KiraPanelTone.Outline, mirrored = true) { KiraText("Panel outline, mirrored") }
         KiraSectionHeader("01", "Section header", kicker = "Kicker")
         KiraEntrance(0) { KiraText("KiraEntrance (motion off)") }
         KiraEmptyState(title = "Empty state", body = "Nothing here yet.", ornament = KiraOrnament.Spiral, kicker = "Kicker")
