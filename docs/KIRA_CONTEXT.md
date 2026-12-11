@@ -206,7 +206,8 @@ Aprobado como planificación el 11 dic (no autoriza a programar):
 | #3 | Fase 2A: infraestructura de datos local | `fase-2/datos-locales-espacios` | Fusionado | eloypsa-alt | 2026-12-11 11:02 |
 | #4 | Fase 2A-bis: base Kotlin Multiplatform | `fase-2/multiplataforma` | **Fusionado** | eloypsa-alt | **2026-12-11 15:35** |
 | #5 | Documentación: contexto del proyecto, instrucciones y registro de revisiones | `docs/contexto-proyecto` | **Fusionado** (Squash and merge, `ef1055a`, autorizado por el autor) | eloypsa-alt | **2026-12-11 16:51** |
-| #6 | Protocolo de desarrollo autónomo supervisado | `ci/protocolo-autonomo` | **Abierto** en esta actualización | — | — |
+| #6 | Protocolo de desarrollo autónomo supervisado | `ci/protocolo-autonomo` | **Fusionado** (Squash and merge, `99607cb`, etiqueta `sensible-autorizado`) | eloypsa-alt | **2026-12-11 17:34** |
+| #7 | Vigilante local, etapa 1 | `ci/vigilante-etapa-1` | **Abierto** en esta actualización | — | — |
 
 - Esta tabla describe el estado en la fecha de la última actualización. El PR que contiene este documento no
   puede registrar su propia fusión: si el PR 5 se fusiona, el siguiente PR que actualice este documento
@@ -216,10 +217,9 @@ Aprobado como planificación el 11 dic (no autoriza a programar):
   El autor confirmó después, durante la revisión del PR 5, que autorizó esa fusión. No había constancia escrita
   previa de la autorización: la confirmación es posterior a la fusión. La propuesta de la 2A-ter, escrita antes,
   todavía dice que "el PR 4 todavía no está fusionado"; ese texto quedó desactualizado.
-- Ramas remotas que siguen existiendo: las 5 de los PR ya fusionados (incluida `docs/contexto-proyecto`, del
-  PR 5), `prueba/room3` (experimento de Room 3, commit `4a490e7`, no fusionado directamente) y
-  `ci/protocolo-autonomo`. No hay decisión sobre
-  limpiarlas.
+- Ramas remotas que siguen existiendo: las 6 de los PR ya fusionados (incluidas `docs/contexto-proyecto`, del
+  PR 5, y `ci/protocolo-autonomo`, del PR 6), `prueba/room3` (experimento de Room 3, commit `4a490e7`, no
+  fusionado directamente) y `ci/vigilante-etapa-1`. No hay decisión sobre limpiarlas.
 
 ---
 
@@ -374,10 +374,11 @@ migraciones, rutas de almacenamiento, protecciones y ADR anteriores), que se mar
 ## 14. Estado actual del proyecto (resumen)
 
 - **Fase 1:** terminada.
-- **Pull Requests:** PR 1 a PR 5 fusionados; PR 6 (protocolo de desarrollo autónomo) abierto en esta actualización (§7).
+- **Pull Requests:** PR 1 a PR 6 fusionados; PR 7 (vigilante local, etapa 1) abierto en esta actualización (§7).
 - **Fase 2:** en curso. 2A (PR 3) y 2A-bis (PR 4) **fusionadas**. 2A-ter **planificada y aprobada como plan, sin autorización
   para programar**. 2B pendiente.
-- **Forma de trabajo:** protocolo de desarrollo autónomo supervisado (ADR-018), en adopción con el PR 6.
+- **Forma de trabajo:** protocolo de desarrollo autónomo supervisado (ADR-018), vigente desde el PR 6. Vigilante local
+  en modo observación, con activación gradual aprobada (`DEV_PROTOCOL.md` §9).
 - **Próximo paso posible:** carta de la 2A-ter, que el autor debe aprobar antes de empezar (ADR-018).
 - **Android:** APK firmado generado por la CI (artefacto `KIRA-apk`, no publicado en tiendas) con huella
   estable; ninguna pantalla guarda datos todavía.
