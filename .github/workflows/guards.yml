@@ -23,8 +23,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - name: Pruebas de guards.py (cada guarda falla con su caso)
-        run: python3 -m unittest discover -v -s .github/scripts -p "test_guards.py"
+      - name: Pruebas de guards.py y del hook (cada regla falla con su caso)
+        run: python3 -m unittest discover -v -s .github/scripts -p "test_*.py"
 
   pr-guards:
     name: PR guards

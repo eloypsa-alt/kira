@@ -182,8 +182,15 @@ Se valida antes de depender de él, en tres fases y siempre en una rama, nunca e
    dos comandos inofensivos.
 3. **Aplicar:** activa las reglas reales. Solo si las fases 1 y 2 salieron bien.
 
-El resultado de la validación, con su evidencia, queda en la sección "Validación del hook" del ADR-018. Si el
-hook no funciona en el entorno, no se instala y el protocolo sigue con las otras tres capas.
+El modo activo está en `.claude/settings.json` (argumento `--mode` de `.claude/hooks/guard.py`). Las reglas
+tienen pruebas en `.github/scripts/test_hook.py`. El resultado de la validación, con su evidencia, queda en la
+sección "Validación del hook" del ADR-018.
+
+**Estado actual: modo observar.** Una sesión de Claude Code solo carga los hooks al iniciarse, y las sesiones
+nuevas arrancan en `main`, así que la validación en el entorno solo puede empezar después de fusionar. Al
+iniciar la primera sesión en `main` con el hook, Claude revisa `/tmp/kira-hook.log` y anota el resultado. Pasar
+de fase (`sentinels`, después `enforce`) es un cambio de protecciones: necesita autorización expresa y un PR. Si
+el hook no funciona en el entorno, se retira y el protocolo sigue con las otras tres capas.
 
 ## 10. Limitaciones conocidas
 

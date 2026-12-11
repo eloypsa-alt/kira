@@ -230,4 +230,12 @@ Registro breve de decisiones de arquitectura. Cada entrada indica contexto, deci
   (repositorio privado sin GitHub Pro), por lo que las guardas de `main` detectan después en lugar de impedir;
   `signing-fingerprint` usa `workflow_run`, que solo funciona desde la rama por defecto, y se verifica en el
   primer run de `main` después de fusionar.
-- **Validación del hook:** pendiente (se completa en el mismo PR que introduce este ADR).
+- **Validación del hook (11 de diciembre de 2026):** las reglas del hook (`.claude/hooks/guard.py`) tienen
+  pruebas propias (`.github/scripts/test_hook.py`), que se ejecutan en `guards.yml`. Comprobar que el entorno
+  carga el hook no se pudo hacer dentro de este PR: los hooks se cargan al iniciar la sesión, una sesión nueva
+  siempre arranca en `main`, no se recargan en una sesión ya iniciada (se probó y no hubo registro) y el
+  contenedor no tiene un CLI con sesión iniciada para lanzar otra. Por eso el hook entra **en modo observar**:
+  no bloquea nada y solo registra en `/tmp/kira-hook.log` lo que habría decidido. La primera sesión en `main`
+  después de fusionar comprueba ese registro (fase 1). Pasar a los modos `sentinels` y `enforce` es un cambio
+  de protecciones y necesita autorización expresa en un PR posterior. Hasta entonces, el protocolo funciona con
+  las otras tres capas, que no dependen del hook.
