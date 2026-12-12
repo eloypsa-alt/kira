@@ -11,8 +11,8 @@
 | Plan técnico de origen | "KIRA: propuesta técnica de la Fase 2A-ter (interfaz compartida)", aprobada como planificación el 11 de diciembre de 2026 (D1, D3, D4, D5, D6 y D7; D2 con condiciones) |
 | Carta aprobada por el autor | 11 de diciembre de 2026, 20:33 UTC (tarjeta de decisión en el hilo del proyecto) |
 | Rama | `fase-2/interfaz-compartida` |
-| PR | [#10](https://github.com/eloypsa-alt/kira/pull/10) (borrador) |
-| Estado | En curso |
+| PR | [#10](https://github.com/eloypsa-alt/kira/pull/10) (listo para revisión) |
+| Estado | Implementada; pendiente de que el autor autorice la fusión |
 
 ## Condiciones del autor, que forman parte de la carta
 
@@ -110,7 +110,7 @@ corrección cambia el plan, se detiene y consulta.
 | 2 | Fecha y hora comunes: `Greeting` y `HomeViewModel` a `kotlinx-datetime`, todavía en `:app` | La prueba de equivalencia con `java.time` pasa con los 7 días y los 12 meses, con reloj y zona fijos. Capturas idénticas | `b63964c` | Linux 48 (dominio 9, datos 13, diseño 2, app 24) / iOS 18 | [Android CI](https://github.com/eloypsa-alt/kira/actions/runs/48885681495), [Release check](https://github.com/eloypsa-alt/kira/actions/runs/48885681500) |
 | 3 | Módulo `:shared`: se mueve con `git mv`, sin cambiar paquetes, el contenedor, las rutas, el armazón, las pantallas, los ViewModels y los textos. `KiraShellState` y `showBottomBar`. `:app` queda como envoltorio. Puede dividirse en 3a y 3b | Capturas idénticas. Recuentos de la propuesta (sección 7). `check_apk.py` encuentra las 76 claves. El emulador recorre las 5 pestañas, el cajón, un espacio y una herramienta con el release de R8. Huella del APK firmado sin cambios | `1c93b38`, `86e10fe` | Linux 48 (dominio 9, datos 13, diseño 2, shared 13, app 11) / iOS 29 (dominio 9, datos 7, diseño 2, shared 11). Huella `d4ef3a95…7fcd` | [Android CI](https://github.com/eloypsa-alt/kira/actions/runs/48891480318), [Multiplatform CI](https://github.com/eloypsa-alt/kira/actions/runs/48891480444), [Release check](https://github.com/eloypsa-alt/kira/actions/runs/48891480338) |
 | 4 | Aplicación iOS: `iosApp/`, `MainViewController()`, `KiraDataLayer.create(directory)` y prueba del contenedor de iOS | `iosApp` se compila sin firmar, se abre en el simulador (iPhone 16, iOS 18.6) y sigue abierta a los 10 segundos. Capturas de iOS publicadas. 30 pruebas en el simulador | `4b0ff2a`, `14fb79d`, `75b803d` | Linux 48 (dominio 9, datos 13, diseño 2, shared 13, app 11) / iOS 30 (dominio 9, datos 7, diseño 2, shared 12). `iosApp` abierta a los 10 segundos (captura `ios-screens`). Huella `d4ef3a95…7fcd` | [Multiplatform CI](https://github.com/eloypsa-alt/kira/actions/runs/48896069356), [Android CI](https://github.com/eloypsa-alt/kira/actions/runs/48896069302), [Release check](https://github.com/eloypsa-alt/kira/actions/runs/48896069326) |
-| 5 | Documentación: ADR-019, `README.md` y `KIRA_CONTEXT.md`, con el resumen del vigilante local | CI completa en verde | | | |
+| 5 | Documentación: ADR-019, `README.md` y `KIRA_CONTEXT.md`, con el resumen del vigilante local | CI completa en verde | `4b323e4`; revisión: `fa68cd5`, `f82a6c3` | **Final: Linux 49** (dominio 9, datos 13, diseño 2, shared 14, app 11) / **iOS 31** (dominio 9, datos 7, diseño 2, shared 13). `iosApp` abierta a los 10 segundos. Huella `d4ef3a95…7fcd`. Capturas del emulador iguales a las de la etapa 0 (salvo píxeles de la barra de estado y de gestos del sistema) | [Android CI](https://github.com/eloypsa-alt/kira/actions/runs/48900978102), [Multiplatform CI](https://github.com/eloypsa-alt/kira/actions/runs/48900978083), [Release check](https://github.com/eloypsa-alt/kira/actions/runs/48900978089) |
 
 Los recuentos se copian de la CI, nunca de una ejecución local.
 
