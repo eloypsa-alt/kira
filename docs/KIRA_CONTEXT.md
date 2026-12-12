@@ -354,7 +354,7 @@ migraciones, rutas de almacenamiento, protecciones y ADR anteriores), que se mar
 | Fusionar el PR 10 (Fase 2A-ter) | Implementado; espera la autorización del autor | Carta 2A-ter |
 | Identificador definitivo, firma y distribución de la app iOS | `app.kira.ios.dev` es provisional, solo para el simulador | ADR-019 |
 | Menú lateral sin la estrella pequeña junto a "KIRA" ni los separadores amarillos de las secciones (pedido del autor el 11 dic) | Anotado para el inicio del 2B; la 2A-ter no cambia la apariencia | Carta 2A-ter |
-| Ideas de diseño del autor: iconos animados y apagar alarmas deslizando con una burbuja que suena | Anotadas como propuesta para la Fase 7 o una fase de diseño posterior; fuera de la 2A-ter | Carta 2A-ter |
+| Ideas de diseño del autor: iconos animados con estilo de dibujo 2D (trazo a mano con movimientos leves) y apagar alarmas deslizando con una burbuja que suena | Anotadas como propuesta para la Fase 7 o una fase de diseño posterior; fuera de la 2A-ter | Carta 2A-ter |
 | Barra SwiftUI nativa con Liquid Glass y paso a Xcode 26 | Aplazada a una fase posterior propia (D2) | Propuesta 2A-ter, D2 |
 | Reglas de copia de seguridad de Android (`backup_rules.xml` y `data_extraction_rules.xml` siguen vacías) | Sin decidir; prevista para la Fase 2 | Revisión del PR 1, deuda 3 |
 | Pruebas instrumentadas en emulador | Prevista "Fase 2 o 9"; `release-check.yml` (PR 10) ya recorre el release en un emulador | Revisión del PR 1, deuda 6; propuesta 2A-ter, D7 |
@@ -368,7 +368,7 @@ migraciones, rutas de almacenamiento, protecciones y ADR anteriores), que se mar
 
 ## 13. Propuestas todavía NO autorizadas (no implementar)
 
-- Iconos animados y apagar alarmas o notificaciones deslizando el dedo, con animación y sonido de burbuja (ideas
+- Iconos animados con estilo de dibujo 2D, como un trazo a mano con movimientos leves, y apagar alarmas o notificaciones deslizando el dedo, con animación y sonido de burbuja (ideas
   del autor del 11 dic; propuesta para la Fase 7 o una fase de diseño posterior, como efecto propio de KIRA).
 - Barra de pestañas SwiftUI nativa / Liquid Glass / Xcode 26 (ADR-016; aplazada por D2 de la propuesta 2A-ter).
 - Firma, aprovisionamiento, TestFlight o App Store para iOS; pruebas en iPhone físico (propuesta 2A-ter, fuera
