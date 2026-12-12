@@ -17,7 +17,7 @@
 
 | Fuente | Revisada | Notas |
 | --- | --- | --- |
-| Repositorio `eloypsa-alt/kira` (privado), rama `main` y ramas remotas | Sí | Código, `README.md`, `docs/DECISIONS.md` (ADR-001 a ADR-017), `docs/SIGNING.md`, `docs/BACKUP_FORMAT.md`, workflows |
+| Repositorio `eloypsa-alt/kira` (público desde el 12 dic 2026 por decisión del autor, para tener minutos de CI ilimitados; volverá a ser privado al terminar el proyecto), rama `main` y ramas remotas | Sí | Código, `README.md`, `docs/DECISIONS.md` (ADR-001 a ADR-017), `docs/SIGNING.md`, `docs/BACKUP_FORMAT.md`, workflows |
 | PR 1 a PR 4 (descripción, comentarios, revisiones, quién fusionó) | Sí | Ninguno tiene comentarios ni revisiones en GitHub |
 | Ejecuciones de GitHub Actions y sus logs | Sí | Huella de firma y resultados |
 | Claude Docs: "KIRA · Revisión técnica del PR 1 (Fase 1)" | Sí | 10 dic 2026 |
@@ -233,7 +233,7 @@ Aprobado como planificación el 11 dic (no autoriza a programar):
 | Workflow | Disparadores | Qué hace |
 | --- | --- | --- |
 | `android.yml` ("Android CI") | push a `main`, pull_request, manual | Pruebas JVM + Robolectric (`testDebugUnitTest`), lint, APK debug (`KIRA-debug-apk`), comprueba los 4 secretos por nombre, release firmado (artefacto `KIRA-apk`), verifica la firma y muestra la huella SHA-256 en el resumen del run, informes |
-| `multiplatform.yml` ("Multiplatform CI") | push a `main`, pull_request, manual | Linux: compila dominio y datos (y sus pruebas) para iOS. macOS 15 arm64, Xcode 16.4, iPhone 16 con iOS 18.6: `iosSimulatorArm64Test`, comprueba el recuento, publica `ios-test-reports`. Sin secretos ni APK |
+| `multiplatform.yml` ("Multiplatform CI") | push a `main`, pull_request, manual | Linux: compila dominio y datos (y sus pruebas) para iOS. macOS (solo a mano, `workflow_dispatch`, ADR-020) 15 arm64, Xcode 16.4, iPhone 16 con iOS 18.6: `iosSimulatorArm64Test`, comprueba el recuento, publica `ios-test-reports`. Sin secretos ni APK |
 | `guards.yml` ("Guards", ADR-018) | pull_request (incluidas etiquetas), push a `main`, fin de Android CI en `main` | Guardas G1 (prohibido siempre), G2 (cambios sensibles con la etiqueta `sensible-autorizado`) y G3 (coherencia de Room). En `main`, compara la huella del APK firmado con la esperada carácter a carácter. Sin secretos |
 
 Recuento de pruebas actual (CI): **Linux 34** (dominio 9, datos 13, app 12) · **Simulador iOS 16** (dominio 9,
