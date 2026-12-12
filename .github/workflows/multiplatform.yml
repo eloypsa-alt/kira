@@ -51,8 +51,13 @@ jobs:
           :core:data:compileKotlinIosSimulatorArm64
           :core:data:compileTestKotlinIosSimulatorArm64
 
+  # macOS minutes cost about 10 times Linux minutes on GitHub's free allowance (ADR-020). The
+  # simulator job therefore runs only when started by hand ("Run workflow" or the REST API), for
+  # example on a PR branch before it is marked ready and merged. The Linux compile above still runs
+  # on every push and pull request.
   ios-tests:
     name: iOS simulator tests (macOS)
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v5

@@ -241,3 +241,20 @@ Registro breve de decisiones de arquitectura. Cada entrada indica contexto, deci
   después de fusionar comprueba ese registro (fase 1). Pasar a los modos `sentinels` y `enforce` es un cambio
   de protecciones y necesita autorización expresa en un PR posterior. Hasta entonces, el protocolo funciona con
   las otras tres capas, que no dependen del hook.
+
+## ADR-020 · Pruebas de iOS en macOS solo a mano
+
+- **Contexto:** el 11 de diciembre de 2026 la cuenta agotó los minutos gratis de GitHub Actions y todos los
+  trabajos dejaron de arrancar ("recent account payments have failed or your spending limit needs to be
+  increased"). Los minutos de macOS cuentan unas 10 veces más que los de Linux, y el trabajo del simulador de
+  iOS de `multiplatform.yml` se ejecutaba en cada push y en cada PR. El autor prefirió no pagar y aceptó que las
+  pruebas de iOS se lancen a mano.
+- **Decisión:** el trabajo `iOS simulator tests (macOS)` de `multiplatform.yml` solo se ejecuta con
+  `workflow_dispatch`. Claude Code lo lanza sobre la rama de cada PR que toque código común o de iOS antes de
+  marcarlo como listo, y anota su resultado en la carta. La compilación para iOS en Linux, `android.yml`,
+  `release-check.yml` y `guards.yml` siguen igual.
+- **Consecuencias:** un PR puede verse en verde sin haber pasado por el simulador hasta que se lanza a mano; por
+  eso el informe del PR siempre indica si se lanzó y con qué recuento. Un push a `main` ya no ejecuta el
+  simulador; si hace falta, se lanza a mano sobre `main`. Se deshace quitando la condición `if:` del trabajo.
+  Alternativas descartadas: pagar los minutos de más, hacer público el repositorio (minutos ilimitados, pero
+  cualquiera vería el código) o una etiqueta en el PR (fácil de olvidar puesta, y cada push gastaría minutos).
