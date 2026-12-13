@@ -169,16 +169,20 @@ fun HomeScreen(
         } else {
             recent.entries.forEachIndexed { index, entry ->
                 val type = stringResource(entry.item.type.labelRes)
-                key(entry.item.type, entry.item.id) { KiraEntrance(minOf(index, 8)) { KiraListRow(
-                    title = entry.item.title,
-                    glyph = if (entry.item.type == RecentItemType.Project) KiraGlyph.Projects else KiraGlyph.Academic,
-                    caption = stringResource(
-                        if (entry.item.wasEdited) Res.string.recent_edited else Res.string.recent_created,
-                        type,
-                        entry.day.display(),
-                    ),
-                    onClick = { onOpenRecentItem(entry.item) },
-                ) } }
+                key(entry.item.type, entry.item.id) {
+                    KiraEntrance(minOf(index, 8)) {
+                        KiraListRow(
+                            title = entry.item.title,
+                            glyph = if (entry.item.type == RecentItemType.Project) KiraGlyph.Projects else KiraGlyph.Academic,
+                            caption = stringResource(
+                                if (entry.item.wasEdited) Res.string.recent_edited else Res.string.recent_created,
+                                type,
+                                entry.day.display(),
+                            ),
+                            onClick = { onOpenRecentItem(entry.item) },
+                        )
+                    }
+                }
             }
         }
         Spacer(Modifier.height(spacing.xl))

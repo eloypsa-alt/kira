@@ -9,7 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.graphicsLayer
 import app.kira.core.designsystem.theme.KiraTheme
-import kotlinx.coroutines.delay
+import androidx.compose.runtime.withFrameMillis
 
 /*
  * Line-boil for any drawing (Phase 2C, author's request: "que las líneas de la pantalla principal,
@@ -38,9 +38,13 @@ fun rememberTremorFrame(): State<Int> {
     LaunchedEffect(enabled) {
         frame.intValue = 0
         if (!enabled) return@LaunchedEffect
+        // Driven by the frame clock, not by delay(): it pauses by itself when the app is in the
+        // background or the screen is not drawn, so it costs nothing there.
+        val start = withFrameMillis { it }
         while (true) {
-            delay(TREMOR_FRAME_MS)
-            frame.intValue = (frame.intValue + 1) % TREMOR_FRAMES
+            withFrameMillis { now ->
+                frame.intValue = ((now - start) / TREMOR_FRAME_MS % TREMOR_FRAMES).toInt()
+            }
         }
     }
     return frame

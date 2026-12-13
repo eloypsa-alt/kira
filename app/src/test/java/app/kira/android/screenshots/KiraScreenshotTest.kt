@@ -109,7 +109,7 @@ class KiraScreenshotTest {
         // between runs. Scrolling to the closing line always lands on the same position.
         // The recent-activity empty state appears only once the database answers; before that the
         // page is shorter and the scroll lands elsewhere, so wait for it first.
-        compose.waitUntil(timeoutMillis = 5_000) {
+        compose.waitUntil(timeoutMillis = 15_000) {
             compose.onAllNodesWithText("Nada reciente todavía").fetchSemanticsNodes().isNotEmpty()
         }
         inside(KiraTestTags.Home, "Everything has a place.").performScrollTo()

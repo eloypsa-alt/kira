@@ -19,7 +19,8 @@ fun Modifier.kiraSelectBounce(selected: Boolean): Modifier = composed {
     val enabled = KiraTheme.motion.enabled
     val scale = remember { Animatable(1f) }
     val first = remember { booleanArrayOf(true) }
-    LaunchedEffect(selected, enabled) {
+    // Keyed on the selection only: turning motion on must not bounce the option already chosen.
+    LaunchedEffect(selected) {
         if (first[0]) {
             first[0] = false
             return@LaunchedEffect

@@ -53,19 +53,32 @@ def alive():
 OUT = "."
 
 # System dialogs that a slow CI emulator can show over the app ("System UI isn't responding").
-# Tapping "Wait" dismisses them without touching KIRA.
+# Tapping "Wait" dismisses them, but only when the dialog is about ANOTHER app: an ANR of KIRA
+# itself is exactly what this walk must catch, so it fails instead.
 SYSTEM_DIALOG_BUTTONS = ("Wait", "Esperar")
 
 
 def dismiss_system_dialog():
-    for node in nodes():
-        if node.get("text") in SYSTEM_DIALOG_BUTTONS and node.get("package") != PACKAGE:
-            print(f"AVISO  diálogo del sistema sobre la app ({node.get('package')}); se pulsa {node.get('text')!r}")
-            x, y = center(node)
-            adb("shell", "input", "tap", str(x), str(y))
-            time.sleep(1.5)
-            return True
-    return False
+    screen = list(nodes())
+    buttons = [n for n in screen if n.get("text") in SYSTEM_DIALOG_BUTTONS and n.get("package") != PACKAGE]
+    if not buttons:
+        return False
+    dialog_text = " ".join(n.get("text") or "" for n in screen if n.get("package") != PACKAGE)
+    if "KIRA" in dialog_text or PACKAGE in dialog_text:
+        diagnose("(diálogo de KIRA sin respuesta)")
+        raise SystemExit(f"ERROR  KIRA no responde (ANR): {dialog_text[:200]!r}")
+    print(f"AVISO  diálogo del sistema sobre otra app: {dialog_text[:200]!r}; se pulsa {buttons[0].get('text')!r}")
+    x, y = center(buttons[0])
+    adb("shell", "input", "tap", str(x), str(y))
+    time.sleep(1.5)
+    return True
+
+
+def no_anr():
+    """Fails if Android logged an ANR of KIRA at any point of the walk, even one that went away."""
+    events = adb("logcat", "-d", "-b", "events", "-b", "main", "-b", "system", check=False)
+    if any(f"ANR in {PACKAGE}" in line or ("am_anr" in line and PACKAGE in line) for line in events.splitlines()):
+        raise SystemExit("ERROR  Android registró un ANR de KIRA durante el recorrido")
 
 
 def diagnose(text):
@@ -73,8 +86,9 @@ def diagnose(text):
     try:
         seen = sorted({(n.get("package"), n.get("text")) for n in nodes() if n.get("text")})
         print(f"DIAGNÓSTICO  textos en pantalla mientras se esperaba {text!r}: {seen[:40]}")
-        print("DIAGNÓSTICO  actividad en primer plano:",
-              adb("shell", "dumpsys", "activity", "activities", check=False).count(PACKAGE), "menciones de KIRA")
+        resumed = [line.strip() for line in adb("shell", "dumpsys", "activity", "activities", check=False).splitlines()
+                   if "mResumedActivity" in line or "topResumedActivity" in line]
+        print("DIAGNÓSTICO  actividad en primer plano:", resumed[:2])
         with open(os.path.join(OUT, "fallo.png"), "wb") as f:
             f.write(screencap())
     except Exception as error:  # the diagnosis must never hide the real failure
@@ -172,6 +186,7 @@ def main():
     shot(out, "08_focus")
     tap(desc="Volver")
     alive()
+    no_anr()
     print("Recorrido completo: 5 pestañas, cajón, un espacio y una herramienta, sin cierres")
     return 0
 
