@@ -86,14 +86,21 @@ class SettingsTest : UiTest() {
         waitUntil(timeoutMillis = 10_000) {
             onAllNodes(hasText("Siempre desactivadas") and isSelected()).fetchSemanticsNodes().isNotEmpty()
         }
-        waitUntil(timeoutMillis = 5_000) { motionEnabled == false }
+        waitForIdle()
+        assertEquals(false, motionEnabled)
         assertEquals(
             AnimationMode.Off,
             runBlocking { data.preferences.observePreferences().first().animationMode },
         )
 
         onNodeWithText("Siempre activas").performScrollTo().performClick()
-        waitUntil(timeoutMillis = 10_000) { motionEnabled == true }
+        // Wait on the semantics tree, which lets composition run between checks; a plain variable
+        // check alone does not, so the app-wide value would never be refreshed.
+        waitUntil(timeoutMillis = 10_000) {
+            onAllNodes(hasText("Siempre activas") and isSelected()).fetchSemanticsNodes().isNotEmpty()
+        }
+        waitForIdle()
+        assertEquals(true, motionEnabled)
         assertEquals(
             AnimationMode.On,
             runBlocking { data.preferences.observePreferences().first().animationMode },
