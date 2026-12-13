@@ -340,8 +340,9 @@ Registro breve de decisiones de arquitectura. Cada entrada indica contexto, deci
 - **Decisión:**
   - Los dibujos ya existentes (espiral, subrayados, glifos de sección, líneas y adornos de los estados vacíos)
     tiemblan con `Modifier.kiraBoil()`: un desplazamiento fijo de fracciones de dp y de grado en la capa de
-    dibujo, tres fotogramas cada 160 ms. Lo marca el reloj de fotogramas de Compose (`withFrameMillis`), así que
-    se detiene solo cuando la app no se dibuja. Los bocetos de los diálogos usan el mismo reloj.
+    dibujo, tres fotogramas cada 160 ms, con un temporizador que se cancela cuando el dibujo sale de pantalla. Los
+    bocetos de los diálogos usan el mismo reloj. No se usa el reloj de fotogramas (`withFrameMillis`): un bucle
+    sin fin con él deja la app siempre "ocupada" y las pruebas con Espresso y uiautomator no terminan.
   - Elegir una opción o un color produce un rebote corto (`kiraSelectBounce`), solo cuando cambia la selección.
   - Las filas de las listas entran escalonadas (`KiraEntrance`, con `key` por id).
   - Entre pestañas, fundido; hacia una pantalla interior, deslizamiento corto desde la derecha, y al volver, al

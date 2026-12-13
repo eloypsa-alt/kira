@@ -9,7 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.graphicsLayer
 import app.kira.core.designsystem.theme.KiraTheme
-import androidx.compose.runtime.withFrameMillis
+import kotlinx.coroutines.delay
 
 /*
  * Line-boil for any drawing (Phase 2C, author's request: "que las líneas de la pantalla principal,
@@ -38,13 +38,12 @@ fun rememberTremorFrame(): State<Int> {
     LaunchedEffect(enabled) {
         frame.intValue = 0
         if (!enabled) return@LaunchedEffect
-        // Driven by the frame clock, not by delay(): it pauses by itself when the app is in the
-        // background or the screen is not drawn, so it costs nothing there.
-        val start = withFrameMillis { it }
+        // A timer rather than the frame clock: a never-ending withFrameMillis loop keeps Compose
+        // "busy" forever, so Espresso and uiautomator never see the app idle (Phase 2C review,
+        // MainActivityStartupTest). Six wake-ups a second, cancelled when the drawing leaves.
         while (true) {
-            withFrameMillis { now ->
-                frame.intValue = ((now - start) / TREMOR_FRAME_MS % TREMOR_FRAMES).toInt()
-            }
+            delay(TREMOR_FRAME_MS)
+            frame.intValue = (frame.intValue + 1) % TREMOR_FRAMES
         }
     }
     return frame
