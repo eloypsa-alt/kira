@@ -1,0 +1,118 @@
+# Carta de fase · 2C: mejoras de diseño
+
+> Carta redactada a partir del plan aprobado. Sigue el protocolo de desarrollo autónomo supervisado
+> ([`../DEV_PROTOCOL.md`](../DEV_PROTOCOL.md), ADR-018). Esta carta autoriza la etapa cuando el autor la
+> aprueba. No autoriza ninguno de los cambios sensibles de la sección "Autorizaciones específicas pendientes".
+
+## Estado
+
+| Campo | Valor |
+| --- | --- |
+| Plan técnico de origen | "KIRA: plan de mejoras de diseño (2C)": D1 a D6 aprobadas tal como están el 13 de diciembre de 2026, 20:05 UTC (tarjeta de decisión) |
+| Carta aprobada por el autor | pendiente |
+| Rama | `fase-2/2c-1-inicio-movimiento` (PR 2C-1); después `fase-2/2c-2-perfil-ajustes` (PR 2C-2), desde `main` una vez fusionado el 2C-1 |
+| PR | 2C-1: pendiente · 2C-2: pendiente |
+| Estado | Borrador |
+
+## Origen
+
+El 13 de diciembre el autor instaló el `KIRA-apk` en su teléfono Android. La prueba de actualización firmada salió
+bien (carta 2B, Cierre), pero la app se siente vacía y cuesta orientarse. Esta etapa responde a su opinión
+antes de cerrar la Fase 2.
+
+## Decisiones del autor, que forman parte de la carta
+
+1. **D1:** la 2C se hace ahora, antes de cerrar la Fase 2.
+2. **D2:** Inicio sin los números de sección 01–05 (parecían días del calendario), sin las secciones Espacios y
+   Herramientas (ya están en el menú lateral) y con el lema "Keep. Guarda. Anote." solo en el menú lateral. Arriba,
+   una foto de perfil pequeña que abre el Perfil (llega con el 2C-2).
+3. **D3:** movimiento leve en toda la app (subrayado del saludo, espiral, líneas de sección, iconos de los títulos,
+   selecciones, interruptores y entrada de las listas) y una transición nueva entre pantallas, con un
+   deslizamiento corto en la dirección de la navegación. Todo se detiene con "Siempre desactivadas" o cuando el
+   sistema pide reducir el movimiento.
+4. **D4:** Perfil con foto, nombre y biografía editable, guardado solo en el teléfono.
+5. **D5:** las imágenes decorativas tipo Pinterest quedan fuera; se diseñan junto a la Fase 4 (archivos) porque
+   necesitan un esquema v2.
+6. **D6:** Ajustes con cuatro secciones (Perfil, Apariencia, Datos y Acerca de KIRA). Las demás opciones llegan con
+   cada fase (Notas, Calendario, Tareas, Notificaciones, Concentración, Copias de seguridad).
+
+## Alcance
+
+**Incluye:**
+
+- 2C-1 (etapas 1 a 3): Inicio reorganizado (D2, salvo la foto), movimiento y transiciones (D3), y secciones vacías
+  (Keep, Calendar, Plan, Núcleo, Inbox, Alert, Focus, Progress) con una explicación de para qué sirven, en qué fase
+  llegan y un boceto animado propio.
+- 2C-2 (etapa 4): Perfil (D4) y Ajustes con sus cuatro secciones (D6); la foto pequeña en Inicio.
+- `walk_app.py` espera más al primer arranque (incidencia repetida 4 veces en la carta 2B).
+- ADR nuevos, `README.md` y `docs/KIRA_CONTEXT.md` al día.
+
+**Queda fuera (no se toca en esta etapa):**
+
+- Imágenes decorativas tipo Pinterest (D5).
+- Funciones de las Fases 3 a 9: las secciones vacías solo explican; no se inventa su contenido.
+- El esquema de datos v1, las migraciones, la firma, `android.yml` y los secretos.
+- Cambiar o mover los archivos de almacenamiento existentes (`kira.db`, `kira_preferences`).
+
+**Archivos y módulos permitidos:**
+
+- `core/designsystem/`, `shared/`, `app/` (pruebas y capturas de Android), `iosApp/` si hace falta.
+- `core/domain/` y `core/data/` solo en el 2C-2, para el perfil: claves nuevas dentro de `kira_preferences` y la
+  foto (ver autorización 2). Sin tocar Room.
+- `.github/scripts/walk_app.py` y `.github/scripts/apk_strings.json`.
+- `docs/` (ADR nuevos al final de `DECISIONS.md`, esta carta, `KIRA_CONTEXT.md`) y `README.md`.
+
+**Dependencias nuevas o actualizadas (con versión exacta):**
+
+| Dependencia | Versión | Motivo |
+| --- | --- | --- |
+| Ninguna prevista | — | El selector de fotos de Android viene en `androidx.activity:activity-compose` 1.13.0 (ya incluida); en iPhone se usa `PHPickerViewController` del sistema. Si una etapa necesitara otra, se anota aquí con su motivo antes de añadirla |
+
+## Etapas y criterios de aceptación
+
+| # | Etapa | Criterio de aceptación | Commit | Recuento de la CI (Linux / iOS) | Run |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Inicio (2C-1) | Sin números de sección, sin Espacios ni Herramientas, lema solo en el menú lateral; las pruebas de Inicio y de navegación pasan; capturas regrabadas y revisadas por el autor | | | |
+| 2 | Movimiento y transiciones (2C-1) | Trazos, selecciones, interruptores y listas con movimiento leve; transición con dirección; con las animaciones desactivadas todo queda quieto (prueba común); capturas con el movimiento detenido; vídeo corto del emulador para el autor | | | |
+| 3 | Secciones vacías (2C-1) | Cada sección por llegar explica para qué sirve y en qué fase llega, con su boceto; sin datos ficticios; capturas revisadas | | | |
+| 4 | Perfil y Ajustes (2C-2) | Foto elegida con el selector del sistema, nombre y biografía (hasta 300 caracteres) que se guardan y sobreviven al cerrar y abrir (prueba con almacenamiento en archivo); quitar la foto la borra; Ajustes con 4 secciones; prueba en el teléfono del autor | | | |
+
+Los recuentos se copian de la CI, nunca de una ejecución local. Las pruebas del simulador de iOS se lanzan a mano
+(ADR-020) antes de marcar cada PR como listo. Cada PR pasa la revisión independiente y necesita la autorización de
+fusión del autor por separado.
+
+## Autorizaciones específicas pendientes
+
+Cambios que la aprobación de esta carta **no** autoriza ([`../DEV_PROTOCOL.md`](../DEV_PROTOCOL.md) §4.3).
+Claude los pide al llegar a la etapa, con una tarjeta de decisión. El autor la concede y pone la etiqueta
+`sensible-autorizado` en el PR.
+
+| Cambio exacto | Categoría (firma, secretos, esquema, migración, rutas, protecciones, ADR anterior) | Etapa | Concedida (fecha) |
+| --- | --- | --- | --- |
+| 1. `.github/workflows/multiplatform.yml`: ajustar los recuentos esperados de `KIRA_EXPECTED_IOS_TESTS` con las pruebas nuevas o retiradas de cada PR | Protecciones | 1 a 4 | |
+| 2. Un archivo de almacenamiento nuevo para la foto de perfil (`profile_photo.jpg`, en la misma carpeta privada que `kira.db`), declarado en `KiraDataLayer.android.kt` y `KiraDataLayer.ios.kt`. No cambia ni mueve los archivos existentes | Rutas | 4 | |
+
+Si una etapa necesitara cambiar el esquema de datos, me detengo y lo consulto antes: versión nueva exportada,
+migración y prueba de que los datos sobreviven (ADR-013).
+
+## Decisiones tomadas durante la fase
+
+| Fecha | Decisión | Motivo | Alternativa descartada |
+| --- | --- | --- | --- |
+
+## Revisión independiente
+
+| # | Hallazgo del revisor | Resolución (Corregido / Rechazado / Escalado) | Commit o motivo |
+| --- | --- | --- | --- |
+
+## Incidencias y paradas
+
+| Fecha | Qué pasó | Evidencia | Decisión del autor |
+| --- | --- | --- | --- |
+
+## Cierre
+
+- Fusión 2C-1: pendiente
+- Fusión 2C-2: pendiente
+- `main-guards` y `signing-fingerprint` en `main`: pendiente
+- Limitaciones que quedan: pendiente
