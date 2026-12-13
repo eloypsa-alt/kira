@@ -36,10 +36,10 @@ import app.kira.core.designsystem.component.KiraPanel
 import app.kira.core.designsystem.component.KiraPanelTone
 import app.kira.core.designsystem.component.KiraSectionHeader
 import app.kira.core.designsystem.component.KiraText
+import app.kira.core.designsystem.illustration.KiraGlyph
 import app.kira.core.designsystem.illustration.KiraScribble
 import app.kira.core.designsystem.illustration.KiraSpiral
 import app.kira.core.designsystem.theme.KiraTheme
-import app.kira.core.designsystem.component.KiraEntityRow
 import app.kira.android.presentation.common.display
 import app.kira.core.domain.model.RecentItem
 import app.kira.core.domain.model.RecentItemType
@@ -194,8 +194,9 @@ fun HomeScreen(
         } else {
             recent.entries.forEach { entry ->
                 val type = stringResource(entry.item.type.labelRes)
-                KiraEntityRow(
+                KiraListRow(
                     title = entry.item.title,
+                    glyph = if (entry.item.type == RecentItemType.Project) KiraGlyph.Projects else KiraGlyph.Academic,
                     caption = stringResource(
                         if (entry.item.wasEdited) Res.string.recent_edited else Res.string.recent_created,
                         type,
