@@ -67,8 +67,8 @@ Cada push y cada pull request se compila en GitHub Actions:
 
 - `android.yml`: pruebas, lint, APK de depuración (`KIRA-debug-apk`) y release firmado (`KIRA-apk`,
   ver `docs/SIGNING.md`).
-- `multiplatform.yml`: compilación iOS en Linux y pruebas en el simulador iPhone 16 con iOS 18.6
-  en macOS (informes en `ios-test-reports`).
+- `multiplatform.yml`: compilación iOS en Linux y, solo cuando se lanza a mano (ADR-020), pruebas en el
+  simulador iPhone 16 con iOS 18.6 en macOS (informes en `ios-test-reports`).
 - `guards.yml`: guardas del protocolo de desarrollo (prohibido siempre, cambios sensibles con la etiqueta
   `sensible-autorizado`, coherencia de Room) y, en `main`, comparación exacta de la huella de firma
   (`docs/DEV_PROTOCOL.md` §8).
