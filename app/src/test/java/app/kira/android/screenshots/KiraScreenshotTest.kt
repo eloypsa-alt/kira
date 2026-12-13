@@ -107,7 +107,7 @@ class KiraScreenshotTest {
         showApp()
         // Phase 2C: Inicio got shorter and four swipes could stop mid-fling, so the image changed
         // between runs. Scrolling to the closing line always lands on the same position.
-        compose.onNodeWithText("Everything has a place.").performScrollTo()
+        inside(KiraTestTags.Home, "Everything has a place.").performScrollTo()
         capture()
     }
 
