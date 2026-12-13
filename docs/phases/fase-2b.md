@@ -1,0 +1,140 @@
+# Carta de fase · 2B: primeras pantallas con datos
+
+> Carta redactada a partir del plan técnico aprobado. Sigue el protocolo de desarrollo autónomo supervisado
+> ([`../DEV_PROTOCOL.md`](../DEV_PROTOCOL.md), ADR-018). Esta carta autoriza la fase cuando el autor la
+> aprueba. No autoriza ninguno de los cambios sensibles de la sección "Autorizaciones específicas pendientes".
+
+## Estado
+
+| Campo | Valor |
+| --- | --- |
+| Plan técnico de origen | "KIRA: plan técnico del 2B (primeras pantallas con datos)": E1 a E5 aprobadas tal como están el 13 de diciembre de 2026, 15:48 UTC (tarjeta de decisión), y las dos preguntas abiertas respondidas por el autor en el documento. Parte de los pasos 5 a 7 del plan de la Fase 2 ya aprobado |
+| Carta aprobada por el autor | pendiente |
+| Rama | `fase-2/2b-1-componentes-ajustes` (PR 2B-1); después `fase-2/2b-2-pantallas` (PR 2B-2), desde `main` una vez fusionado el 2B-1 |
+| PR | 2B-1: pendiente · 2B-2: pendiente |
+| Estado | Borrador (esperando la aprobación de la carta) |
+
+## Decisiones del autor, que forman parte de la carta
+
+1. **E1:** los formularios se abren como pantalla completa con botón Volver, iguales en Android y en iPhone.
+2. **E2:** cuatro componentes nuevos con el estilo KIRA en `:core:designsystem` (campo de texto, diálogo de
+   confirmación, selector de opciones y selector de color con los 6 colores). Para las fechas, el `DatePicker`
+   de Material 3 con los colores de KIRA.
+3. **E3:** ajuste de animaciones con tres opciones (Seguir el sistema, Siempre activas, Siempre desactivadas),
+   "Seguir el sistema" por defecto. Si el sistema pide reducir el movimiento y el autor elige "Siempre activas",
+   gana su elección dentro de KIRA.
+4. **E4:** un workflow nuevo y manual, `.github/workflows/screenshots.yml`, que solo graba capturas cuando se lanza
+   a mano y las publica como artefacto. No usa secretos ni firma, y no toca `android.yml` ni `release-check.yml`
+   (condición D7 de la 2A-ter). El autor revisa las imágenes antes de que se suban a `app/screenshots/`.
+5. **E5:** dos PR. **2B-1:** componentes, menú lateral y Ajustes (etapas 1 a 3). **2B-2:** Academic, Projects,
+   Personal, Ideas e Inicio (etapas 4 a 6). Cada PR necesita la autorización de fusión del autor por separado.
+6. **Pregunta 1:** una asignatura se puede mover de un semestre a otro desde su formulario de edición. El dominio
+   ya lo permite (`SaveSubjectUseCase` valida el semestre de destino y que no haya otra asignatura con el mismo
+   nombre allí); no cambia el esquema.
+7. **Pregunta 2:** cada espacio (Projects, Personal, Ideas) muestra solo sus propios proyectos, como hoy están
+   guardados.
+
+## Alcance
+
+**Incluye:**
+
+- Componentes nuevos del sistema de diseño (E2), en el catálogo de diseño y con pruebas comunes.
+- Menú lateral sin la estrella pequeña junto a "KIRA" y sin los separadores amarillos de "A · Espacios" y
+  "B · Herramientas" (petición del autor del 11 de diciembre).
+- Pantalla de Ajustes desde el menú lateral, con la preferencia de animaciones guardada en DataStore
+  (`animationMode`, ya existente) y aplicada por `KiraMotion` en toda la app.
+- Academic: crear, editar, mover, archivar, restaurar y eliminar semestres y asignaturas.
+- Projects, Personal e Ideas: crear, editar, cambiar de estado, filtrar por estado, archivar y eliminar
+  proyectos, cada espacio con los suyos.
+- Inicio: actividad reciente real con enlace a cada elemento.
+- Reglas del plan aprobado: archivar es la acción por defecto; eliminar pide confirmación y dice cuántos
+  elementos afecta; un semestre con asignaturas no se puede eliminar; cada formulario valida, muestra que está
+  guardando y cada lista tiene un estado vacío diseñado; sin datos ficticios.
+- ADR nuevos, `README.md` y `docs/KIRA_CONTEXT.md` al día.
+
+**Queda fuera (no se toca en esta fase):**
+
+- Notas y etiquetas (Fase 3), archivos (Fase 4), eventos (Fase 5), tareas e Inbox (Fase 6). Calendar, Plan, Keep
+  y Núcleo siguen como portadas.
+- Iconos animados con estilo de dibujo 2D y la burbuja para apagar alarmas (fase de diseño posterior o Fase 7).
+- Barra de pestañas nativa de iPhone, firma y distribución de iOS.
+- Exportar e importar respaldos (Fase 9).
+- El esquema de datos v1, las migraciones, la firma, `android.yml`, los secretos y las rutas y nombres de
+  almacenamiento.
+
+**Archivos y módulos permitidos:**
+
+- `core/designsystem/`, `shared/`, `app/` (pruebas y capturas de Android), `iosApp/` si hace falta.
+- `core/domain/` solo para casos de uso o validaciones que pidan las pantallas, sin cambiar el modelo guardado.
+- `.github/workflows/screenshots.yml` (nuevo, E4) y `.github/scripts/` salvo los archivos protegidos.
+- `docs/` (ADR nuevos al final de `DECISIONS.md`, esta carta, `KIRA_CONTEXT.md`) y `README.md`.
+
+**Dependencias nuevas o actualizadas (con versión exacta):**
+
+| Dependencia | Versión | Motivo |
+| --- | --- | --- |
+| Ninguna prevista | — | El `DatePicker` ya viene en `org.jetbrains.compose.material3` 1.13.0. Si una etapa necesitara otra, se anota aquí con su motivo antes de añadirla |
+
+## Etapas y criterios de aceptación
+
+| # | Etapa | Criterio de aceptación | Commit | Recuento de la CI (Linux / iOS) | Run |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Componentes (2B-1) | Los 4 componentes y el calendario con estilo KIRA en `:core:designsystem`, con pruebas comunes que pasan en Linux y en el simulador; añadidos al catálogo | | | |
+| 2 | Menú lateral (2B-1) | Sin estrella ni separadores amarillos; capturas del menú y del catálogo regrabadas con `screenshots.yml` y revisadas por el autor; las demás capturas, idénticas | | | |
+| 3 | Ajustes (2B-1) | Pantalla desde el menú; la preferencia se guarda, sobrevive al cerrar y abrir (prueba con base en archivo) y `KiraMotion` la aplica en toda la app | | | |
+| 4 | Academic (2B-2) | Lista de semestres, detalle con asignaturas, formularios, mover asignatura, archivar, restaurar y eliminar con confirmación y recuento | | | |
+| 5 | Projects, Personal e Ideas (2B-2) | Lista por espacio con filtro por estado, formulario, cambio de estado, archivar y eliminar | | | |
+| 6 | Inicio y documentación (2B-2) | Actividad reciente real con enlaces; ADR nuevos, README y KIRA_CONTEXT | | | |
+
+Los recuentos se copian de la CI, nunca de una ejecución local. Las pruebas del simulador de iOS se lanzan a mano
+(ADR-020) antes de marcar cada PR como listo.
+
+La fase termina cuando cumple los 8 criterios de la sección 19 del documento maestro, tal como los verifica el
+plan de la Fase 2:
+
+| Criterio | Cómo se verifica |
+| --- | --- |
+| Permite introducir información | Prueba de interfaz que crea un semestre, una asignatura y un proyecto, en Linux y en el simulador |
+| Permite editarla | Pruebas de interfaz y de ViewModel que editan y comprueban el cambio, incluido mover una asignatura |
+| Guarda correctamente | Pruebas de repositorio contra Room (ya existen) y de la pantalla contra la base real en memoria |
+| Mantiene los datos al cerrar la app | Prueba con base en archivo que se cierra y se reabre, y prueba manual con el `KIRA-apk` firmado instalado encima de la versión anterior |
+| Permite recuperar la información | Archivar y restaurar; listas y detalle |
+| Gestiona errores y estados vacíos | Validaciones en los formularios; estado vacío en cada lista |
+| Funciona con la navegación | Pruebas sobre el grafo real, incluida la barra controlada desde `KiraShellState` |
+| Respeta la identidad visual | Solo componentes del sistema de diseño; capturas nuevas revisadas por el autor |
+
+## Autorizaciones específicas pendientes
+
+Cambios que la aprobación de esta carta **no** autoriza ([`../DEV_PROTOCOL.md`](../DEV_PROTOCOL.md) §4.3).
+Claude los pide al llegar a la etapa, con una tarjeta de decisión. El autor la concede y pone la etiqueta
+`sensible-autorizado` en el PR.
+
+| Cambio exacto | Categoría (firma, secretos, esquema, migración, rutas, protecciones, ADR anterior) | Etapa | Concedida (fecha) |
+| --- | --- | --- | --- |
+| 1. `.github/workflows/multiplatform.yml`: subir los recuentos esperados de `KIRA_EXPECTED_IOS_TESTS` para `core/designsystem` y `shared` con las pruebas nuevas del 2B-1 | Protecciones | 1 a 3 | |
+| 2. `.github/workflows/multiplatform.yml`: subir los recuentos esperados para `shared` (y `core/domain` si cambia) con las pruebas nuevas del 2B-2 | Protecciones | 4 a 6 | |
+
+Si una etapa necesitara cambiar el esquema de datos, me detengo y lo consulto antes: versión nueva exportada,
+migración y prueba de que los datos sobreviven (ADR-013).
+
+## Decisiones tomadas durante la fase
+
+| Fecha | Decisión | Motivo | Alternativa descartada |
+| --- | --- | --- | --- |
+
+## Revisión independiente
+
+| # | Hallazgo del revisor | Resolución (Corregido / Rechazado / Escalado) | Commit o motivo |
+| --- | --- | --- | --- |
+
+## Incidencias y paradas
+
+| Fecha | Qué pasó | Evidencia | Decisión del autor |
+| --- | --- | --- | --- |
+
+## Cierre
+
+- Fusión 2B-1: pendiente
+- Fusión 2B-2: pendiente
+- `main-guards` y `signing-fingerprint` en `main`: pendiente
+- Limitaciones que quedan: pendiente
