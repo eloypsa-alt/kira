@@ -6,10 +6,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ModalDrawerSheet
@@ -18,7 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.toRoute
@@ -32,10 +29,8 @@ import app.kira.android.navigation.labelRes
 import app.kira.core.designsystem.component.KiraHeadline
 import app.kira.core.designsystem.component.KiraIconButton
 import app.kira.core.designsystem.component.KiraListRow
-import app.kira.core.designsystem.component.KiraSectionHeader
 import app.kira.core.designsystem.component.KiraText
 import app.kira.core.designsystem.illustration.KiraGlyph
-import app.kira.core.designsystem.illustration.KiraStar
 import app.kira.core.designsystem.theme.KiraTheme
 
 /**
@@ -73,8 +68,6 @@ fun KiraDrawerContent(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 KiraHeadline("KIRA", style = KiraTheme.typography.headline)
-                Spacer(Modifier.width(10.dp))
-                KiraStar(colors.accent, Modifier.size(22.dp))
                 Spacer(Modifier.weight(1f))
                 KiraIconButton(KiraGlyph.Close, stringResource(Res.string.nav_close_menu), onClose)
             }
@@ -85,7 +78,8 @@ fun KiraDrawerContent(
             )
 
             Spacer(Modifier.height(spacing.xl))
-            KiraSectionHeader("A", stringResource(Res.string.drawer_spaces), kicker = stringResource(Res.string.drawer_spaces_kicker))
+            // Plain section titles: no index letter, rule or sparkle (author's request, Phase 2B).
+            KiraHeadline(stringResource(Res.string.drawer_spaces), style = KiraTheme.typography.title)
             Spacer(Modifier.height(spacing.s))
             WorkspaceKind.entries.forEach { space ->
                 KiraListRow(
@@ -97,7 +91,7 @@ fun KiraDrawerContent(
             }
 
             Spacer(Modifier.height(spacing.l))
-            KiraSectionHeader("B", stringResource(Res.string.drawer_tools), kicker = stringResource(Res.string.drawer_tools_kicker))
+            KiraHeadline(stringResource(Res.string.drawer_tools), style = KiraTheme.typography.title)
             Spacer(Modifier.height(spacing.s))
             ToolKind.entries.forEach { tool ->
                 KiraListRow(

@@ -23,7 +23,11 @@ import app.kira.android.presentation.shell.KiraApp
 import app.kira.android.presentation.shell.KiraTestTags
 import app.kira.core.designsystem.theme.KiraMotion
 import app.kira.core.designsystem.theme.KiraTheme
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.github.takahirom.roborazzi.captureScreenRoboImage
+import app.kira.core.designsystem.component.KiraConfirmDialog
+import app.kira.core.designsystem.component.KiraDatePickerDialog
 import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 import org.junit.Rule
@@ -41,6 +45,7 @@ import org.robolectric.annotation.GraphicsMode
  * Fixed setup: 411 × 891 dp at xxhdpi, API 35, Spanish, motion off, empty data and a fixed clock
  * (Friday 11 December 2026, 09:00 in America/Santiago).
  */
+@OptIn(ExperimentalRoborazziApi::class)
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = PHONE)
@@ -148,6 +153,51 @@ class KiraScreenshotTest {
             KiraTheme(motion = KiraMotion(enabled = false)) { DesignCatalog() }
         }
         capture()
+    }
+
+    @Test
+    fun formCatalog() {
+        compose.setContent {
+            KiraTheme(motion = KiraMotion(enabled = false)) { FormCatalog() }
+        }
+        capture()
+    }
+
+    @Test
+    fun confirmDialog() {
+        compose.setContent {
+            KiraTheme(motion = KiraMotion(enabled = false)) {
+                KiraConfirmDialog(
+                    title = "¿Eliminar el semestre?",
+                    message = "Esta acción no se puede deshacer. Se eliminarán 0 asignaturas.",
+                    confirmLabel = "Eliminar",
+                    dismissLabel = "Cancelar",
+                    onConfirm = {},
+                    onDismiss = {},
+                )
+            }
+        }
+        compose.waitForIdle()
+        // Dialogs live in their own window: capture the whole screen, not only the root.
+        captureScreenRoboImage()
+    }
+
+    @Test
+    fun datePickerDialog() {
+        compose.setContent {
+            KiraTheme(motion = KiraMotion(enabled = false)) {
+                KiraDatePickerDialog(
+                    // 2026-12-11T00:00:00Z
+                    initialSelectedDateMillis = 1_796_947_200_000L,
+                    confirmLabel = "Aceptar",
+                    dismissLabel = "Cancelar",
+                    onConfirm = {},
+                    onDismiss = {},
+                )
+            }
+        }
+        compose.waitForIdle()
+        captureScreenRoboImage()
     }
 }
 
