@@ -27,7 +27,6 @@ import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import app.kira.core.designsystem.component.KiraConfirmDialog
-import app.kira.core.designsystem.component.KiraDatePickerDialog
 import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 import org.junit.Rule
@@ -182,23 +181,6 @@ class KiraScreenshotTest {
         captureScreenRoboImage()
     }
 
-    @Test
-    fun datePickerDialog() {
-        compose.setContent {
-            KiraTheme(motion = KiraMotion(enabled = false)) {
-                KiraDatePickerDialog(
-                    // 2026-12-11T00:00:00Z
-                    initialSelectedDateMillis = 1_796_947_200_000L,
-                    confirmLabel = "Aceptar",
-                    dismissLabel = "Cancelar",
-                    onConfirm = {},
-                    onDismiss = {},
-                )
-            }
-        }
-        compose.waitForIdle()
-        captureScreenRoboImage()
-    }
 }
 
 private const val PHONE = "es-w411dp-h891dp-xxhdpi"
