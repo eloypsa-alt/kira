@@ -4,6 +4,7 @@ import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -45,7 +46,9 @@ fun KiraTheme(
         surfaceVariant = colors.surface,
         outline = colors.outline,
     )
-    MaterialTheme(colorScheme = materialScheme) {
+    // The Material 3 calendar (decision E2 of Phase 2B) draws its own text: give it Manrope too.
+    val materialTypography = remember(fontFamily) { Typography().withFontFamily(fontFamily) }
+    MaterialTheme(colorScheme = materialScheme, typography = materialTypography) {
         CompositionLocalProvider(
             LocalKiraColors provides colors,
             LocalKiraTypography provides typography,
@@ -75,3 +78,21 @@ object KiraTheme {
     val motion: KiraMotion
         @Composable @ReadOnlyComposable get() = LocalKiraMotion.current
 }
+
+private fun Typography.withFontFamily(family: FontFamily) = Typography(
+    displayLarge = displayLarge.copy(fontFamily = family),
+    displayMedium = displayMedium.copy(fontFamily = family),
+    displaySmall = displaySmall.copy(fontFamily = family),
+    headlineLarge = headlineLarge.copy(fontFamily = family),
+    headlineMedium = headlineMedium.copy(fontFamily = family),
+    headlineSmall = headlineSmall.copy(fontFamily = family),
+    titleLarge = titleLarge.copy(fontFamily = family),
+    titleMedium = titleMedium.copy(fontFamily = family),
+    titleSmall = titleSmall.copy(fontFamily = family),
+    bodyLarge = bodyLarge.copy(fontFamily = family),
+    bodyMedium = bodyMedium.copy(fontFamily = family),
+    bodySmall = bodySmall.copy(fontFamily = family),
+    labelLarge = labelLarge.copy(fontFamily = family),
+    labelMedium = labelMedium.copy(fontFamily = family),
+    labelSmall = labelSmall.copy(fontFamily = family),
+)

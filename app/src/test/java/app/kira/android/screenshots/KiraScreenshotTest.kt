@@ -23,7 +23,12 @@ import app.kira.android.presentation.shell.KiraApp
 import app.kira.android.presentation.shell.KiraTestTags
 import app.kira.core.designsystem.theme.KiraMotion
 import app.kira.core.designsystem.theme.KiraTheme
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.github.takahirom.roborazzi.captureScreenRoboImage
+import app.kira.core.designsystem.component.KiraConfirmDialog
+import app.kira.core.designsystem.component.KiraDatePickerDialog
+import app.kira.core.designsystem.component.KiraDialogTone
 import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 import org.junit.Rule
@@ -41,6 +46,7 @@ import org.robolectric.annotation.GraphicsMode
  * Fixed setup: 411 × 891 dp at xxhdpi, API 35, Spanish, motion off, empty data and a fixed clock
  * (Friday 11 December 2026, 09:00 in America/Santiago).
  */
+@OptIn(ExperimentalRoborazziApi::class)
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = PHONE)
@@ -149,6 +155,72 @@ class KiraScreenshotTest {
         }
         capture()
     }
+
+    @Test
+    fun formCatalog() {
+        compose.setContent {
+            KiraTheme(motion = KiraMotion(enabled = false)) { FormCatalog() }
+        }
+        capture()
+    }
+
+    @Test
+    fun confirmDialog() {
+        compose.setContent {
+            KiraTheme(motion = KiraMotion(enabled = false)) {
+                KiraConfirmDialog(
+                    title = "¿Eliminar el semestre?",
+                    message = "Esta acción no se puede deshacer. Se eliminarán 0 asignaturas.",
+                    confirmLabel = "Eliminar",
+                    dismissLabel = "Cancelar",
+                    onConfirm = {},
+                    onDismiss = {},
+                    tone = KiraDialogTone.Danger,
+                )
+            }
+        }
+        compose.waitForIdle()
+        // Dialogs live in their own window: capture the whole screen, not only the root.
+        captureScreenRoboImage()
+    }
+
+    @Test
+    fun confirmDialogNeutral() {
+        compose.setContent {
+            KiraTheme(motion = KiraMotion(enabled = false)) {
+                KiraConfirmDialog(
+                    title = "¿Archivar el semestre?",
+                    message = "Dejará de aparecer en la lista. Podrás restaurarlo desde Archivados.",
+                    confirmLabel = "Archivar",
+                    dismissLabel = "Cancelar",
+                    onConfirm = {},
+                    onDismiss = {},
+                )
+            }
+        }
+        compose.waitForIdle()
+        captureScreenRoboImage()
+    }
+
+    @Test
+    fun datePickerDialog() {
+        compose.setContent {
+            KiraTheme(motion = KiraMotion(enabled = false)) {
+                KiraDatePickerDialog(
+                    // 2026-03-02T00:00:00Z. A past month, so Material's "today" ring (real clock) never
+                    // appears in the image and the reference stays the same every day.
+                    initialSelectedDateMillis = 1_772_409_600_000L,
+                    confirmLabel = "Aceptar",
+                    dismissLabel = "Cancelar",
+                    onConfirm = {},
+                    onDismiss = {},
+                )
+            }
+        }
+        compose.waitForIdle()
+        captureScreenRoboImage()
+    }
+
 }
 
 private const val PHONE = "es-w411dp-h891dp-xxhdpi"

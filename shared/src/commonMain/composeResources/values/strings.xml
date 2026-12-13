@@ -100,4 +100,12 @@
     <string name="progress_kicker">Seguimiento</string>
     <string name="progress_description">Objetivos, hábitos, historial y estadísticas básicas, sin gamificación invasiva.</string>
     <string name="progress_empty_title">Sin objetivos ni hábitos</string>
+
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_kicker">Preferencias</string>
+    <string name="settings_animations_title">Animaciones</string>
+    <string name="settings_animations_body">Las animaciones acompañan los cambios de pantalla. “Seguir el sistema” respeta la opción de reducir el movimiento de tu teléfono.</string>
+    <string name="settings_animation_system">Seguir el sistema</string>
+    <string name="settings_animation_on">Siempre activas</string>
+    <string name="settings_animation_off">Siempre desactivadas</string>
 </resources>

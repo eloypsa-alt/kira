@@ -6,10 +6,9 @@ import app.kira.android.di.AppContainer
 import app.kira.android.di.DefaultAppContainer
 import app.kira.android.di.LocalAppContainer
 import app.kira.android.presentation.shell.KiraApp
-import app.kira.android.presentation.shell.rememberSystemAnimationsEnabled
+import app.kira.android.presentation.shell.rememberKiraMotion
 import app.kira.core.data.KiraDataLayer
 import app.kira.core.data.create
-import app.kira.core.designsystem.theme.KiraMotion
 import app.kira.core.designsystem.theme.KiraTheme
 import platform.UIKit.UIViewController
 
@@ -20,7 +19,7 @@ private val container: AppContainer by lazy { DefaultAppContainer(KiraDataLayer.
 @Suppress("FunctionName", "unused")
 fun MainViewController(): UIViewController = ComposeUIViewController {
     CompositionLocalProvider(LocalAppContainer provides container) {
-        KiraTheme(motion = KiraMotion(enabled = rememberSystemAnimationsEnabled())) {
+        KiraTheme(motion = rememberKiraMotion()) {
             KiraApp()
         }
     }
