@@ -39,6 +39,12 @@ import app.kira.core.designsystem.component.KiraText
 import app.kira.core.designsystem.illustration.KiraScribble
 import app.kira.core.designsystem.illustration.KiraSpiral
 import app.kira.core.designsystem.theme.KiraTheme
+import app.kira.core.designsystem.component.KiraEntityRow
+import app.kira.android.presentation.common.display
+import app.kira.core.domain.model.RecentItem
+import app.kira.core.domain.model.RecentItemType
+import androidx.compose.runtime.LaunchedEffect
+import org.jetbrains.compose.resources.StringResource
 
 /**
  * Inicio. The greeting and the date are live (device clock, through [HomeViewModel]). Agenda, tasks and recent activity show designed empty states until their data
@@ -49,13 +55,30 @@ import app.kira.core.designsystem.theme.KiraTheme
 fun HomeRoute(
     onOpenWorkspace: (WorkspaceKind) -> Unit,
     onOpenTool: (ToolKind) -> Unit,
+    onOpenRecent: (RecentTarget) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val container = LocalAppContainer.current
     val viewModel: HomeViewModel = viewModel(factory = HomeViewModel.factory(container))
+    val recentViewModel: RecentActivityViewModel = viewModel(factory = RecentActivityViewModel.factory(container))
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    HomeScreen(state, onOpenWorkspace, onOpenTool, modifier)
+    val recent by recentViewModel.uiState.collectAsStateWithLifecycle()
+    val target by recentViewModel.target.collectAsStateWithLifecycle()
+    LaunchedEffect(target) {
+        target?.let {
+            recentViewModel.onNavigated()
+            onOpenRecent(it)
+        }
+    }
+    HomeScreen(state, onOpenWorkspace, onOpenTool, modifier, recent, recentViewModel::onOpen)
 }
+
+private val RecentItemType.labelRes: StringResource
+    get() = when (this) {
+        RecentItemType.Semester -> Res.string.recent_type_semester
+        RecentItemType.Subject -> Res.string.recent_type_subject
+        RecentItemType.Project -> Res.string.recent_type_project
+    }
 
 @Composable
 fun HomeScreen(
@@ -63,6 +86,8 @@ fun HomeScreen(
     onOpenWorkspace: (WorkspaceKind) -> Unit,
     onOpenTool: (ToolKind) -> Unit,
     modifier: Modifier = Modifier,
+    recent: RecentUiState = RecentUiState(loaded = true),
+    onOpenRecentItem: (RecentItem) -> Unit = {},
 ) {
     val now = state.now
     val spacing = KiraTheme.spacing
@@ -160,11 +185,26 @@ fun HomeScreen(
         Spacer(Modifier.height(spacing.xl))
         KiraSectionHeader("05", stringResource(Res.string.home_recent_title))
         Spacer(Modifier.height(spacing.m))
-        KiraEmptyState(
-            title = stringResource(Res.string.home_recent_empty_title),
-            body = stringResource(Res.string.home_recent_empty_body),
-            ornament = KiraOrnament.Heart,
-        )
+        if (recent.entries.isEmpty()) {
+            KiraEmptyState(
+                title = stringResource(Res.string.home_recent_empty_title),
+                body = stringResource(Res.string.home_recent_empty_body),
+                ornament = KiraOrnament.Heart,
+            )
+        } else {
+            recent.entries.forEach { entry ->
+                val type = stringResource(entry.item.type.labelRes)
+                KiraEntityRow(
+                    title = entry.item.title,
+                    caption = stringResource(
+                        if (entry.item.wasEdited) Res.string.recent_edited else Res.string.recent_created,
+                        type,
+                        entry.day.display(),
+                    ),
+                    onClick = { onOpenRecentItem(entry.item) },
+                )
+            }
+        }
         Spacer(Modifier.height(spacing.xl))
         KiraText(
             stringResource(Res.string.kira_philosophy),

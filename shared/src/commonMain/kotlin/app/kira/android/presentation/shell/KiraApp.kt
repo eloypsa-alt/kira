@@ -55,6 +55,7 @@ import app.kira.android.presentation.academic.SubjectFormEntry
 import app.kira.android.navigation.SemesterFormRoute
 import app.kira.android.navigation.SubjectFormRoute
 import app.kira.android.navigation.SemesterRoute
+import app.kira.android.presentation.home.RecentTarget
 import app.kira.android.navigation.ProjectFormRoute
 import app.kira.android.presentation.projects.ProjectFormEntry
 import app.kira.android.presentation.projects.ProjectListRoute
@@ -174,6 +175,13 @@ private fun KiraNavHost(navController: NavHostController, motion: KiraMotion) {
                 modifier = Modifier.testTag(KiraTestTags.Home),
                 onOpenWorkspace = navController::navigateToWorkspace,
                 onOpenTool = navController::navigateToTool,
+                onOpenRecent = { target ->
+                    when (target) {
+                        is RecentTarget.Semester -> navController.navigate(SemesterRoute(target.id.value))
+                        is RecentTarget.Subject -> navController.navigate(SubjectFormRoute(target.semesterId.value, target.id.value))
+                        is RecentTarget.Project -> navController.navigate(ProjectFormRoute(target.space.name, target.id.value))
+                    }
+                },
             )
         }
         composable<KeepRoute> { SectionScreen(SectionCatalog.keep) }

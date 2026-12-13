@@ -22,6 +22,7 @@ import app.kira.android.UiTest
 import app.kira.android.di.AppContainer
 import app.kira.android.di.LocalAppContainer
 import app.kira.android.di.testAppContainer
+import app.kira.android.presentation.common.FormTestTags
 import app.kira.android.presentation.shell.KiraApp
 import app.kira.android.presentation.shell.KiraTestTags
 import app.kira.core.designsystem.theme.KiraMotion
@@ -44,10 +45,10 @@ class ProjectsTest : UiTest() {
         val container = show("Projects")
         tap("Nuevo proyecto")
         field("Nombre").performTextInput("Tesis")
-        tap("Guardar")
+        save()
         tap("Tesis")
         option("En pausa")
-        tap("Guardar")
+        save()
         waitForText("Tesis")
         option("Activo")
         waitForText("Nada en este filtro")
@@ -108,7 +109,8 @@ class ProjectsTest : UiTest() {
 
     private fun ComposeUiTest.tap(text: String) {
         waitForText(text)
-        onAllNodesWithText(text).filterToOne(!hasAnyAncestor(isDialog())).performScrollTo().performClick()
+        // Not a text field that still shows the same words while a form closes.
+        onAllNodesWithText(text).filterToOne(!hasAnyAncestor(isDialog()) and !hasSetTextAction()).performScrollTo().performClick()
         waitForIdle()
     }
 
@@ -117,6 +119,12 @@ class ProjectsTest : UiTest() {
         waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText(text) and isSelectable()).fetchSemanticsNodes().isNotEmpty() }
         onNode(hasText(text) and isSelectable()).performScrollTo().performClick()
         waitForIdle()
+    }
+
+    /** Saves the form and waits until it has closed. */
+    private fun ComposeUiTest.save() {
+        tap("Guardar")
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag(FormTestTags.Screen)).fetchSemanticsNodes().isEmpty() }
     }
 
     private fun ComposeUiTest.waitForText(text: String) {

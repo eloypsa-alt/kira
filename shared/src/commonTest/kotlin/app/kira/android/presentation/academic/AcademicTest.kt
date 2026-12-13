@@ -12,6 +12,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -23,6 +24,7 @@ import app.kira.android.UiTest
 import app.kira.android.di.AppContainer
 import app.kira.android.di.LocalAppContainer
 import app.kira.android.di.testAppContainer
+import app.kira.android.presentation.common.FormTestTags
 import app.kira.android.presentation.shell.KiraApp
 import app.kira.android.presentation.shell.KiraTestTags
 import app.kira.core.designsystem.theme.KiraMotion
@@ -51,12 +53,12 @@ class AcademicTest : UiTest() {
         val container = showAcademic()
         tap("Nuevo semestre")
         field("Nombre").performTextInput("2027 · Primer semestre")
-        tap("Guardar")
+        save()
         tap("2027 · Primer semestre")
         tap("Nueva asignatura")
         field("Nombre").performTextInput("Cálculo I")
         field("Código (opcional)").performTextInput("MAT101")
-        tap("Guardar")
+        save()
         waitForText("MAT101")
         val semester = runBlocking { container.observeSemesters().first().single() }
         val subject = runBlocking { container.observeSubjects(semester.id).first().single() }
@@ -85,8 +87,8 @@ class AcademicTest : UiTest() {
         seedSubject(container, from, "Física")
         tap("Otoño")
         tap("Física")
-        tap("Primavera")
-        tap("Guardar")
+        option("Primavera")
+        save()
         waitUntil(timeoutMillis = 5_000) { runBlocking { container.observeSubjects(to.id).first().isNotEmpty() } }
         assertTrue(runBlocking { container.observeSubjects(from.id).first().isEmpty() })
     }
@@ -155,8 +157,22 @@ class AcademicTest : UiTest() {
     /** Waits for [text], scrolls to it (the test screen is short) and taps it. */
     private fun ComposeUiTest.tap(text: String) {
         waitForText(text)
-        onAllNodesWithText(text).filterToOne(!hasAnyAncestor(isDialog())).performScrollTo().performClick()
+        // Not a text field that still shows the same words while a form closes.
+        onAllNodesWithText(text).filterToOne(!hasAnyAncestor(isDialog()) and !hasSetTextAction()).performScrollTo().performClick()
         waitForIdle()
+    }
+
+    /** A pill of an option selector, not a row with the same name. */
+    private fun ComposeUiTest.option(text: String) {
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText(text) and isSelectable()).fetchSemanticsNodes().isNotEmpty() }
+        onNode(hasText(text) and isSelectable()).performScrollTo().performClick()
+        waitForIdle()
+    }
+
+    /** Saves the form and waits until it has closed. */
+    private fun ComposeUiTest.save() {
+        tap("Guardar")
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag(FormTestTags.Screen)).fetchSemanticsNodes().isEmpty() }
     }
 
     private fun ComposeUiTest.waitForText(text: String) {

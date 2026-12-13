@@ -68,6 +68,11 @@ class SaveSubjectUseCase(
     }
 }
 
+/** One subject by id, or null (Inicio needs its semester to open it). */
+class GetSubjectUseCase(private val repository: SubjectRepository) {
+    suspend operator fun invoke(id: SubjectId): Subject? = repository.get(id)
+}
+
 class SetSubjectArchivedUseCase(
     private val repository: SubjectRepository,
     private val clock: Clock,

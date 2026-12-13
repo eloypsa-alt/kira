@@ -47,7 +47,7 @@
     <string name="home_tools_title">Herramientas</string>
     <string name="home_recent_title">Actividad reciente</string>
     <string name="home_recent_empty_title">Nada reciente todavía</string>
-    <string name="home_recent_empty_body">Las notas, archivos y tareas que crees o edites aparecerán aquí.</string>
+    <string name="home_recent_empty_body">Los semestres, asignaturas y proyectos que crees o edites aparecerán aquí.</string>
 
     <!-- Section screens -->
     <string name="section_phase_tag">Fase %1$d</string>
@@ -185,4 +185,10 @@
     <string name="project_due_caption">%1$s · vence el %2$s</string>
     <string name="project_delete_title">¿Eliminar el proyecto?</string>
     <string name="project_delete_body">Se eliminará “%1$s”. Esta acción no se puede deshacer.</string>
+    <!-- Phase 2B-2: Inicio, recent activity -->
+    <string name="recent_type_semester">Semestre</string>
+    <string name="recent_type_subject">Asignatura</string>
+    <string name="recent_type_project">Proyecto</string>
+    <string name="recent_created">%1$s · creado el %2$s</string>
+    <string name="recent_edited">%1$s · editado el %2$s</string>
 </resources>
