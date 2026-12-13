@@ -325,7 +325,8 @@ Registro breve de decisiones de arquitectura. Cada entrada indica contexto, deci
     espacio con dos casos de uso nuevos de solo lectura (`GetSubjectUseCase`, `GetProjectUseCase`), sin cambiar
     el modelo guardado.
   - Cada diálogo de KIRA lleva su propio par de bocetos animados (petición del autor del 13 dic): confirmar,
-    eliminar y calendario, cada uno distinto.
+    eliminar y calendario, cada uno distinto. Los diálogos nuevos del 2B-2 reutilizan el tono que les
+    corresponde (Peligro para eliminar, normal para el bloqueo de un semestre).
 - **Consecuencias:** no cambian el esquema v1, las migraciones, la firma ni las rutas de almacenamiento. Los
   textos pasan de 83 a 162. Se puede deshacer pantalla por pantalla volviendo a `SectionScreen`. Alternativas
   descartadas: ids tipados en las rutas (necesitarían un `NavType` por tipo en iOS) y ampliar `RecentItem` con el

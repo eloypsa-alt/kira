@@ -161,6 +161,7 @@
     <string name="semester_blocked_title">Aún no se puede eliminar</string>
     <string name="semester_blocked_body">“%1$s” tiene %2$d asignaturas. Muévelas o elimínalas primero, o archiva el semestre para quitarlo de la lista sin perder nada.</string>
     <string name="semester_blocked_archive">Archivar en su lugar</string>
+    <string name="semester_blocked_archived_body">“%1$s” tiene %2$d asignaturas. Muévelas o elimínalas primero; mientras tanto, el semestre queda en el archivo sin perder nada.</string>
     <string name="subject_form_new">Nueva asignatura</string>
     <string name="subject_form_edit">Editar asignatura</string>
     <string name="subject_code">Código (opcional)</string>

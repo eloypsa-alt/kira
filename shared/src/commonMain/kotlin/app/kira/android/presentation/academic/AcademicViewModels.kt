@@ -115,9 +115,20 @@ class SemesterDetailViewModel(
 
     fun onFilter(value: ListFilter) = local.update { it.copy(filter = value) }
 
+    private var busy = false
+
+    /** Runs one change at a time: a second tap while the first is running is ignored. */
+    private fun once(block: suspend () -> Unit) {
+        if (busy) return
+        busy = true
+        viewModelScope.launch {
+            try { block() } finally { busy = false }
+        }
+    }
+
     fun onArchive(archived: Boolean) {
         local.update { it.copy(dialog = null) }
-        viewModelScope.launch { setArchived(id, archived) }
+        once { setArchived(id, archived) }
     }
 
     /** Asks first; a semester that still has subjects explains why it cannot be deleted. */
@@ -129,7 +140,7 @@ class SemesterDetailViewModel(
     fun onDialogDismissed() = local.update { it.copy(dialog = null) }
 
     fun onDeleteConfirmed() {
-        viewModelScope.launch {
+        once {
             when (val result = delete(id)) {
                 DeleteResult.Deleted, DeleteResult.NotFound -> local.update { it.copy(dialog = null, deleted = true) }
                 is DeleteResult.BlockedByChildren -> local.update { it.copy(dialog = SemesterDialog.Blocked(result.childCount)) }
@@ -237,8 +248,11 @@ class SubjectFormViewModel(
 ) : ViewModel() {
     private val state = MutableStateFlow(SubjectFormUiState(isNew = id == null, loaded = id == null, semesterId = semesterId))
 
+    /** Where the subject lived when the form opened: always offered, even if archived. */
+    private val originalSemester = semesterId
+
     val uiState: StateFlow<SubjectFormUiState> = combine(state, observeSemesters(includeArchived = true)) { s, all ->
-        s.copy(semesters = all.filter { !it.isArchived || it.id == s.semesterId })
+        s.copy(semesters = all.filter { !it.isArchived || it.id == s.semesterId || it.id == originalSemester })
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), state.value)
 
     init {
@@ -284,9 +298,20 @@ class SubjectFormViewModel(
         }
     }
 
+    private var busy = false
+
+    /** Runs one change at a time: a second tap while the first is running is ignored. */
+    private fun once(block: suspend () -> Unit) {
+        if (busy || state.value.done) return
+        busy = true
+        viewModelScope.launch {
+            try { block() } finally { busy = false }
+        }
+    }
+
     fun onArchive(archived: Boolean) {
         val target = id ?: return
-        viewModelScope.launch {
+        once {
             setArchived(target, archived)
             state.update { it.copy(done = true) }
         }
@@ -297,7 +322,7 @@ class SubjectFormViewModel(
 
     fun onDeleteConfirmed() {
         val target = id ?: return
-        viewModelScope.launch {
+        once {
             delete(target)
             state.update { it.copy(confirmDelete = false, done = true) }
         }

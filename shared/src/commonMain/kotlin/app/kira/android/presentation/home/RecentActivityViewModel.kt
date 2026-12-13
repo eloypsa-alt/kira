@@ -13,6 +13,7 @@ import app.kira.core.domain.model.SubjectId
 import app.kira.core.domain.usecase.GetProjectUseCase
 import app.kira.core.domain.usecase.GetSubjectUseCase
 import app.kira.core.domain.usecase.ObserveRecentActivityUseCase
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -56,8 +57,12 @@ class RecentActivityViewModel(
     /** The screen navigates when this is set, then calls [onNavigated]. */
     val target: StateFlow<RecentTarget?> = pending.asStateFlow()
 
+    private var opening: Job? = null
+
+    /** One tap at a time: further taps are ignored until the first one has navigated. */
     fun onOpen(item: RecentItem) {
-        viewModelScope.launch {
+        if (opening?.isActive == true || pending.value != null) return
+        opening = viewModelScope.launch {
             pending.value = when (item.type) {
                 RecentItemType.Semester -> RecentTarget.Semester(SemesterId(item.id))
                 RecentItemType.Subject -> getSubject(SubjectId(item.id))?.let { RecentTarget.Subject(it.semesterId, it.id) }

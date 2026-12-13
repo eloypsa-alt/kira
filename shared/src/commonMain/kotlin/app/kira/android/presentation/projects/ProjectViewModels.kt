@@ -155,9 +155,20 @@ class ProjectFormViewModel(
         }
     }
 
+    private var busy = false
+
+    /** Runs one change at a time: a second tap while the first is running is ignored. */
+    private fun once(block: suspend () -> Unit) {
+        if (busy || state.value.done) return
+        busy = true
+        viewModelScope.launch {
+            try { block() } finally { busy = false }
+        }
+    }
+
     fun onArchive(archived: Boolean) {
         val target = id ?: return
-        viewModelScope.launch {
+        once {
             setArchived(target, archived)
             state.update { it.copy(done = true) }
         }
@@ -168,7 +179,7 @@ class ProjectFormViewModel(
 
     fun onDeleteConfirmed() {
         val target = id ?: return
-        viewModelScope.launch {
+        once {
             delete(target)
             state.update { it.copy(confirmDelete = false, done = true) }
         }

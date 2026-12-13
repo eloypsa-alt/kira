@@ -55,6 +55,7 @@ import app.kira.android.presentation.academic.SubjectFormEntry
 import app.kira.android.navigation.SemesterFormRoute
 import app.kira.android.navigation.SubjectFormRoute
 import app.kira.android.navigation.SemesterRoute
+import app.kira.android.navigation.navigateSingleTop
 import app.kira.android.presentation.home.RecentTarget
 import app.kira.android.navigation.ProjectFormRoute
 import app.kira.android.presentation.projects.ProjectFormEntry
@@ -177,9 +178,9 @@ private fun KiraNavHost(navController: NavHostController, motion: KiraMotion) {
                 onOpenTool = navController::navigateToTool,
                 onOpenRecent = { target ->
                     when (target) {
-                        is RecentTarget.Semester -> navController.navigate(SemesterRoute(target.id.value))
-                        is RecentTarget.Subject -> navController.navigate(SubjectFormRoute(target.semesterId.value, target.id.value))
-                        is RecentTarget.Project -> navController.navigate(ProjectFormRoute(target.space.name, target.id.value))
+                        is RecentTarget.Semester -> navController.navigateSingleTop(SemesterRoute(target.id.value))
+                        is RecentTarget.Subject -> navController.navigateSingleTop(SubjectFormRoute(target.semesterId.value, target.id.value))
+                        is RecentTarget.Project -> navController.navigateSingleTop(ProjectFormRoute(target.space.name, target.id.value))
                     }
                 },
             )
@@ -191,13 +192,13 @@ private fun KiraNavHost(navController: NavHostController, motion: KiraMotion) {
         composable<WorkspaceRoute>(typeMap = WorkspaceRouteTypeMap) { entry ->
             when (val space = entry.toRoute<WorkspaceRoute>().space) {
                 WorkspaceKind.Academic -> AcademicRoute(
-                    onOpenSemester = { navController.navigate(SemesterRoute(it.value)) },
-                    onNewSemester = { navController.navigate(SemesterFormRoute()) },
+                    onOpenSemester = { navController.navigateSingleTop(SemesterRoute(it.value)) },
+                    onNewSemester = { navController.navigateSingleTop(SemesterFormRoute()) },
                 )
                 else -> ProjectListRoute(
                     space = space,
-                    onOpenProject = { navController.navigate(ProjectFormRoute(space.name, it.value)) },
-                    onNewProject = { navController.navigate(ProjectFormRoute(space.name)) },
+                    onOpenProject = { navController.navigateSingleTop(ProjectFormRoute(space.name, it.value)) },
+                    onNewProject = { navController.navigateSingleTop(ProjectFormRoute(space.name)) },
                 )
             }
         }
@@ -213,9 +214,9 @@ private fun KiraNavHost(navController: NavHostController, motion: KiraMotion) {
             val id = SemesterId(entry.toRoute<SemesterRoute>().id)
             SemesterDetailRoute(
                 id = id,
-                onEdit = { navController.navigate(SemesterFormRoute(id.value)) },
-                onNewSubject = { navController.navigate(SubjectFormRoute(id.value)) },
-                onOpenSubject = { navController.navigate(SubjectFormRoute(id.value, it.value)) },
+                onEdit = { navController.navigateSingleTop(SemesterFormRoute(id.value)) },
+                onNewSubject = { navController.navigateSingleTop(SubjectFormRoute(id.value)) },
+                onOpenSubject = { navController.navigateSingleTop(SubjectFormRoute(id.value, it.value)) },
                 onDeleted = { navController.popBackStack() },
             )
         }

@@ -185,7 +185,9 @@ fun HomeScreen(
         Spacer(Modifier.height(spacing.xl))
         KiraSectionHeader("05", stringResource(Res.string.home_recent_title))
         Spacer(Modifier.height(spacing.m))
-        if (recent.entries.isEmpty()) {
+        if (!recent.loaded) {
+            // Nothing until the database answers, so the empty state never flashes.
+        } else if (recent.entries.isEmpty()) {
             KiraEmptyState(
                 title = stringResource(Res.string.home_recent_empty_title),
                 body = stringResource(Res.string.home_recent_empty_body),

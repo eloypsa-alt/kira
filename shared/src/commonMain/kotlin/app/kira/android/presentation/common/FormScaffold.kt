@@ -35,6 +35,8 @@ fun KiraFormScreen(
     saving: Boolean,
     notFound: Boolean,
     onSave: () -> Unit,
+    /** False until an edited item has loaded, so an empty form is never saved over it. */
+    loaded: Boolean = true,
     modifier: Modifier = Modifier,
     testTag: String = FormTestTags.Screen,
     footer: @Composable ColumnScope.() -> Unit = {},
@@ -61,7 +63,7 @@ fun KiraFormScreen(
         KiraButton(
             text = stringResource(if (saving) Res.string.form_saving else Res.string.form_save),
             onClick = onSave,
-            enabled = !saving,
+            enabled = !saving && loaded,
             modifier = Modifier.fillMaxWidth(),
         )
         footer()

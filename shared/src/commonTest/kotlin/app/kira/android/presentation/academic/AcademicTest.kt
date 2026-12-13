@@ -19,6 +19,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
 import app.kira.android.UiTest
 import app.kira.android.di.AppContainer
@@ -60,7 +61,13 @@ class AcademicTest : UiTest() {
         field("Código (opcional)").performTextInput("MAT101")
         save()
         waitForText("MAT101")
+        // Editing keeps the subjects and changes the stored name.
+        tap("Editar")
+        field("Nombre").performTextReplacement("2027 · Semestre de otoño")
+        save()
+        waitForText("2027 · Semestre de otoño")
         val semester = runBlocking { container.observeSemesters().first().single() }
+        assertEquals("2027 · Semestre de otoño", semester.name)
         val subject = runBlocking { container.observeSubjects(semester.id).first().single() }
         assertEquals("Cálculo I", subject.name)
         assertEquals("MAT101", subject.code)

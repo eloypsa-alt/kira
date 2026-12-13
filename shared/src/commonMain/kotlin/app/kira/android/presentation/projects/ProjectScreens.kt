@@ -237,6 +237,7 @@ fun ProjectFormScreen(
         saving = state.saving,
         notFound = state.notFound,
         onSave = onSave,
+        loaded = state.loaded,
         footer = {
             if (!state.isNew && state.loaded && !state.notFound) {
                 Spacer(Modifier.height(spacing.l))

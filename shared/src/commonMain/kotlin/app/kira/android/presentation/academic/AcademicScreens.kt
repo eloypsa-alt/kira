@@ -260,8 +260,13 @@ fun SemesterDetailScreen(
         )
         is SemesterDialog.Blocked -> KiraConfirmDialog(
             title = stringResource(Res.string.semester_blocked_title),
-            message = stringResource(Res.string.semester_blocked_body, semester?.name.orEmpty(), dialog.subjects),
-            confirmLabel = stringResource(Res.string.semester_blocked_archive),
+            message = stringResource(
+                if (semester?.isArchived == true) Res.string.semester_blocked_archived_body else Res.string.semester_blocked_body,
+                semester?.name.orEmpty(),
+                dialog.subjects,
+            ),
+            // An archived semester cannot be archived again: the dialog only explains.
+            confirmLabel = if (semester?.isArchived == true) null else stringResource(Res.string.semester_blocked_archive),
             dismissLabel = stringResource(Res.string.form_cancel),
             onConfirm = { onArchive(true) },
             onDismiss = onDialogDismissed,
@@ -301,6 +306,7 @@ fun SemesterFormScreen(
         saving = state.saving,
         notFound = state.notFound,
         onSave = onSave,
+        loaded = state.loaded,
     ) {
         if (!state.loaded) return@KiraFormScreen
         KiraTextField(
@@ -395,6 +401,7 @@ fun SubjectFormScreen(
         saving = state.saving,
         notFound = state.notFound,
         onSave = onSave,
+        loaded = state.loaded,
         footer = {
             if (!state.isNew && state.loaded && !state.notFound) {
                 Spacer(Modifier.height(spacing.l))

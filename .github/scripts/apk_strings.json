@@ -116,6 +116,7 @@
   "section_phase_tag": "Fase %1$d",
   "semester_archived_subjects_empty_body": "No hay asignaturas archivadas en este semestre.",
   "semester_blocked_archive": "Archivar en su lugar",
+  "semester_blocked_archived_body": "“%1$s” tiene %2$d asignaturas. Muévelas o elimínalas primero; mientras tanto, el semestre queda en el archivo sin perder nada.",
   "semester_blocked_body": "“%1$s” tiene %2$d asignaturas. Muévelas o elimínalas primero, o archiva el semestre para quitarlo de la lista sin perder nada.",
   "semester_blocked_title": "Aún no se puede eliminar",
   "semester_dates": "%1$s – %2$s",
