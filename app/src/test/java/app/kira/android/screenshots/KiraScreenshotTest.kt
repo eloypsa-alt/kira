@@ -30,6 +30,17 @@ import app.kira.core.designsystem.component.KiraConfirmDialog
 import app.kira.core.designsystem.component.KiraDatePickerDialog
 import app.kira.core.designsystem.component.KiraDialogTone
 import kotlin.time.Instant
+import androidx.compose.ui.test.onFirst
+import app.kira.android.di.AppContainer
+import app.kira.core.domain.common.SaveResult
+import app.kira.core.domain.model.ColorTag
+import app.kira.core.domain.model.ProjectStatus
+import app.kira.core.domain.usecase.ProjectDraft
+import app.kira.core.domain.usecase.SemesterDraft
+import app.kira.core.domain.usecase.SubjectDraft
+import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.LocalDate
+import app.kira.core.domain.model.WorkspaceKind as DomainWorkspace
 import kotlinx.datetime.TimeZone
 import org.junit.Rule
 import org.junit.Test
@@ -58,13 +69,14 @@ class KiraScreenshotTest {
     @get:Rule
     val tmp = TemporaryFolder()
 
-    private fun showApp() {
+    private fun showApp(seed: suspend (AppContainer) -> Unit = {}) {
         val (container, _) = testAppContainer(
             context = ApplicationProvider.getApplicationContext<Context>(),
             preferencesDir = tmp.root,
             clock = fixedClock(Instant.parse("2026-12-11T12:00:00Z")),
             timeZone = TimeZone.of("America/Santiago"),
         )
+        runBlocking { seed(container) }
         compose.setContent {
             CompositionLocalProvider(LocalAppContainer provides container) {
                 KiraTheme(motion = KiraMotion(enabled = false)) { KiraApp() }
@@ -137,6 +149,79 @@ class KiraScreenshotTest {
         showApp()
         compose.onNodeWithContentDescription("Abrir menú de espacios y herramientas").performClick()
         inside(KiraTestTags.Drawer, "Academic").performClick()
+        capture()
+    }
+
+    // ------------------------------------------------------------ Phase 2B-2: screens with data
+
+    private suspend fun seedStudies(container: AppContainer) {
+        val semester = (container.saveSemester(
+            SemesterDraft(name = "2027 · Primer semestre", startDate = LocalDate(2027, 3, 1), endDate = LocalDate(2027, 7, 16)),
+        ) as SaveResult.Saved).value
+        container.saveSubject(SubjectDraft(semesterId = semester.id, name = "Cálculo I", code = "MAT101", color = ColorTag.Yellow))
+        container.saveSubject(SubjectDraft(semesterId = semester.id, name = "Física general", code = "FIS100", color = ColorTag.Sky))
+        container.saveSubject(SubjectDraft(semesterId = semester.id, name = "Taller de escritura", color = ColorTag.Lilac))
+        container.saveSemester(SemesterDraft(name = "2026 · Segundo semestre", startDate = LocalDate(2026, 8, 3), endDate = LocalDate(2026, 12, 18)))
+    }
+
+    private fun openSpace(name: String) {
+        compose.onNodeWithContentDescription("Abrir menú de espacios y herramientas").performClick()
+        inside(KiraTestTags.Drawer, name).performClick()
+        compose.waitForIdle()
+    }
+
+    private fun tapText(text: String) {
+        compose.waitUntil(timeoutMillis = 5_000) { compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
+        compose.onAllNodesWithText(text).onFirst().performScrollTo().performClick()
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun academicWithSemesters() {
+        showApp(::seedStudies)
+        openSpace("Academic")
+        compose.waitUntil(timeoutMillis = 5_000) { compose.onAllNodesWithText("2027 · Primer semestre").fetchSemanticsNodes().isNotEmpty() }
+        capture()
+    }
+
+    @Test
+    fun semesterDetail() {
+        showApp(::seedStudies)
+        openSpace("Academic")
+        tapText("2027 · Primer semestre")
+        compose.waitUntil(timeoutMillis = 5_000) { compose.onAllNodesWithText("Cálculo I").fetchSemanticsNodes().isNotEmpty() }
+        capture()
+    }
+
+    @Test
+    @Config(qualifiers = TALL)
+    fun subjectForm() {
+        showApp(::seedStudies)
+        openSpace("Academic")
+        tapText("2027 · Primer semestre")
+        tapText("Física general")
+        compose.waitUntil(timeoutMillis = 5_000) { compose.onAllNodesWithText("Editar asignatura").fetchSemanticsNodes().isNotEmpty() }
+        capture()
+    }
+
+    @Test
+    fun projectsWithData() {
+        showApp { c ->
+            val space = DomainWorkspace.Projects.stableId
+            c.saveProject(ProjectDraft(workspaceId = space, name = "Portafolio", status = ProjectStatus.Active, color = ColorTag.Coral, dueDate = LocalDate(2027, 1, 15)))
+            c.saveProject(ProjectDraft(workspaceId = space, name = "Tesis", status = ProjectStatus.Paused, color = ColorTag.Sage))
+            c.saveProject(ProjectDraft(workspaceId = space, name = "Web del club", status = ProjectStatus.Done, color = ColorTag.Amber))
+        }
+        openSpace("Projects")
+        compose.waitUntil(timeoutMillis = 5_000) { compose.onAllNodesWithText("Portafolio").fetchSemanticsNodes().isNotEmpty() }
+        capture()
+    }
+
+    @Test
+    fun inicioRecentActivity() {
+        showApp(::seedStudies)
+        compose.onNodeWithTag(KiraTestTags.Home).performTouchInput { repeat(4) { swipeUp() } }
+        compose.waitUntil(timeoutMillis = 5_000) { compose.onAllNodesWithText("Cálculo I").fetchSemanticsNodes().isNotEmpty() }
         capture()
     }
 
