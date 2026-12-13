@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
@@ -104,8 +105,9 @@ class KiraScreenshotTest {
     @Test
     fun inicioBottom() {
         showApp()
-        // Scroll Inicio to its end with real swipes, as a person would.
-        compose.onNodeWithTag(KiraTestTags.Home).performTouchInput { repeat(4) { swipeUp() } }
+        // Phase 2C: Inicio got shorter and four swipes could stop mid-fling, so the image changed
+        // between runs. Scrolling to the closing line always lands on the same position.
+        compose.onNodeWithText("Everything has a place.").performScrollTo()
         capture()
     }
 

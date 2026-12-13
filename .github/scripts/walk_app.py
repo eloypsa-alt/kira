@@ -50,13 +50,46 @@ def alive():
         raise SystemExit("ERROR  La app se cerró")
 
 
+OUT = "."
+
+# System dialogs that a slow CI emulator can show over the app ("System UI isn't responding").
+# Tapping "Wait" dismisses them without touching KIRA.
+SYSTEM_DIALOG_BUTTONS = ("Wait", "Esperar")
+
+
+def dismiss_system_dialog():
+    for node in nodes():
+        if node.get("text") in SYSTEM_DIALOG_BUTTONS and node.get("package") != PACKAGE:
+            print(f"AVISO  diálogo del sistema sobre la app ({node.get('package')}); se pulsa {node.get('text')!r}")
+            x, y = center(node)
+            adb("shell", "input", "tap", str(x), str(y))
+            time.sleep(1.5)
+            return True
+    return False
+
+
+def diagnose(text):
+    """Before failing, records what was really on screen, so a red run explains itself."""
+    try:
+        seen = sorted({(n.get("package"), n.get("text")) for n in nodes() if n.get("text")})
+        print(f"DIAGNÓSTICO  textos en pantalla mientras se esperaba {text!r}: {seen[:40]}")
+        print("DIAGNÓSTICO  actividad en primer plano:",
+              adb("shell", "dumpsys", "activity", "activities", check=False).count(PACKAGE), "menciones de KIRA")
+        with open(os.path.join(OUT, "fallo.png"), "wb") as f:
+            f.write(screencap())
+    except Exception as error:  # the diagnosis must never hide the real failure
+        print(f"DIAGNÓSTICO  no se pudo completar: {error}")
+
+
 def wait_for(text, timeout=20):
     end = time.time() + timeout
     while time.time() < end:
         alive()
         if find(text=text):
             return
+        dismiss_system_dialog()
         time.sleep(1)
+    diagnose(text)
     raise SystemExit(f"ERROR  No apareció el texto {text!r}")
 
 
@@ -102,7 +135,8 @@ def shot(out, name, timeout=10):
 
 
 def main():
-    out = sys.argv[1]
+    global OUT
+    out = OUT = sys.argv[1]
     os.makedirs(out, exist_ok=True)
     adb("logcat", "-c", check=False)
     adb("shell", "am", "start", "-W", "-n", ACTIVITY)
