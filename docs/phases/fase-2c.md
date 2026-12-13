@@ -9,10 +9,10 @@
 | Campo | Valor |
 | --- | --- |
 | Plan técnico de origen | "KIRA: plan de mejoras de diseño (2C)": D1 a D6 aprobadas tal como están el 13 de diciembre de 2026, 20:05 UTC (tarjeta de decisión) |
-| Carta aprobada por el autor | pendiente |
+| Carta aprobada por el autor | 13 de diciembre de 2026, 20:38 UTC (tarjeta de decisión en el hilo del proyecto) |
 | Rama | `fase-2/2c-1-inicio-movimiento` (PR 2C-1); después `fase-2/2c-2-perfil-ajustes` (PR 2C-2), desde `main` una vez fusionado el 2C-1 |
-| PR | 2C-1: pendiente · 2C-2: pendiente |
-| Estado | Borrador |
+| PR | 2C-1: [#16](https://github.com/eloypsa-alt/kira/pull/16) · 2C-2: pendiente |
+| Estado | En curso (2C-1) |
 
 ## Origen
 

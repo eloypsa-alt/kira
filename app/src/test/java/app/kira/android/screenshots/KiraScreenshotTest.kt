@@ -228,7 +228,8 @@ class KiraScreenshotTest {
     @Test
     fun toolFocus() {
         showApp()
-        inside(KiraTestTags.Home, "Focus").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Abrir menú de espacios y herramientas").performClick()
+        inside(KiraTestTags.Drawer, "Focus").performScrollTo().performClick()
         capture()
     }
 

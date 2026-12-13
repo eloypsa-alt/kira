@@ -106,7 +106,9 @@ def main():
     os.makedirs(out, exist_ok=True)
     adb("logcat", "-c", check=False)
     adb("shell", "am", "start", "-W", "-n", ACTIVITY)
-    wait_for("SOMETHING NEW?", timeout=60)
+    # The first cold start of a release build on a CI emulator can take more than a minute
+    # (4 timeouts at 60 s in Phase 2B, all green on re-run).
+    wait_for("SOMETHING NEW?", timeout=150)
     shot(out, "01_inicio")
     for i, (tab, kicker) in enumerate([
         ("Keep", "NOTAS · EDITOR"),
@@ -127,6 +129,9 @@ def main():
     shot(out, "07_academic")
     tap(desc="Volver")
     wait_for("SOMETHING NEW?")
+    # Phase 2C: tools live only in the side menu, not on Inicio.
+    tap(desc="Abrir menú de espacios y herramientas")
+    wait_for("Academic")
     scroll_until("Focus")
     tap(text="Focus")
     wait_for("CONCENTRACIÓN")

@@ -134,7 +134,6 @@ fun KiraApp(
                         navigationGlyph = KiraGlyph.Menu,
                         navigationLabel = stringResource(Res.string.nav_open_menu),
                         onNavigationClick = { scope.launch { drawerState.open() } },
-                        trailingMicrotext = stringResource(Res.string.kira_motto),
                     )
                 } else {
                     KiraTopBar(
@@ -174,8 +173,6 @@ private fun KiraNavHost(navController: NavHostController, motion: KiraMotion) {
         composable<HomeRoute> {
             HomeRoute(
                 modifier = Modifier.testTag(KiraTestTags.Home),
-                onOpenWorkspace = navController::navigateToWorkspace,
-                onOpenTool = navController::navigateToTool,
                 onOpenRecent = { target ->
                     when (target) {
                         is RecentTarget.Semester -> navController.navigateSingleTop(SemesterRoute(target.id.value))

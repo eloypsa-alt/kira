@@ -12,24 +12,29 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import app.kira.core.designsystem.illustration.KiraGlyph
+import app.kira.core.designsystem.illustration.KiraGlyphIcon
 import app.kira.core.designsystem.illustration.KiraSparkle
 import app.kira.core.designsystem.theme.KiraTheme
 
 /**
- * Numbered section header ("01 — Agenda"), the editorial index that structures every screen.
+ * Section header: a small glyph, a rule and the title. Phase 2C replaced the editorial numbers
+ * ("01", "02"…) because the author read them as calendar days.
  */
 @Composable
 fun KiraSectionHeader(
-    index: String,
     title: String,
     modifier: Modifier = Modifier,
+    glyph: KiraGlyph? = null,
     kicker: String? = null,
 ) {
     val colors = KiraTheme.colors
     Column(modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            KiraText(index, style = KiraTheme.typography.micro, color = colors.accentDeep)
-            Spacer(Modifier.width(10.dp))
+            if (glyph != null) {
+                KiraGlyphIcon(glyph, colors.accentDeep, size = 16.dp)
+                Spacer(Modifier.width(10.dp))
+            }
             KiraHairline(Modifier.weight(1f))
             if (kicker != null) {
                 Spacer(Modifier.width(10.dp))

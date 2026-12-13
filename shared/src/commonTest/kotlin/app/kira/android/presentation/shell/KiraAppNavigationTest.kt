@@ -88,9 +88,10 @@ class KiraAppNavigationTest : UiTest() {
     }
 
     @Test
-    fun inicioQuickAccessOpensTool() = runComposeUiTest {
+    fun drawerOpensTool() = runComposeUiTest {
         showApp()
-        inside(KiraTestTags.Home, "Focus").performScrollTo().performClick()
+        onNodeWithContentDescription("Abrir menú de espacios y herramientas").performClick()
+        inside(KiraTestTags.Drawer, "Focus").performScrollTo().performClick()
         onNodeWithText("CONCENTRACIÓN").assertIsDisplayed()
     }
 
