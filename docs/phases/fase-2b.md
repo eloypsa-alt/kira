@@ -111,7 +111,7 @@ Claude los pide al llegar a la etapa, con una tarjeta de decisión. El autor la 
 
 | Cambio exacto | Categoría (firma, secretos, esquema, migración, rutas, protecciones, ADR anterior) | Etapa | Concedida (fecha) |
 | --- | --- | --- | --- |
-| 1. `.github/workflows/multiplatform.yml`: subir los recuentos esperados de `KIRA_EXPECTED_IOS_TESTS` para `core/designsystem` y `shared` con las pruebas nuevas del 2B-1 | Protecciones | 1 a 3 | |
+| 1. `.github/workflows/multiplatform.yml`: subir los recuentos esperados de `KIRA_EXPECTED_IOS_TESTS` para `core/designsystem` y `shared` con las pruebas nuevas del 2B-1 | Protecciones | 1 a 3 | 13 de diciembre de 2026, 15:55 UTC (tarjeta de decisión) |
 | 2. `.github/workflows/multiplatform.yml`: subir los recuentos esperados para `shared` (y `core/domain` si cambia) con las pruebas nuevas del 2B-2 | Protecciones | 4 a 6 | |
 
 Si una etapa necesitara cambiar el esquema de datos, me detengo y lo consulto antes: versión nueva exportada,
