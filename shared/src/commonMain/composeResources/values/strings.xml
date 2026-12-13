@@ -167,4 +167,22 @@
     <string name="subject_semester">Semestre</string>
     <string name="subject_delete_title">¿Eliminar la asignatura?</string>
     <string name="subject_delete_body">Se eliminará “%1$s”. Esta acción no se puede deshacer.</string>
+    <!-- Phase 2B-2: Projects, Personal and Ideas -->
+    <string name="projects_list_title">Proyectos</string>
+    <string name="projects_new">Nuevo proyecto</string>
+    <string name="projects_empty_body">Crea el primero para reunir aquí su estado, su color y su fecha límite.</string>
+    <string name="projects_filter_empty_title">Nada en este filtro</string>
+    <string name="projects_filter_empty_body">Prueba con otro estado o crea un proyecto nuevo.</string>
+    <string name="filter_all">Todos</string>
+    <string name="status_active">Activo</string>
+    <string name="status_paused">En pausa</string>
+    <string name="status_done">Terminado</string>
+    <string name="project_form_new">Nuevo proyecto</string>
+    <string name="project_form_edit">Editar proyecto</string>
+    <string name="project_description">Descripción (opcional)</string>
+    <string name="project_status">Estado</string>
+    <string name="project_due">Fecha límite</string>
+    <string name="project_due_caption">%1$s · vence el %2$s</string>
+    <string name="project_delete_title">¿Eliminar el proyecto?</string>
+    <string name="project_delete_body">Se eliminará “%1$s”. Esta acción no se puede deshacer.</string>
 </resources>

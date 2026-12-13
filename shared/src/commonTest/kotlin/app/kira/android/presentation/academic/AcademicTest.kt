@@ -121,6 +121,8 @@ class AcademicTest : UiTest() {
         tap("Eliminar")
         waitForText("¿Eliminar el semestre?")
         inDialog("Eliminar").performClick()
+        // The delete runs in the database first; then the screen goes back to the list.
+        waitUntil(timeoutMillis = 5_000) { onAllNodes(hasTestTag(AcademicTestTags.List)).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithTag(AcademicTestTags.List).assertIsDisplayed()
         assertTrue(runBlocking { container.observeSemesters(includeArchived = true).first().isEmpty() })
     }

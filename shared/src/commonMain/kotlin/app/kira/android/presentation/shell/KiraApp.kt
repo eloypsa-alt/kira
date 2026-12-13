@@ -55,6 +55,10 @@ import app.kira.android.presentation.academic.SubjectFormEntry
 import app.kira.android.navigation.SemesterFormRoute
 import app.kira.android.navigation.SubjectFormRoute
 import app.kira.android.navigation.SemesterRoute
+import app.kira.android.navigation.ProjectFormRoute
+import app.kira.android.presentation.projects.ProjectFormEntry
+import app.kira.android.presentation.projects.ProjectListRoute
+import app.kira.core.domain.model.ProjectId
 import app.kira.android.navigation.WorkspaceKind
 import app.kira.core.domain.model.SemesterId
 import app.kira.core.domain.model.SubjectId
@@ -182,8 +186,20 @@ private fun KiraNavHost(navController: NavHostController, motion: KiraMotion) {
                     onOpenSemester = { navController.navigate(SemesterRoute(it.value)) },
                     onNewSemester = { navController.navigate(SemesterFormRoute()) },
                 )
-                else -> SectionScreen(SectionCatalog.workspace(space))
+                else -> ProjectListRoute(
+                    space = space,
+                    onOpenProject = { navController.navigate(ProjectFormRoute(space.name, it.value)) },
+                    onNewProject = { navController.navigate(ProjectFormRoute(space.name)) },
+                )
             }
+        }
+        composable<ProjectFormRoute> { entry ->
+            val route = entry.toRoute<ProjectFormRoute>()
+            ProjectFormEntry(
+                space = WorkspaceKind.valueOf(route.space),
+                id = route.id.takeIf { it.isNotEmpty() }?.let(::ProjectId),
+                onDone = { navController.popBackStack() },
+            )
         }
         composable<SemesterRoute> { entry ->
             val id = SemesterId(entry.toRoute<SemesterRoute>().id)
