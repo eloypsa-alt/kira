@@ -107,9 +107,17 @@ def wait_for(text, timeout=20):
     raise SystemExit(f"ERROR  No apareció el texto {text!r}")
 
 
-def tap(text=None, desc=None, lowest=False):
+def tap(text=None, desc=None, lowest=False, timeout=15):
+    # The CI emulator's own launcher can hang ("Pixel Launcher isn't responding") and its dialog
+    # covers KIRA at any moment; dismiss it and look again before giving up.
+    end = time.time() + timeout
     hits = find(text=text, desc=desc)
+    while not hits and time.time() < end:
+        dismiss_system_dialog()
+        time.sleep(1)
+        hits = find(text=text, desc=desc)
     if not hits:
+        diagnose(text or desc)
         raise SystemExit(f"ERROR  No se encontró {text or desc!r} para pulsar")
     node = max(hits, key=lambda n: center(n)[1]) if lowest else hits[0]
     x, y = center(node)
@@ -121,6 +129,7 @@ def scroll_until(text, tries=8):
     for _ in range(tries):
         if find(text=text):
             return
+        dismiss_system_dialog()
         adb("shell", "input", "swipe", "540", "1700", "540", "700", "300")
         time.sleep(1)
     raise SystemExit(f"ERROR  No apareció {text!r} al desplazar")
