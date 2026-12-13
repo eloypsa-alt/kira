@@ -72,9 +72,9 @@ antes de cerrar la Fase 2.
 
 | # | Etapa | Criterio de aceptación | Commit | Recuento de la CI (Linux / iOS) | Run |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Inicio (2C-1) | Sin números de sección, sin Espacios ni Herramientas, lema solo en el menú lateral; las pruebas de Inicio y de navegación pasan; capturas regrabadas y revisadas por el autor | | | |
-| 2 | Movimiento y transiciones (2C-1) | Trazos, selecciones, interruptores y listas con movimiento leve; transición con dirección; con las animaciones desactivadas todo queda quieto (prueba común); capturas con el movimiento detenido; vídeo corto del emulador para el autor | | | |
-| 3 | Secciones vacías (2C-1) | Cada sección por llegar explica para qué sirve y en qué fase llega, con su boceto; sin datos ficticios; capturas revisadas | | | |
+| 1 | Inicio (2C-1) | Sin números de sección, sin Espacios ni Herramientas, lema solo en el menú lateral; las pruebas de Inicio y de navegación pasan; capturas regrabadas y revisadas por el autor | `ed6cdd4` | Fila 3 | — |
+| 2 | Movimiento y transiciones (2C-1) | Trazos, selecciones, interruptores y listas con movimiento leve; transición con dirección; con las animaciones desactivadas todo queda quieto (prueba común); capturas con el movimiento detenido; el autor lo prueba en su teléfono con el `KIRA-apk` del PR (en lugar de un vídeo) | `80a8eaa`, `a4e0988` | Fila 3 | — |
+| 3 | Secciones vacías (2C-1) | Cada sección por llegar explica para qué sirve y en qué fase llega, con su boceto; sin datos ficticios; capturas revisadas | `902af99` a `d444cc2` | domain 9, data 13, designsystem 8, shared 28, app 20 / iOS: pendiente | [49166855898](https://github.com/eloypsa-alt/kira/actions/runs/49166855898) |
 | 4 | Perfil y Ajustes (2C-2) | Foto elegida con el selector del sistema, nombre y biografía (hasta 300 caracteres) que se guardan y sobreviven al cerrar y abrir (prueba con almacenamiento en archivo); quitar la foto la borra; Ajustes con 4 secciones; prueba en el teléfono del autor | | | |
 
 Los recuentos se copian de la CI, nunca de una ejecución local. Las pruebas del simulador de iOS se lanzan a mano
@@ -99,6 +99,10 @@ migración y prueba de que los datos sobreviven (ADR-013).
 
 | Fecha | Decisión | Motivo | Alternativa descartada |
 | --- | --- | --- | --- |
+| 2026-12-13 | El temblor de los dibujos antiguos (espiral, subrayado, glifos, líneas, adornos) se hace con un desplazamiento de la capa de dibujo (`kiraBoil`), no redibujando cada trazo | Mismo efecto visual que los bocetos de los diálogos, sin recomponer ni mover el diseño, y aplicable a cualquier dibujo | Redibujar cada adorno con tres variantes, como los bocetos |
+| 2026-12-13 | Entre pestañas, fundido; hacia pantallas interiores, deslizamiento corto con dirección | Las pestañas son hermanas y no tienen "hacia dónde"; las pantallas interiores sí | Deslizar también entre pestañas |
+| 2026-12-13 | Las secciones por llegar muestran "Mientras tanto" con los cuatro espacios que ya funcionan | Es el hilo entre secciones que pidió el autor, sin inventar funciones de las Fases 3 a 9 | Una lista de funciones futuras por sección |
+| 2026-12-13 | La etapa 2 se revisa instalando el `KIRA-apk` del PR en el teléfono del autor, en lugar de un vídeo del emulador | El movimiento se aprecia mejor en la mano, y el emulador de la CI corre con las animaciones del sistema desactivadas | Grabar un vídeo con el emulador |
 
 ## Revisión independiente
 
@@ -109,6 +113,9 @@ migración y prueba de que los datos sobreviven (ADR-013).
 
 | Fecha | Qué pasó | Evidencia | Decisión del autor |
 | --- | --- | --- | --- |
+| 2026-12-13 | `MotionUiTest` falló: los límites de un nodo no incluyen la capa de dibujo. Corregido al primer intento: la prueba registra el fotograma del temblor | Runs de `902af99` (fallo) y `a4e0988` (verde, designsystem 8 de 8) | No hizo falta |
+| 2026-12-13 | La captura `inicioBottom` cambiaba entre ejecuciones: Inicio es más corto y cuatro deslizamientos paraban a mitad de la inercia. Corregido al segundo intento: desplazar hasta la frase final dentro de Inicio (la misma frase está en el menú lateral) | Runs de `d096051` y `a2d2230` (fallo) y `d444cc2` (verde) | No hizo falta |
+| 2026-12-13 | `release-check.yml` volvió a fallar de forma intermitente en `80a8eaa` y `d096051`: el primer texto de Inicio no apareció ni en 150 s. `walk_app.py` ahora pulsa "Esperar" si un diálogo del sistema tapa la app, y antes de fallar imprime los textos en pantalla y guarda `fallo.png`, para encontrar la causa la próxima vez | Runs [49161392587](https://github.com/eloypsa-alt/kira/actions/runs/49161392587) y 49163773994; verde en `a2d2230` y `d444cc2` | No hizo falta |
 
 ## Cierre
 
