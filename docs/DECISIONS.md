@@ -242,6 +242,47 @@ Registro breve de decisiones de arquitectura. Cada entrada indica contexto, deci
   de protecciones y necesita autorización expresa en un PR posterior. Hasta entonces, el protocolo funciona con
   las otras tres capas, que no dependen del hook.
 
+## ADR-019 · Interfaz compartida con Compose Multiplatform (Fase 2A-ter)
+
+- **Contexto:** ADR-016 fijó Android e iOS con Kotlin Multiplatform, y ADR-017 llevó el dominio y los datos a
+  código común. La interfaz seguía en `:app`, solo para Android. La carta
+  [`docs/phases/fase-2a-ter.md`](phases/fase-2a-ter.md), aprobada por el autor el 11 de diciembre de 2026, recoge
+  las decisiones D1 a D7 de la propuesta técnica y sus condiciones.
+- **Decisión:**
+  1. **`:shared`** (KMP: Android, `iosArm64`, `iosSimulatorArm64`) contiene el contenedor de dependencias, la
+     navegación tipada, el armazón, las pantallas, los ViewModels y los 76 textos. Se movió con `git mv` y
+     conserva los paquetes `app.kira.android.*`. `:app` queda como envoltorio Android (`MainActivity`,
+     `KiraApplication`, iconos, tema de ventana, R8 y firma, sin cambios).
+  2. **`:core:designsystem`** pasa a KMP. Manrope y los textos usan **Compose Resources**.
+  3. **Compose Multiplatform 1.13.0** con Navigation 2.10.0 y Lifecycle 2.11.0 de JetBrains. En Android esos
+     artefactos resuelven a las mismas bibliotecas `androidx` de antes; la línea base de dependencias
+     (`gradle/dependency-baseline/`) lo comprueba en `release-check.yml` cuando cambian `app/`, `shared/`, `core/`
+     o `gradle/`.
+  4. **Barra inferior Compose compartida** (D2). `KiraShellState` y `showBottomBar` dejan preparada una barra
+     SwiftUI nativa posterior sin rehacer pantallas. ADR-016 no cambia.
+  5. **Código común sin plataforma:** fechas con `kotlinx-datetime`; preferencia de movimiento del sistema como
+     `expect`/`actual` (`ANIMATOR_DURATION_SCALE` en Android, Reducir movimiento en iOS); rutas protegidas de R8
+     con `@KeepForR8` (`androidx.annotation.Keep` en Android); argumentos enumerados de las rutas con un
+     `NavType` común, porque iOS no tiene reflexión.
+  6. **`iosApp/`:** aplicación SwiftUI mínima (iOS 18.0) que aloja `MainViewController()`. Proyecto Xcode escrito
+     a mano, marco estático `Shared` generado por `embedAndSignAppleFrameworkForXcode`, `Info.plist` con
+     `CADisableMinimumFrameDurationOnPhone`. Sin firma; identificador provisional `app.kira.ios.dev`, solo para
+     el simulador.
+  7. **Pruebas:** las de interfaz se escriben una vez en `commonTest` con `runComposeUiTest` y se ejecutan en
+     Linux (Robolectric) y en el simulador. Roborazzi guarda 10 capturas de referencia de Android y la CI las
+     compara píxel a píxel. `release-check.yml` (sin secretos, sin tocar `android.yml`) compila el release con
+     R8, comprueba Manrope y los 76 textos en el APK y lo recorre en un emulador. `multiplatform.yml` compila
+     `iosApp`, la abre en el simulador y comprueba que sigue abierta a los 10 segundos.
+  8. **Límites de lo probado en iOS:** la preferencia Reducir movimiento está compilada pero no probada en el
+     simulador. La prueba común de la fuente solo comprueba el tema; que Manrope se dibuja en iOS se ha visto en
+     la captura del simulador (revisión visual), no con una prueba automática.
+- **Consecuencias:** las pantallas del 2B se escriben una sola vez para Android e iOS. Android no cambia: las 10
+  capturas siguen idénticas, la huella de firma es la misma y las dependencias `androidx` no cambian de versión.
+  Se puede deshacer revirtiendo el PR 10, sin efecto en los datos (no cambian el esquema, las migraciones ni las
+  rutas de almacenamiento). Riesgos: Compose Multiplatform en iOS es más joven que en Android; la app de iOS solo
+  se ha probado en el simulador, no en un iPhone físico, y no tiene firma ni distribución. Descartadas: Navigation
+  3, barra SwiftUI nativa en esta fase, XcodeGen o Tuist, y renombrar los paquetes.
+
 ## ADR-020 · Pruebas de iOS en macOS solo a mano
 
 - **Contexto:** el 11 de diciembre de 2026 la cuenta agotó los minutos gratis de GitHub Actions y todos los

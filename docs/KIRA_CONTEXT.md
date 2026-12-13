@@ -17,7 +17,7 @@
 
 | Fuente | Revisada | Notas |
 | --- | --- | --- |
-| Repositorio `eloypsa-alt/kira` (público desde el 12 dic 2026 por decisión del autor, para tener minutos de CI ilimitados; volverá a ser privado al terminar el proyecto; como GitHub bloquea `pull_request_target` por defecto en los repositorios públicos desde el 2 dic 2026, el autor creó la política de Actions `guardas` (activa, limitada a `.github/workflows/guards.yml`, con todos los eventos permitidos, `pull_request_target` incluido) para que la guarda de los PR siga funcionando), rama `main` y ramas remotas | Sí | Código, `README.md`, `docs/DECISIONS.md` (ADR-001 a ADR-018 y ADR-020; ADR-019 reservado para la 2A-ter), `docs/SIGNING.md`, `docs/BACKUP_FORMAT.md`, workflows |
+| Repositorio `eloypsa-alt/kira` (público desde el 12 dic 2026 por decisión del autor, para tener minutos de CI ilimitados; volverá a ser privado al terminar el proyecto; como GitHub bloquea `pull_request_target` por defecto en los repositorios públicos desde el 2 dic 2026, el autor creó la política de Actions `guardas` (activa, limitada a `.github/workflows/guards.yml`, con todos los eventos permitidos, `pull_request_target` incluido) para que la guarda de los PR siga funcionando), rama `main` y ramas remotas | Sí | Código, `README.md`, `docs/DECISIONS.md` (ADR-001 a ADR-020), `docs/SIGNING.md`, `docs/BACKUP_FORMAT.md`, workflows |
 | PR 1 a PR 4 (descripción, comentarios, revisiones, quién fusionó) | Sí | Ninguno tiene comentarios ni revisiones en GitHub |
 | Ejecuciones de GitHub Actions y sus logs | Sí | Huella de firma y resultados |
 | Claude Docs: "KIRA · Revisión técnica del PR 1 (Fase 1)" | Sí | 10 dic 2026 |
@@ -61,8 +61,8 @@
 | Ilustraciones e iconos | Dibujados en código con `Canvas`: estrellas, corazones, espirales, manchas orgánicas, subrayado a mano, set `KiraGlyph`. Decorativos para accesibilidad | ADR-006 |
 | Navegación | Barra inferior con 5 pestañas: **Inicio, Keep, Calendar, Plan, Núcleo** (una pila por pestaña). Cajón lateral con 4 espacios (**Academic, Personal, Projects, Ideas**) y 4 herramientas (**Inbox, Alert, Focus, Progress**). Rutas tipadas `@Serializable` | ADR-007 |
 | Datos ficticios | Prohibidos. Lo que depende de datos muestra un estado vacío diseñado. No hay botones decorativos: todo lo pulsable navega | ADR-008 |
-| Movimiento | Centralizado en `KiraMotion`, respeta "Quitar animaciones" del sistema (se relee en `onResume`). La preferencia propia (`AnimationMode`: Sistema / Activado / Desactivado) **ya se almacena en DataStore** desde la 2A y tiene sus casos de uso en el contenedor; **falta su control en la interfaz** (pantalla Ajustes del 2B) y que `KiraMotion` la aplique | ADR-009, plan de la Fase 2 |
-| Idioma de la interfaz | Español (76 textos en `strings.xml`) | Código, propuesta 2A-ter |
+| Movimiento | Centralizado en `KiraMotion`, respeta "Quitar animaciones" del sistema en Android y "Reducir movimiento" en iOS (`rememberSystemAnimationsEnabled` en `:shared`, se relee al volver a primer plano). La preferencia propia (`AnimationMode`: Sistema / Activado / Desactivado) **ya se almacena en DataStore** desde la 2A y tiene sus casos de uso en el contenedor; **falta su control en la interfaz** (pantalla Ajustes del 2B) y que `KiraMotion` la aplique | ADR-009, plan de la Fase 2 |
+| Idioma de la interfaz | Español (76 textos en Compose Resources, `shared/src/commonMain/composeResources/`) | Código, ADR-019 |
 
 ---
 
@@ -72,8 +72,10 @@
 
 | Módulo | Tipo | Contenido |
 | --- | --- | --- |
-| `:app` | Aplicación Android | `KiraApplication`, `MainActivity`, contenedor de dependencias, navegación, armazón, Inicio, secciones |
-| `:core:designsystem` | Biblioteca Android | Tema, componentes, ilustraciones, Manrope |
+| `:app` | Aplicación Android (envoltorio) | `KiraApplication`, `MainActivity`, iconos, R8, firma, capturas de referencia |
+| `:shared` | Kotlin Multiplatform + Compose Multiplatform | Contenedor de dependencias, navegación, armazón, Inicio, secciones, 76 textos (Compose Resources), `MainViewController()` para iOS |
+| `iosApp/` | App iOS (SwiftUI, iOS 18.0) | Aloja la interfaz de `:shared`. Sin firma; solo simulador |
+| `:core:designsystem` | Kotlin Multiplatform | Tema, componentes, ilustraciones, Manrope (Compose Resources) |
 | `:core:domain` | Kotlin Multiplatform (android, iosArm64, iosSimulatorArm64) | Modelos, contratos de repositorio, casos de uso. Todo en `commonMain` |
 | `:core:data` | Kotlin Multiplatform | Room 3, DataStore, repositorios, `KiraDataLayer`. `androidMain`/`iosMain` solo eligen driver y rutas |
 
@@ -84,7 +86,8 @@ Flujo de dependencias: Application → `AppContainer` → casos de uso → ViewM
 
 Gradle 9.9.3 · AGP 9.5.3 · Kotlin 2.5.0 · KSP 2.3.15 · Room 3.0.3 (`androidx.room3`) · SQLite 2.7.1 ·
 DataStore 1.3.0 (`preferences-core`) · Okio 3.17.0 · Coroutines 1.11.0 · kotlinx-datetime 0.8.0 ·
-Compose BOM 2026.12.00 · Navigation 2.10.2 · Lifecycle 2.11.1 · kotlinx-serialization 1.13.0 ·
+Compose BOM 2026.12.00 · Compose Multiplatform 1.13.0 · Navigation 2.10.2 (JetBrains 2.10.0) · Lifecycle 2.11.1
+(JetBrains 2.11.0) · Roborazzi 1.81.0 · kotlinx-serialization 1.13.0 ·
 Robolectric 4.18.1 · JDK 21 en CI.
 
 ### 3.3 Persistencia
@@ -121,6 +124,7 @@ Robolectric 4.18.1 · JDK 21 en CI.
 | ADR-016 | **Android e iOS 18+ con Kotlin Multiplatform**; interfaz con Compose Multiplatform; Room 3; código común sin APIs de Java. Sustituye la regla "aplicación Android nativa" del documento maestro | Escribir lógica e interfaz una sola vez; Room 2.x en mantenimiento | DECISIONS.md, diagnóstico del PR 3 |
 | ADR-017 | Estructura KMP de dominio y datos, alias de tareas verificables, `multiplatform.yml` separado | Que la CI pruebe de verdad los módulos KMP | DECISIONS.md |
 | ADR-018 | Protocolo de desarrollo autónomo supervisado: guardas en la CI, etiqueta `sensible-autorizado`, vigilante local, revisor independiente | Que Claude Code avance sin pedir permiso para lo rutinario y nunca en lo sensible | DECISIONS.md, DEV_PROTOCOL.md |
+| ADR-019 | Interfaz compartida con Compose Multiplatform en `:shared`; sistema de diseño KMP; app `iosApp` solo para el simulador | Escribir las pantallas una vez para Android e iOS | DECISIONS.md, carta 2A-ter |
 | ADR-020 | Pruebas de iOS en macOS solo a mano (`workflow_dispatch`); repositorio público con la política de Actions `guardas` | Ahorrar minutos sin perder la prueba en el simulador antes de cada fusión | DECISIONS.md |
 | Plan F2 | Dividir la Fase 2 en dos PR (2A infraestructura, 2B pantallas) | Revisiones más pequeñas | Plan de la Fase 2 (aprobado) |
 | Plan F2 | 4 espacios fijos, sin espacios creados por el usuario; carpetas personalizadas en Núcleo (Fase 4) | Estructura del documento maestro | Plan de la Fase 2, código |
@@ -128,7 +132,7 @@ Robolectric 4.18.1 · JDK 21 en CI.
 | Plan F2 | Criterios de aceptación: los 8 de la sección 19 del documento maestro (introducir, editar, guardar, persistir al cerrar, recuperar, errores y estados vacíos, navegación, identidad visual) | Definición de terminado | Plan de la Fase 2 |
 | Firma | Firma estable del APK con GitHub Actions Secrets (PR 2) | Que cada versión se instale encima sin perder datos | SIGNING.md |
 | 2A-bis | `multiplatform.yml` separado (Linux + macOS), sin secretos ni APK; iOS en Application Support; interfaz compartida fuera del 2A-bis; PR 3 fusionado antes | Aprobado el 11 dic | Plan técnico 2A-bis |
-| 2A-ter | **Aprobada solo como planificación técnica** (11 dic): D1, D3, D4, D5, D6, D7 y D2 con condiciones (ver §6). **No autoriza a programar** | — | Propuesta 2A-ter |
+| 2A-ter | Plan aprobado (D1 a D7, D2 con condiciones) y **carta aprobada el 11 dic** (inicio autorizado). Autorizaciones específicas 1 (`multiplatform.yml`) y 2 (`KiraDataLayer.create(directory)` en iOS) concedidas | Interfaz escrita una vez para Android e iOS | Carta `docs/phases/fase-2a-ter.md`, ADR-019 |
 
 ---
 
@@ -147,7 +151,8 @@ Robolectric 4.18.1 · JDK 21 en CI.
 | Dominio KMP: modelos, contratos, casos de uso con validaciones (semestres, asignaturas, proyectos, espacios, actividad, preferencias) | Implementado (sin pantallas) | 2A / 2A-bis |
 | Datos KMP: Room 3 v1, 4 espacios sembrados, DataStore, repositorios | Implementado (sin pantallas) | 2A / 2A-bis |
 | Contenedor de dependencias y `HomeViewModel` | Implementado | 2A |
-| Almacenamiento iOS probado en el simulador (sin app iOS) | Implementado | 2A-bis |
+| Almacenamiento iOS probado en el simulador | Implementado | 2A-bis |
+| Interfaz compartida (`:shared`, Compose Multiplatform) y app iOS mínima abierta en el simulador | Implementado en el PR 10 (pendiente de fusión) | 2A-ter |
 
 **Importante:** hoy ninguna pantalla escribe en la base de datos. No hay datos de usuarios.
 
@@ -155,7 +160,7 @@ Robolectric 4.18.1 · JDK 21 en CI.
 
 | Fase | Contenido | Estado |
 | --- | --- | --- |
-| 2A-ter | Interfaz compartida con Compose Multiplatform, módulo `:shared`, app iOS mínima (`iosApp/`) | Plan aprobado; **implementación no autorizada** |
+| 2A-ter | Interfaz compartida con Compose Multiplatform, módulo `:shared`, app iOS mínima (`iosApp/`) | Implementada en el PR 10; **pendiente de que el autor autorice la fusión** |
 | 2B | Ajustes (control en la interfaz de la preferencia de animaciones, que ya se guarda en DataStore); Academic (semestres y asignaturas: crear, editar, archivar, eliminar, restaurar); Projects (crear, editar, estado, archivar, eliminar, filtrar); Personal e Ideas con sus proyectos; Inicio con actividad reciente real. Pantallas escritas una vez en el módulo común | Pendiente, después de la 2A-ter |
 | 3 | Keep y editor enriquecido (notas y etiquetas) | Pendiente · especificación por recuperar |
 | 4 | Núcleo y gestor documental (archivos, carpetas personalizadas) | Pendiente · especificación por recuperar |
@@ -173,9 +178,9 @@ de esas fases a partir de suposiciones.
 
 ---
 
-## 6. Fase 2A-ter: lo aprobado y lo que falta autorizar
+## 6. Fase 2A-ter: decisiones aprobadas
 
-Aprobado como planificación el 11 dic (no autoriza a programar):
+Aprobado como planificación el 11 dic; la carta, aprobada el mismo día, autorizó la implementación:
 
 - **D1:** módulo nuevo `:shared` (KMP) con contenedor, navegación, armazón, pantallas y ViewModels. `:app` queda
   como envoltorio Android (conserva `applicationId`, firma, `MainActivity`, `KiraApplication`).
@@ -194,8 +199,8 @@ Aprobado como planificación el 11 dic (no autoriza a programar):
 - Etapas: 0 referencias (capturas, línea base de dependencias, `check_apk.py`, `release-check.yml`) ·
   1 sistema de diseño KMP · 2 fecha y hora comunes · 3 módulo `:shared` · 4 app iOS · 5 documentación (ADR-019;
   la propuesta lo llamaba ADR-018, número que pasó al protocolo de desarrollo).
-- **Falta:** con el protocolo (ADR-018), redactar la carta de la fase (`docs/phases/`) a partir de este plan y
-  que el autor la apruebe. Esa aprobación autoriza el inicio y todas las etapas, pero no los cambios sensibles.
+- **Estado:** carta aprobada el 11 de diciembre (20:33 UTC) e implementada en el PR 10 (etapas 0 a 5, detalle y
+  recuentos en la carta). Falta la autorización del autor para fusionarlo.
 
 ---
 
@@ -211,7 +216,8 @@ Aprobado como planificación el 11 dic (no autoriza a programar):
 | #6 | Protocolo de desarrollo autónomo supervisado | `ci/protocolo-autonomo` | **Fusionado** (Squash and merge, `99607cb`, etiqueta `sensible-autorizado`) | eloypsa-alt | **2026-12-11 17:34** |
 | #7 | Vigilante local, etapa 1 | `ci/vigilante-etapa-1` | **Fusionado** (Squash and merge, `3adf3b3`, etiqueta `sensible-autorizado`) | eloypsa-alt | **2026-12-11 19:28** |
 | #8 | Vigilante local, etapa 2 (centinelas) | `ci/vigilante-etapa-2` | **Fusionado** (Squash and merge, `25b77a1`, etiqueta `sensible-autorizado`) | eloypsa-alt | **2026-12-11 19:45** |
-| #9 | Vigilante local, etapa 3 (preventivo) | `ci/vigilante-etapa-3` | **Abierto** en esta actualización | — | — |
+| #9 | Vigilante local, etapa 3 (preventivo) | `ci/vigilante-etapa-3` | **Fusionado** (Squash and merge, `a542eb8`, etiqueta `sensible-autorizado`) | eloypsa-alt | **2026-12-11 20:14** |
+| #10 | Fase 2A-ter: interfaz compartida (Compose Multiplatform) | `fase-2/interfaz-compartida` | **Abierto** en esta actualización (etiqueta `sensible-autorizado`) | — | — |
 
 - Esta tabla describe el estado en la fecha de la última actualización. El PR que contiene este documento no
   puede registrar su propia fusión: si el PR 5 se fusiona, el siguiente PR que actualice este documento
@@ -221,10 +227,9 @@ Aprobado como planificación el 11 dic (no autoriza a programar):
   El autor confirmó después, durante la revisión del PR 5, que autorizó esa fusión. No había constancia escrita
   previa de la autorización: la confirmación es posterior a la fusión. La propuesta de la 2A-ter, escrita antes,
   todavía dice que "el PR 4 todavía no está fusionado"; ese texto quedó desactualizado.
-- Ramas remotas que siguen existiendo: las 8 de los PR ya fusionados (incluidas `docs/contexto-proyecto`, del
-  PR 5, `ci/protocolo-autonomo`, del PR 6, `ci/vigilante-etapa-1`, del PR 7, y `ci/vigilante-etapa-2`, del PR 8),
-  `prueba/room3` (experimento de Room 3, commit `4a490e7`, no fusionado directamente) y `ci/vigilante-etapa-3`
-  (PR 9, abierto). No hay decisión sobre limpiarlas.
+- Ramas remotas que siguen existiendo: las 9 de los PR ya fusionados, `prueba/room3` (experimento de Room 3,
+  commit `4a490e7`, no fusionado directamente) y `fase-2/interfaz-compartida` (PR 10, abierto). No hay decisión
+  sobre limpiarlas.
 
 ---
 
@@ -235,14 +240,16 @@ Aprobado como planificación el 11 dic (no autoriza a programar):
 | Workflow | Disparadores | Qué hace |
 | --- | --- | --- |
 | `android.yml` ("Android CI") | push a `main`, pull_request, manual | Pruebas JVM + Robolectric (`testDebugUnitTest`), lint, APK debug (`KIRA-debug-apk`), comprueba los 4 secretos por nombre, release firmado (artefacto `KIRA-apk`), verifica la firma y muestra la huella SHA-256 en el resumen del run, informes |
-| `multiplatform.yml` ("Multiplatform CI") | push a `main`, pull_request, manual | Linux: compila dominio y datos (y sus pruebas) para iOS. macOS 15 arm64 (solo a mano, `workflow_dispatch`, ADR-020), Xcode 16.4, iPhone 16 con iOS 18.6: `iosSimulatorArm64Test`, comprueba el recuento, publica `ios-test-reports`. Sin secretos ni APK |
+| `multiplatform.yml` ("Multiplatform CI") | push a `main`, pull_request, manual | Linux: compila dominio, datos, diseño y `:shared` (y sus pruebas) para iOS. macOS 15 arm64 (solo a mano, `workflow_dispatch`, ADR-020), Xcode 16.4, iPhone 16 con iOS 18.6: `iosSimulatorArm64Test`, comprueba el recuento, publica `ios-test-reports`; compila `iosApp` sin firmar, la abre en el simulador, comprueba que sigue abierta a los 10 segundos y publica la captura (`ios-screens`). Sin secretos ni APK |
+| `release-check.yml` ("Release check", ADR-019) | pull_request y push a `main` que cambien `app/`, `shared/`, `core/`, `gradle/` o sus propios archivos | Release con R8 sin secretos, línea base de dependencias de Android, Manrope y los 76 textos en el APK (`check_apk.py`) y recorrido en un emulador API 35 con una clave desechable (`walk_app.py`). No repite pruebas unitarias ni toca `android.yml` ni la firma. Las capturas de referencia de Roborazzi las verifica `android.yml` |
 | `guards.yml` ("Guards", ADR-018) | pull_request (incluidas etiquetas), push a `main`, fin de Android CI en `main` | Guardas G1 (prohibido siempre), G2 (cambios sensibles con la etiqueta `sensible-autorizado`) y G3 (coherencia de Room). En `main`, compara la huella del APK firmado con la esperada carácter a carácter. Sin secretos |
 
-Recuento de pruebas actual (CI): **Linux 34** (dominio 9, datos 13, app 12) · **Simulador iOS 16** (dominio 9,
-datos 7). Los alias `testDebugUnitTest` y `lintDebug` de los módulos KMP fallan si se ejecutan menos pruebas de
+Recuento de pruebas en `main` (CI): **Linux 34** (dominio 9, datos 13, app 12) · **Simulador iOS 16** (dominio 9,
+datos 7). En el PR 10 (sin fusionar): **Linux 49** (dominio 9, datos 13, diseño 2, shared 14, app 11) ·
+**Simulador iOS 31** (dominio 9, datos 7, diseño 2, shared 13). Los alias `testDebugUnitTest` y `lintDebug` de los módulos KMP fallan si se ejecutan menos pruebas de
 las esperadas o si no hay informe de lint (`buildSrc/src/main/kotlin/KiraCiAliases.kt`, scripts en `.github/scripts/`).
 
-Estado de la CI en `main` (`e6ca40a`), comprobado en los logs y en el artefacto `reports`: Android CI **en verde**
+Estado de la CI en `main` en el momento del PR 4 (`e6ca40a`; `main` está hoy en `12186dd`, PR 11 fusionado), comprobado en los logs y en el artefacto `reports`: Android CI **en verde**
 (`:core:domain` 9, `:core:data` 13, `:app` 12) y Multiplatform CI **en verde** (simulador: `core/domain` 9,
 `core/data` 7, total 16; Xcode 16.4, iPhone 16, iOS 18.6). Todas las ejecuciones anteriores de `main` también
 estaban en verde. Desde ADR-020, un push a `main` ya no ejecuta el simulador: su recuento procede de la última
@@ -283,7 +290,7 @@ ejecución manual.
 8. **Sin datos ficticios ni botones decorativos.**
 9. **Funciona sin conexión.** Sin sincronización en la nube (excluida expresamente).
 10. **Movimiento siempre desactivable.**
-11. **R8:** las rutas serializables dependen del paquete `app.kira.android.**` y `@Keep` en `WorkspaceKind` y `ToolKind`.
+11. **R8:** las rutas serializables dependen del paquete `app.kira.android.**` y de `@KeepForR8` (`androidx.annotation.Keep` en Android) en `WorkspaceKind` y `ToolKind`; `:shared` publica esas reglas como reglas de consumo.
 12. **Pruebas:** el recuento real de la CI es la evidencia, no el color verde. No reducir las pruebas existentes.
 13. **Honestidad sobre iOS:** pasar pruebas en el simulador no equivale a compatibilidad completa con iOS ni a
     funcionar en un iPhone físico.
@@ -348,10 +355,13 @@ migraciones, rutas de almacenamiento, protecciones y ADR anteriores), que se mar
 
 | Tema | Situación | Fuente |
 | --- | --- | --- |
-| Aprobar la carta de la 2A-ter (equivale a autorizar su inicio, ADR-018) | Carta por redactar a partir del plan aprobado | Propuesta 2A-ter; `DEV_PROTOCOL.md` |
+| Fusionar el PR 10 (Fase 2A-ter) | Implementado; espera la autorización del autor | Carta 2A-ter |
+| Identificador definitivo, firma y distribución de la app iOS | `app.kira.ios.dev` es provisional, solo para el simulador | ADR-019 |
+| Menú lateral sin la estrella pequeña junto a "KIRA" ni los separadores amarillos de las secciones (pedido del autor el 11 dic) | Anotado para el inicio del 2B; la 2A-ter no cambia la apariencia | Carta 2A-ter |
+| Ideas de diseño del autor: iconos animados con estilo de dibujo 2D (trazo a mano con movimientos leves) y apagar alarmas deslizando con una burbuja que suena | Anotadas como propuesta para la Fase 7 o una fase de diseño posterior; fuera de la 2A-ter | Carta 2A-ter |
 | Barra SwiftUI nativa con Liquid Glass y paso a Xcode 26 | Aplazada a una fase posterior propia (D2) | Propuesta 2A-ter, D2 |
 | Reglas de copia de seguridad de Android (`backup_rules.xml` y `data_extraction_rules.xml` siguen vacías) | Sin decidir; prevista para la Fase 2 | Revisión del PR 1, deuda 3 |
-| Pruebas instrumentadas en emulador | Prevista "Fase 2 o 9"; `release-check.yml` la cubriría en parte si se implementa la 2A-ter | Revisión del PR 1, deuda 6; propuesta 2A-ter, D7 |
+| Pruebas instrumentadas en emulador | Prevista "Fase 2 o 9"; `release-check.yml` (PR 10) ya recorre el release en un emulador | Revisión del PR 1, deuda 6; propuesta 2A-ter, D7 |
 | Barra inferior con texto al 200 % | Prevista para la Fase 9 | Revisión del PR 1, deuda 7 |
 | Comprobación manual de que una actualización firmada conserva los datos | Prevista para el 2B | Plan de la Fase 2; plan técnico 2A-bis |
 | Plan detallado del 2B adaptado a la interfaz común | Se reescribirá tras la 2A-ter | Diagnóstico del PR 3; ADR-016 |
@@ -362,9 +372,8 @@ migraciones, rutas de almacenamiento, protecciones y ADR anteriores), que se mar
 
 ## 13. Propuestas todavía NO autorizadas (no implementar)
 
-- **Implementación de la 2A-ter** (etapas 0 a 5, `:shared`, `iosApp/`, Roborazzi, `release-check.yml`,
-  `check_apk.py`, línea base de dependencias, `KiraDataLayer.create(directory)` en iOS, ADR-019) hasta que el
-  autor apruebe su carta.
+- Iconos animados con estilo de dibujo 2D, como un trazo a mano con movimientos leves, y apagar alarmas o notificaciones deslizando el dedo, con animación y sonido de burbuja (ideas
+  del autor del 11 dic; propuesta para la Fase 7 o una fase de diseño posterior, como efecto propio de KIRA).
 - Barra de pestañas SwiftUI nativa / Liquid Glass / Xcode 26 (ADR-016; aplazada por D2 de la propuesta 2A-ter).
 - Firma, aprovisionamiento, TestFlight o App Store para iOS; pruebas en iPhone físico (propuesta 2A-ter, fuera
   del alcance; ADR-016, requisitos externos).
@@ -380,15 +389,16 @@ migraciones, rutas de almacenamiento, protecciones y ADR anteriores), que se mar
 ## 14. Estado actual del proyecto (resumen)
 
 - **Fase 1:** terminada.
-- **Pull Requests:** PR 1 a PR 8 fusionados; PR 9 (vigilante local, etapa 3) abierto en esta actualización (§7).
-- **Fase 2:** en curso. 2A (PR 3) y 2A-bis (PR 4) **fusionadas**. 2A-ter **planificada y aprobada como plan, sin autorización
-  para programar**. 2B pendiente.
+- **Pull Requests:** PR 1 a PR 9 fusionados; PR 10 (Fase 2A-ter) abierto en esta actualización (§7).
+- **Fase 2:** en curso. 2A (PR 3) y 2A-bis (PR 4) **fusionadas**. 2A-ter implementada en el PR 10, pendiente de fusión. 2B
+  pendiente.
 - **Forma de trabajo:** protocolo de desarrollo autónomo supervisado (ADR-018), vigente desde el PR 6. Vigilante local
-  en modo preventivo (etapa 3 de su activación gradual, `DEV_PROTOCOL.md` §9).
-- **Próximo paso posible:** carta de la 2A-ter, que el autor debe aprobar antes de empezar (ADR-018).
+  en modo preventivo, en periodo de prueba durante la 2A-ter (etapa 4 de su activación, `DEV_PROTOCOL.md` §9).
+- **Próximo paso posible:** que el autor autorice la fusión del PR 10; después, el plan del 2B adaptado a la interfaz común.
 - **Android:** APK firmado generado por la CI (artefacto `KIRA-apk`, no publicado en tiendas) con huella
   estable; ninguna pantalla guarda datos todavía.
-- **iOS:** dominio y datos probados en el simulador (16 pruebas); no existe app iOS.
+- **iOS (PR 10):** app mínima que abre la interfaz común en el simulador y 31 pruebas en el simulador. Sin firma ni
+  pruebas en un iPhone físico.
 - **Fases 3 a 9:** pendientes; su especificación funcional original está por recuperar.
 
 ---

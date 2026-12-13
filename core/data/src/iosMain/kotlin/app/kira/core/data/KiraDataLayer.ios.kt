@@ -26,6 +26,13 @@ import platform.Foundation.NSUserDomainMask
  */
 fun KiraDataLayer.Companion.create(): KiraDataLayer = iosDataLayer(iosApplicationSupportDirectory())
 
+/**
+ * Data layer rooted at a folder chosen by the caller. Only for tests (Phase 2A-ter): the UI tests
+ * of :shared pass a new temporary folder. The app always uses [create] without arguments, so the
+ * paths and file names above do not change.
+ */
+fun KiraDataLayer.Companion.create(directory: Path): KiraDataLayer = iosDataLayer(directory)
+
 /** Library/Application Support of the app, created if it does not exist yet. */
 @OptIn(ExperimentalForeignApi::class)
 fun iosApplicationSupportDirectory(): Path {

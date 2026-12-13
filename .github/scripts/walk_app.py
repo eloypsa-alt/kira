@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""Walks the installed KIRA release build on an emulator (Phase 2A-ter, release-check.yml).
+
+A wrong R8 rule does not break the build: it breaks navigation when a route cannot be
+deserialized, and the app closes. This walk taps the 5 tabs, opens the drawer, enters a workspace
+and a tool, goes back, and fails if the app stops or a screen does not show its text. It saves a
+screenshot of each screen in the output folder.
+
+Usage: walk_app.py OUTPUT_DIR
+"""
+import os
+import re
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+
+PACKAGE = "app.kira.android"
+ACTIVITY = f"{PACKAGE}/.MainActivity"
+
+
+def adb(*args, check=True):
+    return subprocess.run(["adb", *args], capture_output=True, text=True, check=check).stdout
+
+
+def nodes():
+    for _ in range(5):
+        adb("shell", "uiautomator", "dump", "/sdcard/kira-ui.xml", check=False)
+        xml = adb("exec-out", "cat", "/sdcard/kira-ui.xml", check=False)
+        if xml.strip().startswith("<?xml"):
+            return ET.fromstring(xml).iter("node")
+        time.sleep(1)
+    raise SystemExit("ERROR  uiautomator no pudo leer la pantalla")
+
+
+def center(node):
+    x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds")))
+    return (x1 + x2) // 2, (y1 + y2) // 2
+
+
+def find(text=None, desc=None):
+    hits = [n for n in nodes()
+            if (text is not None and n.get("text") == text) or (desc is not None and n.get("content-desc") == desc)]
+    return hits
+
+
+def alive():
+    if not adb("shell", "pidof", PACKAGE, check=False).strip():
+        print(adb("logcat", "-d", "-b", "crash", check=False)[-4000:])
+        raise SystemExit("ERROR  La app se cerró")
+
+
+def wait_for(text, timeout=20):
+    end = time.time() + timeout
+    while time.time() < end:
+        alive()
+        if find(text=text):
+            return
+        time.sleep(1)
+    raise SystemExit(f"ERROR  No apareció el texto {text!r}")
+
+
+def tap(text=None, desc=None, lowest=False):
+    hits = find(text=text, desc=desc)
+    if not hits:
+        raise SystemExit(f"ERROR  No se encontró {text or desc!r} para pulsar")
+    node = max(hits, key=lambda n: center(n)[1]) if lowest else hits[0]
+    x, y = center(node)
+    adb("shell", "input", "tap", str(x), str(y))
+    time.sleep(1.5)
+
+
+def scroll_until(text, tries=8):
+    for _ in range(tries):
+        if find(text=text):
+            return
+        adb("shell", "input", "swipe", "540", "1700", "540", "700", "300")
+        time.sleep(1)
+    raise SystemExit(f"ERROR  No apareció {text!r} al desplazar")
+
+
+def screencap():
+    return subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True, check=True).stdout
+
+
+def shot(out, name, timeout=10):
+    """Saves the screen once it has settled: two captures in a row, half a second apart, are identical.
+    Without this the first capture can land in the middle of the system's launch animation."""
+    previous = screencap()
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        time.sleep(0.5)
+        current = screencap()
+        if current == previous:
+            break
+        previous = current
+    else:
+        print(f"AVISO  {name}: la pantalla no se estabilizó en {timeout} s; se guarda la última captura")
+    with open(os.path.join(out, f"{name}.png"), "wb") as f:
+        f.write(previous)
+    print(f"OK  {name}")
+
+
+def main():
+    out = sys.argv[1]
+    os.makedirs(out, exist_ok=True)
+    adb("logcat", "-c", check=False)
+    adb("shell", "am", "start", "-W", "-n", ACTIVITY)
+    wait_for("SOMETHING NEW?", timeout=60)
+    shot(out, "01_inicio")
+    for i, (tab, kicker) in enumerate([
+        ("Keep", "NOTAS · EDITOR"),
+        ("Calendar", "AGENDA · TIEMPO"),
+        ("Plan", "TAREAS · OBJETIVOS"),
+        ("Núcleo", "ARCHIVOS · SEMESTRES"),
+    ], start=2):
+        tap(text=tab, lowest=True)
+        wait_for(kicker)
+        shot(out, f"{i:02d}_{tab.lower().replace('ú', 'u')}")
+    tap(text="Inicio", lowest=True)
+    wait_for("SOMETHING NEW?")
+    tap(desc="Abrir menú de espacios y herramientas")
+    wait_for("Academic")
+    shot(out, "06_cajon")
+    tap(text="Academic")
+    wait_for("ESTUDIO")
+    shot(out, "07_academic")
+    tap(desc="Volver")
+    wait_for("SOMETHING NEW?")
+    scroll_until("Focus")
+    tap(text="Focus")
+    wait_for("CONCENTRACIÓN")
+    shot(out, "08_focus")
+    tap(desc="Volver")
+    alive()
+    print("Recorrido completo: 5 pestañas, cajón, un espacio y una herramienta, sin cierres")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
