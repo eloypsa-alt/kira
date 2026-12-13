@@ -175,10 +175,25 @@ migración y prueba de que los datos sobreviven (ADR-013).
 | 2026-12-13 | Con el panel propio del calendario, la prueba `datePickerDialogReturnsTheSelectedDate` falló en Linux: en la pantalla baja de Robolectric los botones quedan fuera de la vista. Se arregló al primer intento desplazando el panel hasta ellos | Run 49139913058 (fallo) y 49140784404 (verde) | No hizo falta |
 | 2026-12-13 | En el 2B-2, dos pruebas de interfaz tocaban antes de que el formulario se cerrara (una encontraba el campo de texto con el mismo nombre). Se arreglaron al segundo intento: guardar espera a que el formulario se cierre y los toques excluyen campos de texto | Runs de `02f56bb` (fallo) y `4e9d385` (verde, shared 27 de 27) | No hizo falta |
 | 2026-12-13 | `release-check.yml` falló de forma intermitente en el emulador (no apareció un texto) en `7e80fb0`, `55613a5` y `85cc36d`. Con el mismo código pasó en `1a96206`, y `85cc36d` solo cambia una imagen de referencia, así que no viene del código. Se relanzó el trabajo fallido | [49134178943](https://github.com/eloypsa-alt/kira/actions/runs/49134178943) | No hizo falta. Si se repite, se propone que `walk_app.py` espere más al primer arranque |
+| 2026-12-13 | Se repitió en `main` tras fusionar el PR 14 (`8ad1fbd`): el primer texto de Inicio no apareció en 60 s. El mismo código pasó 5 veces en el PR. Se relanzó el trabajo fallido y pasó | [49153356950](https://github.com/eloypsa-alt/kira/actions/runs/49153356950) (intento 1 fallo, intento 2 verde) | No hizo falta. Ya van 4 veces: se propone que `walk_app.py` espere más al primer arranque en la próxima etapa |
 
 ## Cierre
 
-- Fusión 2B-1: pendiente
-- Fusión 2B-2: pendiente
-- `main-guards` y `signing-fingerprint` en `main`: pendiente
-- Limitaciones que quedan: pendiente
+- Fusión 2B-1: PR 12, squash `2e7f7ee`, 13 dic, autorizada por el autor (tarjeta de decisión)
+- Fusión 2B-2: PR 14, squash `8ad1fbd`, 13 dic, autorizada por el autor (tarjeta de decisión)
+- `main-guards` y `signing-fingerprint` en `main` (`8ad1fbd`): en verde. Huella del APK
+  `d4ef3a95c9c8860e49a3a0356245564b45620cd3b063607c0219bcb745f77fcd`, igual a la esperada. Android CI: domain 9,
+  data 13, designsystem 6, shared 27, app 20
+- **Prueba manual de actualización (13 dic, teléfono Android del autor):** se instaló el `KIRA-apk` de `2e7f7ee`
+  (2B-1), se eligió "Siempre desactivadas" en Ajustes y se instaló encima, sin desinstalar, el `KIRA-apk` de
+  `8ad1fbd` (2B-2). El autor confirmó que la preferencia se conservó. Ambos APK tienen la misma huella (comprobado
+  con `apksigner`). Probado en un dispositivo
+- Limitaciones que quedan:
+  - La lectura con TalkBack y VoiceOver no se ha probado en un dispositivo (hallazgo 3 del 2B-1)
+  - Las dos versiones tienen `versionCode` 1: Android acepta instalar encima con el mismo número, pero hará falta
+    una política de versionado antes de distribuir (KIRA_CONTEXT §11, punto 6)
+  - iOS solo se ha probado en el simulador
+- Opinión del autor tras usar la app en su teléfono (13 dic): se siente vacía y cuesta orientarse; pide perfil con
+  foto y biografía, más movimiento, otra transición entre pantallas, quitar los números de sección y el lema de
+  Inicio, no repetir el menú lateral en Inicio, un Ajustes más completo e imágenes decorativas tipo Pinterest.
+  Recogido en el plan de mejoras de diseño (2C), pendiente de su aprobación

@@ -62,7 +62,7 @@
 | Navegación | Barra inferior con 5 pestañas: **Inicio, Keep, Calendar, Plan, Núcleo** (una pila por pestaña). Cajón lateral con 4 espacios (**Academic, Personal, Projects, Ideas**) y 4 herramientas (**Inbox, Alert, Focus, Progress**). Rutas tipadas `@Serializable` | ADR-007 |
 | Datos ficticios | Prohibidos. Lo que depende de datos muestra un estado vacío diseñado. No hay botones decorativos: todo lo pulsable navega | ADR-008 |
 | Movimiento | Centralizado en `KiraMotion`, respeta "Quitar animaciones" del sistema en Android y "Reducir movimiento" en iOS (`rememberSystemAnimationsEnabled` en `:shared`, se relee al volver a primer plano). La preferencia propia (`AnimationMode`: Sistema / Activado / Desactivado) se almacena en DataStore desde la 2A. En el 2B-1 (PR 12) se elige en la pantalla **Ajustes** (menú lateral) y `rememberKiraMotion` la aplica en toda la app: la elección del usuario gana al sistema | ADR-009, plan de la Fase 2 |
-| Idioma de la interfaz | Español (162 textos en Compose Resources, `shared/src/commonMain/composeResources/`) | Código, ADR-019 |
+| Idioma de la interfaz | Español (163 textos en Compose Resources, `shared/src/commonMain/composeResources/`) | Código, ADR-019 |
 
 ---
 
@@ -363,7 +363,8 @@ migraciones, rutas de almacenamiento, protecciones y ADR anteriores), que se mar
 | Reglas de copia de seguridad de Android (`backup_rules.xml` y `data_extraction_rules.xml` siguen vacías) | Sin decidir; prevista para la Fase 2 | Revisión del PR 1, deuda 3 |
 | Pruebas instrumentadas en emulador | Prevista "Fase 2 o 9"; `release-check.yml` (PR 10) ya recorre el release en un emulador | Revisión del PR 1, deuda 6; propuesta 2A-ter, D7 |
 | Barra inferior con texto al 200 % | Prevista para la Fase 9 | Revisión del PR 1, deuda 7 |
-| Comprobación manual de que una actualización firmada conserva los datos | Prevista para el 2B | Plan de la Fase 2; plan técnico 2A-bis |
+| Comprobación manual de que una actualización firmada conserva los datos | **Hecha** el 13 dic en el teléfono Android del autor: la preferencia de animaciones se conservó (carta 2B, Cierre) | Plan de la Fase 2; plan técnico 2A-bis |
+| Mejoras de diseño pedidas por el autor tras usar la app (perfil con foto y biografía, más movimiento, transición entre pantallas, Inicio sin números ni menú repetido, Ajustes más completo) | Plan de la 2C propuesto el 13 dic, pendiente de aprobación | Opinión del autor, carta 2B (Cierre) |
 | Plan detallado del 2B adaptado a la interfaz común | Aprobado el 13 dic (E1 a E5) y recogido en la carta `docs/phases/fase-2b.md` | Plan técnico del 2B |
 | Política de versionado, distribución y limpieza de ramas | Sin decidir (§11) | Esta auditoría |
 | Prefijo de rama para cambios solo de documentación | Sin decidir. El PR 5 usó `docs/contexto-proyecto`, pero `docs/` no es una convención aprobada | Revisión técnica del PR 5 (H2) |
@@ -382,6 +383,8 @@ migraciones, rutas de almacenamiento, protecciones y ADR anteriores), que se mar
 - Módulos `:feature:*` (ADR-002: solo "cuando su tamaño lo justifique").
 - Tema claro o de alto contraste (posible según ADR-003, no decidido).
 - Navigation 3 (descartada en la propuesta 2A-ter, D3).
+- Imágenes decorativas tipo Pinterest (idea del autor del 13 dic): necesita un esquema v2; se propone diseñarla junto a
+  la Fase 4 (archivos).
 - Sincronización en la nube (excluida expresamente en el plan técnico 2A-bis y en la propuesta 2A-ter).
 
 ---
@@ -389,14 +392,14 @@ migraciones, rutas de almacenamiento, protecciones y ADR anteriores), que se mar
 ## 14. Estado actual del proyecto (resumen)
 
 - **Fase 1:** terminada.
-- **Pull Requests:** PR 1 a PR 13 fusionados; PR 14 (2B-2) abierto en esta actualización.
+- **Pull Requests:** PR 1 a PR 14 fusionados.
 - **Fase 2:** en curso. 2A (PR 3), 2A-bis (PR 4) y 2A-ter (PR 10) **fusionadas**. 2B con carta aprobada el 13 dic:
   2B-1 (componentes de formulario, menú lateral, Ajustes y bocetos animados en los diálogos) fusionado (PR 12);
-  2B-2 (Academic, Projects, Personal, Ideas e Inicio con datos reales, ADR-021) en el PR 14. Capturas de referencia regrabadas a mano con `screenshots.yml` (PR 13).
+  2B-2 (Academic, Projects, Personal, Ideas e Inicio con datos reales, ADR-021) fusionado (PR 14). Capturas de referencia regrabadas a mano con `screenshots.yml` (PR 13).
 - **Forma de trabajo:** protocolo de desarrollo autónomo supervisado (ADR-018), vigente desde el PR 6. Vigilante local
   en modo preventivo, en periodo de prueba durante la 2A-ter (etapa 4 de su activación, `DEV_PROTOCOL.md` §9).
-- **Próximo paso posible:** que el autor autorice la fusión del PR 14; después, la prueba manual de que una
-  actualización firmada conserva los datos, y el cierre de la Fase 2.
+- **Próximo paso posible:** la prueba manual de actualización ya está hecha (13 dic). Queda que el autor apruebe el
+  plan de mejoras de diseño (2C) antes de cerrar la Fase 2.
 - **Android:** APK firmado generado por la CI (artefacto `KIRA-apk`, no publicado en tiendas) con huella
   estable. Desde el 2B-2, Academic, Projects, Personal, Ideas, Inicio y Ajustes guardan y muestran datos reales.
 - **iOS (PR 10):** app mínima que abre la interfaz común en el simulador y 31 pruebas en el simulador. Sin firma ni
