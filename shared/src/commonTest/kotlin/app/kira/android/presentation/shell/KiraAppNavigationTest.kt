@@ -95,6 +95,18 @@ class KiraAppNavigationTest : UiTest() {
         onNodeWithText("CONCENTRACIÓN").assertIsDisplayed()
     }
 
+    @Test
+    fun sectionNotReadyOffersTheSpacesThatWork() = runComposeUiTest {
+        showApp()
+        tab("Keep").performClick()
+        onNodeWithText("Mientras tanto").performScrollTo().assertIsDisplayed()
+        onAllNodesWithText("Academic")
+            .filterToOne(!hasAnyAncestor(hasTestTag(KiraTestTags.Drawer)))
+            .performScrollTo()
+            .performClick()
+        onNodeWithText("ESTUDIO").assertIsDisplayed()
+    }
+
     private fun ComposeUiTest.tab(label: String) = inside(KiraTestTags.BottomBar, label)
 
     private fun ComposeUiTest.inside(tag: String, text: String) =

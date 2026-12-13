@@ -215,10 +215,10 @@ private fun KiraNavHost(navController: NavHostController, motion: KiraMotion) {
                 },
             )
         }
-        composable<KeepRoute> { SectionScreen(SectionCatalog.keep) }
-        composable<CalendarRoute> { SectionScreen(SectionCatalog.calendar) }
-        composable<PlanRoute> { SectionScreen(SectionCatalog.plan) }
-        composable<NucleoRoute> { SectionScreen(SectionCatalog.nucleo) }
+        composable<KeepRoute> { SectionScreen(SectionCatalog.keep, onOpenWorkspace = navController::navigateToWorkspace) }
+        composable<CalendarRoute> { SectionScreen(SectionCatalog.calendar, onOpenWorkspace = navController::navigateToWorkspace) }
+        composable<PlanRoute> { SectionScreen(SectionCatalog.plan, onOpenWorkspace = navController::navigateToWorkspace) }
+        composable<NucleoRoute> { SectionScreen(SectionCatalog.nucleo, onOpenWorkspace = navController::navigateToWorkspace) }
         composable<WorkspaceRoute>(typeMap = WorkspaceRouteTypeMap) { entry ->
             when (val space = entry.toRoute<WorkspaceRoute>().space) {
                 WorkspaceKind.Academic -> AcademicRoute(
@@ -263,7 +263,7 @@ private fun KiraNavHost(navController: NavHostController, motion: KiraMotion) {
             )
         }
         composable<ToolRoute>(typeMap = ToolRouteTypeMap) { entry ->
-            SectionScreen(SectionCatalog.tool(entry.toRoute<ToolRoute>().tool))
+            SectionScreen(SectionCatalog.tool(entry.toRoute<ToolRoute>().tool), onOpenWorkspace = navController::navigateToWorkspace)
         }
         composable<SettingsRoute> { SettingsRoute() }
     }
