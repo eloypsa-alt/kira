@@ -79,9 +79,9 @@
 
 | # | Etapa | Criterio de aceptación | Commit | Recuento de la CI (Linux / iOS) | Run |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Componentes (2B-1) | Los 4 componentes y el calendario con estilo KIRA en `:core:designsystem`, con pruebas comunes que pasan en Linux y en el simulador; añadidos al catálogo | | | |
-| 2 | Menú lateral (2B-1) | Sin estrella ni separadores amarillos; capturas del menú y del catálogo regrabadas con `screenshots.yml` y revisadas por el autor; las demás capturas, idénticas | | | |
-| 3 | Ajustes (2B-1) | Pantalla desde el menú; la preferencia se guarda, sobrevive al cerrar y abrir (prueba con base en archivo) y `KiraMotion` la aplica en toda la app | | | |
+| 1 | Componentes (2B-1) | Los 4 componentes y el calendario con estilo KIRA en `:core:designsystem`, con pruebas comunes que pasan en Linux y en el simulador; añadidos al catálogo | `071c7f7`, `7fdd925` | domain 9, data 13, designsystem 6, shared 14, app 11 / iOS: IOS1 | [49130581280](https://github.com/eloypsa-alt/kira/actions/runs/49130581280) |
+| 2 | Menú lateral (2B-1) | Sin estrella ni separadores amarillos; capturas del menú y del catálogo regrabadas con `screenshots.yml` y revisadas por el autor; las demás capturas, idénticas | `7e80fb0`, `4ac4211` | Al final del 2B-1 (fila 3) | — |
+| 3 | Ajustes (2B-1) | Pantalla desde el menú; la preferencia se guarda, sobrevive al cerrar y abrir (prueba con base en archivo) y `KiraMotion` la aplica en toda la app. La persistencia al cerrar y abrir la cubre la prueba existente `core/data/src/androidHostTest/.../PreferencesPersistenceTest.kt` (base en archivo); `SettingsTest` usa la capa de datos de prueba | `55613a5` a `REVCOMMIT` | domain 9, data 13, designsystem 6, shared 18, app 13 / iOS: IOS2 | [49134178976](https://github.com/eloypsa-alt/kira/actions/runs/49134178976) |
 | 4 | Academic (2B-2) | Lista de semestres, detalle con asignaturas, formularios, mover asignatura, archivar, restaurar y eliminar con confirmación y recuento | | | |
 | 5 | Projects, Personal e Ideas (2B-2) | Lista por espacio con filtro por estado, formulario, cambio de estado, archivar y eliminar | | | |
 | 6 | Inicio y documentación (2B-2) | Actividad reciente real con enlaces; ADR nuevos, README y KIRA_CONTEXT | | | |
@@ -125,16 +125,30 @@ migración y prueba de que los datos sobreviven (ADR-013).
 | 2026-12-13 | Sin captura de referencia del calendario; se prueba con una prueba de interfaz común | Material 3 marca el día de hoy con el reloj real, así que la imagen cambiaría cada día y la comparación píxel a píxel fallaría | Captura que falla cada día |
 | 2026-12-13 | El diálogo de eliminar tiene un tono "Peligro" con dos bocetos de dibujo animado fuera del cuadro (una exclamación y un triángulo de aviso) que "hierven" como en los dibujos 2D; quietos si las animaciones están desactivadas | Petición del autor del 13 de diciembre, sobre las capturas del 2B-1 | Iconos fijos |
 | 2026-12-13 | Capturas de referencia regrabadas con `screenshots.yml`: cambian `drawerOpen` (menú) y `designCatalog` (glifo nuevo de Ajustes); nuevas `formCatalog` y `confirmDialog`; las otras 9 salen idénticas | Etapas 1 a 3 | — |
+| 2026-12-13 | Los bocetos animados del diálogo son una excepción, pedida por el autor, a la exclusión de los "iconos animados con estilo de dibujo 2D": solo entran estos dos bocetos del tono Peligro; el resto de iconos animados sigue fuera de la 2B | Petición del autor del 13 de diciembre | Aplicar el estilo a todos los iconos ahora |
 
 ## Revisión independiente
 
 | # | Hallazgo del revisor | Resolución (Corregido / Rechazado / Escalado) | Commit o motivo |
 | --- | --- | --- | --- |
+| 1 | Al arrancar, hasta que DataStore responde, `rememberKiraMotion` usa "Seguir el sistema": si el usuario eligió "Siempre desactivadas" y el sistema anima, los primeros fotogramas pueden animarse (menor) | Rechazado | Dura unos milisegundos y solo afecta a la entrada de la primera pantalla. Elegir "sin animación" hasta tener respuesta quitaría la animación de entrada a todos los demás usuarios |
+| 2 | Ajustes muestra "Animaciones" como título y otra vez como etiqueta "ANIMACIONES" del selector (menor) | Corregido | La etiqueta del selector es opcional y Ajustes no la pone (`REVCOMMIT`) |
+| 3 | `contentDescription = label` en el campo de texto podría hacer que TalkBack lea la etiqueta en vez del texto escrito (sugerencia) | Escalado al 2B-2 | Se comprueba con TalkBack y VoiceOver cuando los formularios lleguen a pantallas reales (etapa 4); hoy ninguna pantalla usa el campo |
+| 4 | Con el tono Peligro el botón de confirmar sigue en amarillo, y tocar el margen de 60 dp no cierra el diálogo (sugerencia) | Rechazado | El autor revisó y aprobó el diálogo así; el amarillo es el color de acción de KIRA y los bocetos ya marcan el peligro. El margen es pequeño; fuera de él el diálogo se cierra |
+| 5 | Los bocetos se recomponen unas 6 veces por segundo con las animaciones activas (sugerencia) | Rechazado | Son dos dibujos pequeños en un diálogo que dura segundos; el coste es despreciable y el código queda más simple |
+| 6 | `modifier = Modifier` sobrante en `KiraDatePickerDialog` (menor) | Corregido | `REVCOMMIT` |
+| 7 | `SettingsTest` no prueba la persistencia al cerrar y abrir (menor) | Corregido | La carta cita la prueba existente `PreferencesPersistenceTest` en el criterio de la etapa 3 |
+| 8 | La comprobación de "Siempre activas" depende de haber elegido antes "Siempre desactivadas" (sugerencia) | Rechazado | Es intencionado: la prueba demuestra el cambio en los dos sentidos dentro de la misma sesión |
+| 9 | `KIRA_CONTEXT.md` desactualizado (control de animaciones, menú lateral, PR 10) (media) | Corregido | `REVCOMMIT` |
+| 10 | Columnas de commit, recuentos y run vacías (menor) | Corregido | Esta tabla de etapas, con los recuentos reales de la CI |
+| 11 | Los bocetos animados contradicen la exclusión de iconos animados (menor) | Corregido | Anotada como excepción en "Decisiones tomadas durante la fase" |
 
 ## Incidencias y paradas
 
 | Fecha | Qué pasó | Evidencia | Decisión del autor |
 | --- | --- | --- | --- |
+| 2026-12-13 | `SettingsTest` falló en la CI y se arregló al tercer intento (el límite del protocolo): la prueba esperaba una variable que no deja recomponer; ahora espera al árbol de semántica | Runs de `2b22ba9` y `407610b` (fallo) y `0e4caae` (verde, shared 18 de 18) | No hizo falta: se resolvió dentro del límite |
+| 2026-12-13 | `release-check.yml` falló de forma intermitente en el emulador (no apareció un texto) en `7e80fb0`, `55613a5` y `85cc36d`. Con el mismo código pasó en `1a96206`, y `85cc36d` solo cambia una imagen de referencia, así que no viene del código. Se relanzó el trabajo fallido | [49134178943](https://github.com/eloypsa-alt/kira/actions/runs/49134178943) | No hizo falta. Si se repite, se propone que `walk_app.py` espere más al primer arranque |
 
 ## Cierre
 

@@ -28,12 +28,13 @@ import app.kira.core.designsystem.theme.KiraTheme
 
 /**
  * Single choice among a few options, shown as pills (for example a project's status or the
- * animation setting). Screen readers hear a group of radio buttons.
+ * animation setting). Screen readers hear a group of radio buttons. Pass a null [label] when the
+ * screen already shows a heading for the group, so it is not repeated.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun <T> KiraOptionSelector(
-    label: String,
+    label: String?,
     options: List<T>,
     selected: T,
     optionLabel: (T) -> String,
@@ -43,8 +44,10 @@ fun <T> KiraOptionSelector(
     val colors = KiraTheme.colors
     val shape = KiraTheme.shapes.pill
     Column(modifier) {
-        KiraText(label.uppercase(), style = KiraTheme.typography.micro, color = colors.onBackgroundMuted)
-        Spacer(Modifier.height(8.dp))
+        if (label != null) {
+            KiraText(label.uppercase(), style = KiraTheme.typography.micro, color = colors.onBackgroundMuted)
+            Spacer(Modifier.height(8.dp))
+        }
         FlowRow(
             Modifier.selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),

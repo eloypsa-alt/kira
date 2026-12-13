@@ -47,7 +47,7 @@ fun KiraDatePickerDialog(
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            KiraButton(confirmLabel, onClick = { onConfirm(state.selectedDateMillis) }, modifier = Modifier)
+            KiraButton(confirmLabel, onClick = { onConfirm(state.selectedDateMillis) })
         },
         dismissButton = {
             KiraButton(dismissLabel, onClick = onDismiss, style = KiraButtonStyle.Outline)

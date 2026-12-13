@@ -69,7 +69,8 @@ fun SettingsScreen(
         // Until DataStore answers, the options are not shown, so a stored choice never flickers.
         if (state.loaded) {
             KiraOptionSelector(
-                label = stringResource(Res.string.settings_animations_title),
+                // The heading above already names the group.
+                label = null,
                 options = AnimationMode.entries,
                 selected = state.animationMode,
                 optionLabel = { labels.getValue(it) },
