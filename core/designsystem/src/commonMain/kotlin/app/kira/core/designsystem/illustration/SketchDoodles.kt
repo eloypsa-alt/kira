@@ -116,3 +116,62 @@ fun KiraSketchWarning(color: Color, modifier: Modifier = Modifier, strokeWidth: 
         }
     }
 }
+
+/** A wobbly question mark with two small "thinking" dashes: for questions that are not dangerous. */
+@Composable
+fun KiraSketchQuestion(color: Color, modifier: Modifier = Modifier, strokeWidth: Dp = 3.2.dp) {
+    val frame = rememberBoilFrame()
+    Canvas(modifier) {
+        Sketch(this, frame, color, strokeWidth).apply {
+            line(7f, 7.5f, 8.5f, 3.6f, 12.5f, 2.5f, 16.4f, 4.2f, 16.8f, 8f, 12.2f, 11.4f, 12f, 15f)
+            dot(12f, 20f, 1.9f, 5)
+            line(3f, 12f, 4.6f, 10.4f)
+            line(19.6f, 13.2f, 21.4f, 14.6f)
+        }
+    }
+}
+
+/** A loose spiral, like a pen doodle in a margin. */
+@Composable
+fun KiraSketchSwirl(color: Color, modifier: Modifier = Modifier, strokeWidth: Dp = 2.2.dp) {
+    val frame = rememberBoilFrame()
+    Canvas(modifier) {
+        Sketch(this, frame, color, strokeWidth).apply {
+            line(12f, 12f, 14f, 11f, 14.5f, 14f, 11f, 16f, 8f, 13f, 9f, 8.5f, 13.5f, 6.5f, 18.5f, 9f, 19.5f, 14.5f, 16.5f, 19.5f, 10.5f, 21f)
+        }
+    }
+}
+
+/** A small calendar page with one day circled twice, as if marked with a marker. */
+@Composable
+fun KiraSketchCalendarPage(color: Color, modifier: Modifier = Modifier, strokeWidth: Dp = 2.4.dp) {
+    val frame = rememberBoilFrame()
+    Canvas(modifier) {
+        Sketch(this, frame, color, strokeWidth).apply {
+            line(3f, 5.5f, 21f, 5f, 21.3f, 21f, 3.2f, 21.3f, close = true)
+            line(3.2f, 9.5f, 21f, 9.2f)
+            // Rings on top of the page.
+            line(8f, 2.5f, 8f, 7f)
+            line(16f, 2.5f, 16f, 7f)
+            // The circled day, traced twice like a quick marker loop.
+            line(10.5f, 12.5f, 15.5f, 12.8f, 16f, 18f, 10.2f, 18.2f, 9.8f, 13.2f, 13.5f, 11.8f)
+            dot(7f, 14f, 0.9f, 1)
+            dot(7f, 18f, 0.9f, 6)
+            dot(18.6f, 18.2f, 0.9f, 3)
+        }
+    }
+}
+
+/** A pencil drawn at an angle, with a tiny scribble coming out of its tip. */
+@Composable
+fun KiraSketchPencil(color: Color, modifier: Modifier = Modifier, strokeWidth: Dp = 2.2.dp) {
+    val frame = rememberBoilFrame()
+    Canvas(modifier) {
+        Sketch(this, frame, color, strokeWidth).apply {
+            line(17f, 2.5f, 21.5f, 7f, 8.5f, 20f, 4f, 15.5f, close = true)
+            line(4f, 15.5f, 2.5f, 21.5f, 8.5f, 20f)
+            line(14.5f, 5f, 19f, 9.5f)
+            line(2f, 23f, 5f, 22.2f, 7f, 23.2f)
+        }
+    }
+}

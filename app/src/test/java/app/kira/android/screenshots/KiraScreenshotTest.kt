@@ -27,6 +27,7 @@ import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import app.kira.core.designsystem.component.KiraConfirmDialog
+import app.kira.core.designsystem.component.KiraDatePickerDialog
 import app.kira.core.designsystem.component.KiraDialogTone
 import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
@@ -180,6 +181,43 @@ class KiraScreenshotTest {
         }
         compose.waitForIdle()
         // Dialogs live in their own window: capture the whole screen, not only the root.
+        captureScreenRoboImage()
+    }
+
+    @Test
+    fun confirmDialogNeutral() {
+        compose.setContent {
+            KiraTheme(motion = KiraMotion(enabled = false)) {
+                KiraConfirmDialog(
+                    title = "¿Archivar el semestre?",
+                    message = "Dejará de aparecer en la lista. Podrás restaurarlo desde Archivados.",
+                    confirmLabel = "Archivar",
+                    dismissLabel = "Cancelar",
+                    onConfirm = {},
+                    onDismiss = {},
+                )
+            }
+        }
+        compose.waitForIdle()
+        captureScreenRoboImage()
+    }
+
+    @Test
+    fun datePickerDialog() {
+        compose.setContent {
+            KiraTheme(motion = KiraMotion(enabled = false)) {
+                KiraDatePickerDialog(
+                    // 2026-03-02T00:00:00Z. A past month, so Material's "today" ring (real clock) never
+                    // appears in the image and the reference stays the same every day.
+                    initialSelectedDateMillis = 1_772_409_600_000L,
+                    confirmLabel = "Aceptar",
+                    dismissLabel = "Cancelar",
+                    onConfirm = {},
+                    onDismiss = {},
+                )
+            }
+        }
+        compose.waitForIdle()
         captureScreenRoboImage()
     }
 
