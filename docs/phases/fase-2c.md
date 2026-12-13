@@ -114,7 +114,7 @@ migración y prueba de que los datos sobreviven (ADR-013).
 | Fecha | Qué pasó | Evidencia | Decisión del autor |
 | --- | --- | --- | --- |
 | 2026-12-13 | `MotionUiTest` falló: los límites de un nodo no incluyen la capa de dibujo. Corregido al primer intento: la prueba registra el fotograma del temblor | Runs de `902af99` (fallo) y `a4e0988` (verde, designsystem 8 de 8) | No hizo falta |
-| 2026-12-13 | La captura `inicioBottom` cambiaba entre ejecuciones: Inicio es más corto y cuatro deslizamientos paraban a mitad de la inercia. Corregido al segundo intento: desplazar hasta la frase final dentro de Inicio (la misma frase está en el menú lateral) | Runs de `d096051` y `a2d2230` (fallo) y `d444cc2` (verde) | No hizo falta |
+| 2026-12-13 | La captura `inicioBottom` cambiaba entre ejecuciones: Inicio es más corto y cuatro deslizamientos paraban a mitad de la inercia. Corregido al tercer intento (el límite del protocolo): desplazar hasta la frase final dentro de Inicio (la misma frase está en el menú lateral) y, antes, esperar a que aparezca el estado vacío de Actividad reciente, que llega cuando responde la base de datos y alarga la página | Runs de `d096051`, `a2d2230` y `8463130` (fallo) y `455aed7` (verde) | No hizo falta |
 | 2026-12-13 | `release-check.yml` volvió a fallar de forma intermitente en `80a8eaa` y `d096051`: el primer texto de Inicio no apareció ni en 150 s. `walk_app.py` ahora pulsa "Esperar" si un diálogo del sistema tapa la app, y antes de fallar imprime los textos en pantalla y guarda `fallo.png`, para encontrar la causa la próxima vez | Runs [49161392587](https://github.com/eloypsa-alt/kira/actions/runs/49161392587) y 49163773994; verde en `a2d2230` y `d444cc2` | No hizo falta |
 
 ## Cierre
