@@ -84,7 +84,7 @@
 | 3 | Ajustes (2B-1) | Pantalla desde el menú; la preferencia se guarda, sobrevive al cerrar y abrir (prueba con base en archivo) y `KiraMotion` la aplica en toda la app. La persistencia al cerrar y abrir la cubre la prueba existente `core/data/src/androidHostTest/.../PreferencesPersistenceTest.kt` (base en archivo); `SettingsTest` usa la capa de datos de prueba | `55613a5` a `0a751a6` (bocetos de los diálogos: `29da25c` a `d4b1f52`) | domain 9, data 13, designsystem 6, shared 18, app 15 / iOS: domain 9, data 7, designsystem 6, shared 17 (39), [49139912746](https://github.com/eloypsa-alt/kira/actions/runs/49139912746) sobre `d4b1f52` y la ejecución manual final sobre la cabeza del PR | [49140784404](https://github.com/eloypsa-alt/kira/actions/runs/49140784404) |
 | 4 | Academic (2B-2) | Lista de semestres, detalle con asignaturas, formularios, mover asignatura, archivar, restaurar y eliminar con confirmación y recuento | `04766cb`, `02f56bb` | Fila 6 | — |
 | 5 | Projects, Personal e Ideas (2B-2) | Lista por espacio con filtro por estado, formulario, cambio de estado, archivar y eliminar | `02f56bb` | Fila 6 | — |
-| 6 | Inicio y documentación (2B-2) | Actividad reciente real con enlaces; ADR nuevos, README y KIRA_CONTEXT | `4e9d385` a REVC2 | RECUENTO2B2 | RUN2B2 |
+| 6 | Inicio y documentación (2B-2) | Actividad reciente real con enlaces; ADR nuevos, README y KIRA_CONTEXT | `4e9d385` a `f9f5cb3` | domain 9, data 13, designsystem 6, shared 27, app 20 / iOS: domain 9, data 7, designsystem 6, shared 26 (48), [49150060363](https://github.com/eloypsa-alt/kira/actions/runs/49150060363) sobre `f9f5cb3` | [49150049856](https://github.com/eloypsa-alt/kira/actions/runs/49150049856) |
 
 Los recuentos se copian de la CI, nunca de una ejecución local. Las pruebas del simulador de iOS se lanzan a mano
 (ADR-020) antes de marcar cada PR como listo.
@@ -152,17 +152,17 @@ migración y prueba de que los datos sobreviven (ADR-013).
 
 | # | Hallazgo del revisor | Resolución (Corregido / Rechazado / Escalado) | Commit o motivo |
 | --- | --- | --- | --- |
-| 1 | Dos toques rápidos en la actividad reciente podían dejar una navegación pendiente que se repetía al volver a Inicio (media) | Corregido | Un toque a la vez hasta que navega (REVC2) |
+| 1 | Dos toques rápidos en la actividad reciente podían dejar una navegación pendiente que se repetía al volver a Inicio (media) | Corregido | Un toque a la vez hasta que navega (`f9f5cb3`) |
 | 2 | Tocar una asignatura o un proyecto reciente que ya no existe no hace nada (menor) | Rechazado | La lista sale de la base de datos: un elemento borrado desaparece de ella al instante, así que en la práctica no se puede tocar |
-| 3 | Archivar y eliminar sin protección contra el doble toque (menor) | Corregido | Un cambio a la vez en el detalle del semestre y en los formularios (REVC2) |
-| 4 | Un doble toque en una fila apilaba dos veces la misma pantalla (menor) | Corregido | `navigateSingleTop` en las rutas nuevas (REVC2) |
-| 5 | Guardar estaba activo antes de cargar el elemento editado (menor) | Corregido | `KiraFormScreen` desactiva Guardar hasta cargar (REVC2) |
-| 6 | Un semestre archivado con asignaturas ofrecía "Archivar en su lugar" (menor) | Corregido | El diálogo solo explica; `KiraConfirmDialog` admite no tener botón de confirmar (REVC2) |
-| 7 | Al mover una asignatura de un semestre archivado no se podía volver a elegir el original (menor) | Corregido | El semestre de origen siempre se ofrece (REVC2) |
+| 3 | Archivar y eliminar sin protección contra el doble toque (menor) | Corregido | Un cambio a la vez en el detalle del semestre y en los formularios (`f9f5cb3`) |
+| 4 | Un doble toque en una fila apilaba dos veces la misma pantalla (menor) | Corregido | `navigateSingleTop` en las rutas nuevas (`f9f5cb3`) |
+| 5 | Guardar estaba activo antes de cargar el elemento editado (menor) | Corregido | `KiraFormScreen` desactiva Guardar hasta cargar (`f9f5cb3`) |
+| 6 | Un semestre archivado con asignaturas ofrecía "Archivar en su lugar" (menor) | Corregido | El diálogo solo explica; `KiraConfirmDialog` admite no tener botón de confirmar (`f9f5cb3`) |
+| 7 | Al mover una asignatura de un semestre archivado no se podía volver a elegir el original (menor) | Corregido | El semestre de origen siempre se ofrece (`f9f5cb3`) |
 | 8 | Eliminar asignatura o proyecto no da un número (sugerencia) | Corregido | Anotado en "Decisiones tomadas durante la fase" |
-| 9 | La actividad reciente mostraba el estado vacío antes de cargar; el icono no distingue el espacio del proyecto (sugerencia) | Corregido / Rechazado | El estado vacío solo aparece tras cargar (REVC2). Todos los proyectos usan el icono de Projects porque `RecentItem` no lleva el espacio; cambiarlo tocaría la consulta de la base de datos |
+| 9 | La actividad reciente mostraba el estado vacío antes de cargar; el icono no distingue el espacio del proyecto (sugerencia) | Corregido / Rechazado | El estado vacío solo aparece tras cargar (`f9f5cb3`). Todos los proyectos usan el icono de Projects porque `RecentItem` no lleva el espacio; cambiarlo tocaría la consulta de la base de datos |
 | 11 | Recuento de pruebas | Correcto | 27 en Linux |
-| 12 | Ninguna prueba editaba un semestre existente (menor) | Corregido | `createsASemesterAndASubject` lo edita y comprueba el nombre guardado (REVC2) |
+| 12 | Ninguna prueba editaba un semestre existente (menor) | Corregido | `createsASemesterAndASubject` lo edita y comprueba el nombre guardado (`f9f5cb3`) |
 | 13 | Pruebas que buscan por texto (sugerencia) | Rechazado | Buscan lo que ve una persona; los toques ya excluyen diálogos y campos de texto |
 | 14 | Carta sin las etapas 4 a 6 ni las decisiones del ADR-021; hallazgo 3 del 2B-1 pendiente (media) | Corregido / Escalado | Carta al día. La lectura con TalkBack y VoiceOver necesita un teléfono real: queda para la prueba manual en un dispositivo, junto con la de actualización firmada |
 | 15 | ADR-021 y la carta prometían bocetos nuevos en los diálogos del 2B-2 (menor) | Corregido | Texto corregido: reutilizan los tonos existentes |
@@ -173,6 +173,7 @@ migración y prueba de que los datos sobreviven (ADR-013).
 | --- | --- | --- | --- |
 | 2026-12-13 | `SettingsTest` falló en la CI y se arregló al tercer intento (el límite del protocolo): la prueba esperaba una variable que no deja recomponer; ahora espera al árbol de semántica | Runs de `2b22ba9` y `407610b` (fallo) y `0e4caae` (verde, shared 18 de 18) | No hizo falta: se resolvió dentro del límite |
 | 2026-12-13 | Con el panel propio del calendario, la prueba `datePickerDialogReturnsTheSelectedDate` falló en Linux: en la pantalla baja de Robolectric los botones quedan fuera de la vista. Se arregló al primer intento desplazando el panel hasta ellos | Run 49139913058 (fallo) y 49140784404 (verde) | No hizo falta |
+| 2026-12-13 | En el 2B-2, dos pruebas de interfaz tocaban antes de que el formulario se cerrara (una encontraba el campo de texto con el mismo nombre). Se arreglaron al segundo intento: guardar espera a que el formulario se cierre y los toques excluyen campos de texto | Runs de `02f56bb` (fallo) y `4e9d385` (verde, shared 27 de 27) | No hizo falta |
 | 2026-12-13 | `release-check.yml` falló de forma intermitente en el emulador (no apareció un texto) en `7e80fb0`, `55613a5` y `85cc36d`. Con el mismo código pasó en `1a96206`, y `85cc36d` solo cambia una imagen de referencia, así que no viene del código. Se relanzó el trabajo fallido | [49134178943](https://github.com/eloypsa-alt/kira/actions/runs/49134178943) | No hizo falta. Si se repite, se propone que `walk_app.py` espere más al primer arranque |
 
 ## Cierre
