@@ -17,7 +17,7 @@
 
 | Fuente | Revisada | Notas |
 | --- | --- | --- |
-| Repositorio `eloypsa-alt/kira` (público desde el 12 dic 2026 por decisión del autor, para tener minutos de CI ilimitados; volverá a ser privado al terminar el proyecto; como GitHub bloquea `pull_request_target` por defecto en los repositorios públicos desde el 2 dic 2026, el autor creó la política de Actions `guardas`, limitada a `.github/workflows/guards.yml`, para que la guarda de los PR siga funcionando), rama `main` y ramas remotas | Sí | Código, `README.md`, `docs/DECISIONS.md` (ADR-001 a ADR-017), `docs/SIGNING.md`, `docs/BACKUP_FORMAT.md`, workflows |
+| Repositorio `eloypsa-alt/kira` (público desde el 12 dic 2026 por decisión del autor, para tener minutos de CI ilimitados; volverá a ser privado al terminar el proyecto; como GitHub bloquea `pull_request_target` por defecto en los repositorios públicos desde el 2 dic 2026, el autor creó la política de Actions `guardas` (activa, limitada a `.github/workflows/guards.yml`, con todos los eventos permitidos, `pull_request_target` incluido) para que la guarda de los PR siga funcionando), rama `main` y ramas remotas | Sí | Código, `README.md`, `docs/DECISIONS.md` (ADR-001 a ADR-017), `docs/SIGNING.md`, `docs/BACKUP_FORMAT.md`, workflows |
 | PR 1 a PR 4 (descripción, comentarios, revisiones, quién fusionó) | Sí | Ninguno tiene comentarios ni revisiones en GitHub |
 | Ejecuciones de GitHub Actions y sus logs | Sí | Huella de firma y resultados |
 | Claude Docs: "KIRA · Revisión técnica del PR 1 (Fase 1)" | Sí | 10 dic 2026 |
