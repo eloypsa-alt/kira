@@ -22,6 +22,14 @@ import kotlinx.serialization.Serializable
 /** Settings, reached from the drawer (Phase 2B). */
 @Serializable data object SettingsRoute
 
+/*
+ * Academic (Phase 2B-2). Ids travel as plain strings so that no argument needs reflection on iOS;
+ * an empty id in a form route means "create a new one".
+ */
+@Serializable data class SemesterRoute(val id: String)
+@Serializable data class SemesterFormRoute(val id: String = "")
+@Serializable data class SubjectFormRoute(val semesterId: String, val id: String = "")
+
 // @Keep: R8 must not obfuscate enums used as navigation arguments (lint MissingKeepAnnotation).
 @KeepForR8
 @Serializable

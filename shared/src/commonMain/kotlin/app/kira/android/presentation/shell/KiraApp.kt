@@ -48,6 +48,16 @@ import app.kira.android.navigation.topLevelOwner
 import app.kira.android.presentation.home.HomeRoute
 import app.kira.android.presentation.section.SectionCatalog
 import app.kira.android.presentation.section.SectionScreen
+import app.kira.android.presentation.academic.AcademicRoute
+import app.kira.android.presentation.academic.SemesterDetailRoute
+import app.kira.android.presentation.academic.SemesterFormEntry
+import app.kira.android.presentation.academic.SubjectFormEntry
+import app.kira.android.navigation.SemesterFormRoute
+import app.kira.android.navigation.SubjectFormRoute
+import app.kira.android.navigation.SemesterRoute
+import app.kira.android.navigation.WorkspaceKind
+import app.kira.core.domain.model.SemesterId
+import app.kira.core.domain.model.SubjectId
 import app.kira.core.designsystem.component.KiraBottomBar
 import app.kira.core.designsystem.component.KiraTabItem
 import app.kira.core.designsystem.component.KiraTopBar
@@ -167,7 +177,35 @@ private fun KiraNavHost(navController: NavHostController, motion: KiraMotion) {
         composable<PlanRoute> { SectionScreen(SectionCatalog.plan) }
         composable<NucleoRoute> { SectionScreen(SectionCatalog.nucleo) }
         composable<WorkspaceRoute>(typeMap = WorkspaceRouteTypeMap) { entry ->
-            SectionScreen(SectionCatalog.workspace(entry.toRoute<WorkspaceRoute>().space))
+            when (val space = entry.toRoute<WorkspaceRoute>().space) {
+                WorkspaceKind.Academic -> AcademicRoute(
+                    onOpenSemester = { navController.navigate(SemesterRoute(it.value)) },
+                    onNewSemester = { navController.navigate(SemesterFormRoute()) },
+                )
+                else -> SectionScreen(SectionCatalog.workspace(space))
+            }
+        }
+        composable<SemesterRoute> { entry ->
+            val id = SemesterId(entry.toRoute<SemesterRoute>().id)
+            SemesterDetailRoute(
+                id = id,
+                onEdit = { navController.navigate(SemesterFormRoute(id.value)) },
+                onNewSubject = { navController.navigate(SubjectFormRoute(id.value)) },
+                onOpenSubject = { navController.navigate(SubjectFormRoute(id.value, it.value)) },
+                onDeleted = { navController.popBackStack() },
+            )
+        }
+        composable<SemesterFormRoute> { entry ->
+            val id = entry.toRoute<SemesterFormRoute>().id.takeIf { it.isNotEmpty() }?.let(::SemesterId)
+            SemesterFormEntry(id = id, onDone = { navController.popBackStack() })
+        }
+        composable<SubjectFormRoute> { entry ->
+            val route = entry.toRoute<SubjectFormRoute>()
+            SubjectFormEntry(
+                id = route.id.takeIf { it.isNotEmpty() }?.let(::SubjectId),
+                semesterId = SemesterId(route.semesterId),
+                onDone = { navController.popBackStack() },
+            )
         }
         composable<ToolRoute>(typeMap = ToolRouteTypeMap) { entry ->
             SectionScreen(SectionCatalog.tool(entry.toRoute<ToolRoute>().tool))
