@@ -16,8 +16,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -81,7 +83,10 @@ fun KiraDatePickerDialog(
                     .verticalScroll(rememberScrollState())
                     .padding(bottom = 20.dp),
             ) {
-                DatePicker(state = state, colors = pickerColors, showModeToggle = false)
+                // The year menu arrow takes the ambient content colour, not one of the picker colours.
+                CompositionLocalProvider(LocalContentColor provides colors.onBackground) {
+                    DatePicker(state = state, colors = pickerColors, showModeToggle = false)
+                }
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 20.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),

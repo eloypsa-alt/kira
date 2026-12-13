@@ -153,11 +153,11 @@ fun KiraSketchCalendarPage(color: Color, modifier: Modifier = Modifier, strokeWi
             // Rings on top of the page.
             line(8f, 2.5f, 8f, 7f)
             line(16f, 2.5f, 16f, 7f)
-            // The circled day, traced twice like a quick marker loop.
-            line(10.5f, 12.5f, 15.5f, 12.8f, 16f, 18f, 10.2f, 18.2f, 9.8f, 13.2f, 13.5f, 11.8f)
-            dot(7f, 14f, 0.9f, 1)
-            dot(7f, 18f, 0.9f, 6)
-            dot(18.6f, 18.2f, 0.9f, 3)
+            // Other days as short ticks, and one day circled with a quick marker loop.
+            line(5.6f, 13.2f, 7.4f, 13.2f)
+            line(5.6f, 17.6f, 7.4f, 17.6f)
+            dot(14.5f, 15.4f, 0.9f, 2)
+            line(11.6f, 14.0f, 13.2f, 12.6f, 15.7f, 12.4f, 17.9f, 13.6f, 18.7f, 15.8f, 17.6f, 18.0f, 15.0f, 19.2f, 11.9f, 18.7f, 9.7f, 16.7f, 9.6f, 13.9f, 11.8f, 11.5f)
         }
     }
 }
