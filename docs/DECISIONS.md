@@ -307,3 +307,26 @@ Registro breve de decisiones de arquitectura. Cada entrada indica contexto, deci
   autor creó la política de Actions `guardas` (activa, limitada a `guards.yml`) para que la guarda de los PR
   siga funcionando. Los artefactos de la CI, incluido el APK firmado `KIRA-apk`, y los logs quedan visibles
   para cualquier usuario de GitHub; no contienen secretos.
+
+## ADR-021 · Pantallas con datos del 2B-2: rutas con ids de texto y bocetos por diálogo
+
+- **Contexto:** el 2B-2 convierte Academic, Projects, Personal, Ideas e Inicio en pantallas que guardan datos
+  (carta `docs/phases/fase-2b.md`, decisiones E1 a E5 y respuestas del autor). Las pantallas viven en `:shared`
+  y se ejecutan igual en Android e iOS, donde no hay reflexión para los argumentos de navegación.
+- **Decisión:**
+  - Las rutas nuevas (`SemesterRoute`, `SemesterFormRoute`, `SubjectFormRoute`, `ProjectFormRoute`) llevan los ids
+    como texto; un id vacío en una ruta de formulario significa "crear". El espacio de un proyecto viaja como el
+    nombre de `WorkspaceKind`. Así ninguna ruta nueva necesita un `NavType` propio.
+  - Cada espacio de proyectos muestra solo los suyos; el filtro (Todos, un estado o Archivo) vive en el
+    ViewModel y no se guarda.
+  - Un semestre con asignaturas no se elimina: el diálogo lo explica, dice cuántas tiene y ofrece archivarlo
+    (archivar es la acción por defecto del plan aprobado).
+  - Inicio abre cada elemento reciente donde vive. Para una asignatura o un proyecto busca su semestre o su
+    espacio con dos casos de uso nuevos de solo lectura (`GetSubjectUseCase`, `GetProjectUseCase`), sin cambiar
+    el modelo guardado.
+  - Cada diálogo de KIRA lleva su propio par de bocetos animados (petición del autor del 13 dic): confirmar,
+    eliminar y calendario, cada uno distinto.
+- **Consecuencias:** no cambian el esquema v1, las migraciones, la firma ni las rutas de almacenamiento. Los
+  textos pasan de 83 a 162. Se puede deshacer pantalla por pantalla volviendo a `SectionScreen`. Alternativas
+  descartadas: ids tipados en las rutas (necesitarían un `NavType` por tipo en iOS) y ampliar `RecentItem` con el
+  padre (cambiaría la consulta de la base de datos).

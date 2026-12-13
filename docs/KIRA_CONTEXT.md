@@ -17,7 +17,7 @@
 
 | Fuente | Revisada | Notas |
 | --- | --- | --- |
-| Repositorio `eloypsa-alt/kira` (público desde el 12 dic 2026 por decisión del autor, para tener minutos de CI ilimitados; volverá a ser privado al terminar el proyecto; como GitHub bloquea `pull_request_target` por defecto en los repositorios públicos desde el 2 dic 2026, el autor creó la política de Actions `guardas` (activa, limitada a `.github/workflows/guards.yml`, con todos los eventos permitidos, `pull_request_target` incluido) para que la guarda de los PR siga funcionando), rama `main` y ramas remotas | Sí | Código, `README.md`, `docs/DECISIONS.md` (ADR-001 a ADR-020), `docs/SIGNING.md`, `docs/BACKUP_FORMAT.md`, workflows |
+| Repositorio `eloypsa-alt/kira` (público desde el 12 dic 2026 por decisión del autor, para tener minutos de CI ilimitados; volverá a ser privado al terminar el proyecto; como GitHub bloquea `pull_request_target` por defecto en los repositorios públicos desde el 2 dic 2026, el autor creó la política de Actions `guardas` (activa, limitada a `.github/workflows/guards.yml`, con todos los eventos permitidos, `pull_request_target` incluido) para que la guarda de los PR siga funcionando), rama `main` y ramas remotas | Sí | Código, `README.md`, `docs/DECISIONS.md` (ADR-001 a ADR-021), `docs/SIGNING.md`, `docs/BACKUP_FORMAT.md`, workflows |
 | PR 1 a PR 4 (descripción, comentarios, revisiones, quién fusionó) | Sí | Ninguno tiene comentarios ni revisiones en GitHub |
 | Ejecuciones de GitHub Actions y sus logs | Sí | Huella de firma y resultados |
 | Claude Docs: "KIRA · Revisión técnica del PR 1 (Fase 1)" | Sí | 10 dic 2026 |
@@ -62,7 +62,7 @@
 | Navegación | Barra inferior con 5 pestañas: **Inicio, Keep, Calendar, Plan, Núcleo** (una pila por pestaña). Cajón lateral con 4 espacios (**Academic, Personal, Projects, Ideas**) y 4 herramientas (**Inbox, Alert, Focus, Progress**). Rutas tipadas `@Serializable` | ADR-007 |
 | Datos ficticios | Prohibidos. Lo que depende de datos muestra un estado vacío diseñado. No hay botones decorativos: todo lo pulsable navega | ADR-008 |
 | Movimiento | Centralizado en `KiraMotion`, respeta "Quitar animaciones" del sistema en Android y "Reducir movimiento" en iOS (`rememberSystemAnimationsEnabled` en `:shared`, se relee al volver a primer plano). La preferencia propia (`AnimationMode`: Sistema / Activado / Desactivado) se almacena en DataStore desde la 2A. En el 2B-1 (PR 12) se elige en la pantalla **Ajustes** (menú lateral) y `rememberKiraMotion` la aplica en toda la app: la elección del usuario gana al sistema | ADR-009, plan de la Fase 2 |
-| Idioma de la interfaz | Español (83 textos en Compose Resources, `shared/src/commonMain/composeResources/`) | Código, ADR-019 |
+| Idioma de la interfaz | Español (162 textos en Compose Resources, `shared/src/commonMain/composeResources/`) | Código, ADR-019 |
 
 ---
 
@@ -357,7 +357,7 @@ migraciones, rutas de almacenamiento, protecciones y ADR anteriores), que se mar
 | --- | --- | --- |
 | Fusionar el PR 10 (Fase 2A-ter) | Implementado; espera la autorización del autor | Carta 2A-ter |
 | Identificador definitivo, firma y distribución de la app iOS | `app.kira.ios.dev` es provisional, solo para el simulador | ADR-019 |
-| Menú lateral sin la estrella pequeña junto a "KIRA" ni los separadores amarillos de las secciones (pedido del autor el 11 dic) | Hecho en el 2B-1 (PR 12), pendiente de fusión | Carta 2B |
+| Menú lateral sin la estrella pequeña junto a "KIRA" ni los separadores amarillos de las secciones (pedido del autor el 11 dic) | Hecho en el 2B-1 (PR 12, fusionado) | Carta 2B |
 | Ideas de diseño del autor: iconos animados con estilo de dibujo 2D (trazo a mano con movimientos leves) y apagar alarmas deslizando con una burbuja que suena | Anotadas como propuesta para la Fase 7 o una fase de diseño posterior; fuera de la 2A-ter | Carta 2A-ter |
 | Barra SwiftUI nativa con Liquid Glass y paso a Xcode 26 | Aplazada a una fase posterior propia (D2) | Propuesta 2A-ter, D2 |
 | Reglas de copia de seguridad de Android (`backup_rules.xml` y `data_extraction_rules.xml` siguen vacías) | Sin decidir; prevista para la Fase 2 | Revisión del PR 1, deuda 3 |
@@ -389,15 +389,16 @@ migraciones, rutas de almacenamiento, protecciones y ADR anteriores), que se mar
 ## 14. Estado actual del proyecto (resumen)
 
 - **Fase 1:** terminada.
-- **Pull Requests:** PR 1 a PR 11 y PR 13 fusionados; PR 12 (2B-1) abierto en esta actualización.
+- **Pull Requests:** PR 1 a PR 13 fusionados; PR 14 (2B-2) abierto en esta actualización.
 - **Fase 2:** en curso. 2A (PR 3), 2A-bis (PR 4) y 2A-ter (PR 10) **fusionadas**. 2B con carta aprobada el 13 dic:
-  2B-1 (componentes de formulario, menú lateral y Ajustes) en el PR 12; 2B-2 (Academic, Projects, Personal, Ideas e
-  Inicio) pendiente. Capturas de referencia regrabadas a mano con `screenshots.yml` (PR 13).
+  2B-1 (componentes de formulario, menú lateral, Ajustes y bocetos animados en los diálogos) fusionado (PR 12);
+  2B-2 (Academic, Projects, Personal, Ideas e Inicio con datos reales, ADR-021) en el PR 14. Capturas de referencia regrabadas a mano con `screenshots.yml` (PR 13).
 - **Forma de trabajo:** protocolo de desarrollo autónomo supervisado (ADR-018), vigente desde el PR 6. Vigilante local
   en modo preventivo, en periodo de prueba durante la 2A-ter (etapa 4 de su activación, `DEV_PROTOCOL.md` §9).
-- **Próximo paso posible:** que el autor autorice la fusión del PR 12; después, el 2B-2.
+- **Próximo paso posible:** que el autor autorice la fusión del PR 14; después, la prueba manual de que una
+  actualización firmada conserva los datos, y el cierre de la Fase 2.
 - **Android:** APK firmado generado por la CI (artefacto `KIRA-apk`, no publicado en tiendas) con huella
-  estable; ninguna pantalla guarda datos todavía.
+  estable. Desde el 2B-2, Academic, Projects, Personal, Ideas, Inicio y Ajustes guardan y muestran datos reales.
 - **iOS (PR 10):** app mínima que abre la interfaz común en el simulador y 31 pruebas en el simulador. Sin firma ni
   pruebas en un iPhone físico.
 - **Fases 3 a 9:** pendientes; su especificación funcional original está por recuperar.
