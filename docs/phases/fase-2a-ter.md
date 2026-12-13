@@ -203,6 +203,8 @@ falsos positivos que aparezcan.
 | Fecha | Qué pasó | Evidencia | Decisión del autor |
 | --- | --- | --- | --- |
 | 2026-12-11 | Dos fallos de CI corregidos dentro de los 3 intentos: las 4 pruebas de navegación fallaban en iOS (tipos de argumento enumerados) y la app de iOS se cerraba al abrirse (faltaba una clave de `Info.plist`). Ninguno afectó a Android, los datos ni la firma | Runs de `1c93b38` y `14fb79d` | No hizo falta parar |
+| 2026-12-12 | Los minutos gratis de GitHub Actions se agotaron y ningún trabajo arrancaba. El autor hizo público el repositorio y aprobó el PR 11 (simulador de iOS solo a mano, ADR-020). Al ser público, GitHub bloqueó la guarda de los PR (`pull_request_target`); el autor creó la política de Actions `guardas` y volvió a funcionar | Runs con `startup_failure`; PR 11 fusionado en `12186dd` | Repositorio público; PR 11 fusionado; política `guardas` |
+| 2026-12-13 | `main` (con el PR 11) se fusionó en esta rama sin forzar nada (`9271e58`); conflictos solo en la documentación. CI completa en verde: Linux 49 (dominio 9, datos 13, diseño 2, shared 14, app 11), PR guards en verde y simulador lanzado a mano con 31 pruebas (dominio 9, datos 7, diseño 2, shared 13) y la app de iOS abierta 10 segundos | Runs 49048396926, 49048393626 y 49048398081 | — |
 
 ## Cierre
 
