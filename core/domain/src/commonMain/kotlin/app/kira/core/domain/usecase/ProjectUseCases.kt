@@ -76,6 +76,11 @@ class SaveProjectUseCase(
     }
 }
 
+/** One project by id, or null (Inicio needs its workspace to open it). */
+class GetProjectUseCase(private val repository: ProjectRepository) {
+    suspend operator fun invoke(id: ProjectId): Project? = repository.get(id)
+}
+
 class SetProjectArchivedUseCase(
     private val repository: ProjectRepository,
     private val clock: Clock,

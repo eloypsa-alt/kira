@@ -5,6 +5,8 @@ import app.kira.core.domain.common.IdGenerator
 import app.kira.core.domain.usecase.DeleteProjectUseCase
 import app.kira.core.domain.usecase.DeleteSemesterUseCase
 import app.kira.core.domain.usecase.DeleteSubjectUseCase
+import app.kira.core.domain.usecase.GetProjectUseCase
+import app.kira.core.domain.usecase.GetSubjectUseCase
 import app.kira.core.domain.usecase.ObservePreferencesUseCase
 import app.kira.core.domain.usecase.ObserveProjectsUseCase
 import app.kira.core.domain.usecase.ObserveRecentActivityUseCase
@@ -43,11 +45,13 @@ class DefaultAppContainer(
     override val deleteSemester by lazy { DeleteSemesterUseCase(data.semesters) }
 
     override val observeSubjects by lazy { ObserveSubjectsUseCase(data.subjects) }
+    override val getSubject by lazy { GetSubjectUseCase(data.subjects) }
     override val saveSubject by lazy { SaveSubjectUseCase(data.subjects, data.semesters, clock, ids) }
     override val setSubjectArchived by lazy { SetSubjectArchivedUseCase(data.subjects, clock) }
     override val deleteSubject by lazy { DeleteSubjectUseCase(data.subjects) }
 
     override val observeProjects by lazy { ObserveProjectsUseCase(data.projects) }
+    override val getProject by lazy { GetProjectUseCase(data.projects) }
     override val saveProject by lazy { SaveProjectUseCase(data.projects, data.workspaces, clock, ids) }
     override val setProjectArchived by lazy { SetProjectArchivedUseCase(data.projects, clock) }
     override val deleteProject by lazy { DeleteProjectUseCase(data.projects) }

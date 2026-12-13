@@ -37,3 +37,8 @@ fun NavDestination?.topLevelOwner(): TopLevelDestination? {
         hierarchy.any { it.hasRoute(tab.routeClass) }
     }
 }
+
+/** Opens a screen; a quick second tap does not stack the same screen twice. */
+fun <T : Any> NavHostController.navigateSingleTop(route: T) {
+    navigate(route) { launchSingleTop = true }
+}

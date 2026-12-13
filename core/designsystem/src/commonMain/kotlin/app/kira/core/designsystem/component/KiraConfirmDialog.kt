@@ -34,6 +34,7 @@ enum class KiraDialogTone { Neutral, Danger }
 /**
  * Confirmation before an action that cannot be undone from the screen, such as deleting.
  * The safe choice ([dismissLabel]) is always present; tapping outside or Back also dismisses.
+ * With a null [confirmLabel] the dialog only informs and shows the safe choice alone.
  * Two hand-drawn sketches that depend on [tone] sit just outside the panel and "boil" like a
  * 2D cartoon while motion is on.
  */
@@ -41,7 +42,7 @@ enum class KiraDialogTone { Neutral, Danger }
 fun KiraConfirmDialog(
     title: String,
     message: String,
-    confirmLabel: String,
+    confirmLabel: String?,
     dismissLabel: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
@@ -69,7 +70,7 @@ fun KiraConfirmDialog(
                     horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
                 ) {
                     KiraButton(dismissLabel, onClick = onDismiss, style = KiraButtonStyle.Outline)
-                    KiraButton(confirmLabel, onClick = onConfirm)
+                    if (confirmLabel != null) KiraButton(confirmLabel, onClick = onConfirm)
                 }
             }
             if (danger) {

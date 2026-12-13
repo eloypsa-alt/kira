@@ -3,6 +3,8 @@ package app.kira.android.di
 import app.kira.core.domain.usecase.DeleteProjectUseCase
 import app.kira.core.domain.usecase.DeleteSemesterUseCase
 import app.kira.core.domain.usecase.DeleteSubjectUseCase
+import app.kira.core.domain.usecase.GetProjectUseCase
+import app.kira.core.domain.usecase.GetSubjectUseCase
 import app.kira.core.domain.usecase.ObservePreferencesUseCase
 import app.kira.core.domain.usecase.ObserveProjectsUseCase
 import app.kira.core.domain.usecase.ObserveRecentActivityUseCase
@@ -40,11 +42,13 @@ interface AppContainer {
     val deleteSemester: DeleteSemesterUseCase
 
     val observeSubjects: ObserveSubjectsUseCase
+    val getSubject: GetSubjectUseCase
     val saveSubject: SaveSubjectUseCase
     val setSubjectArchived: SetSubjectArchivedUseCase
     val deleteSubject: DeleteSubjectUseCase
 
     val observeProjects: ObserveProjectsUseCase
+    val getProject: GetProjectUseCase
     val saveProject: SaveProjectUseCase
     val setProjectArchived: SetProjectArchivedUseCase
     val deleteProject: DeleteProjectUseCase
