@@ -15,6 +15,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import app.kira.core.designsystem.component.KiraColorPicker
@@ -135,10 +136,11 @@ class FormComponentsUiTest : UiTest() {
                 )
             }
         }
-        onNodeWithText("Aceptar").assertIsDisplayed().performClick()
+        // The test screen is short: the panel scrolls, so bring the buttons into view first.
+        onNodeWithText("Aceptar").performScrollTo().assertIsDisplayed().performClick()
         waitForIdle()
         assertEquals(march2, picked)
-        onNodeWithText("Cancelar").performClick()
+        onNodeWithText("Cancelar").performScrollTo().performClick()
         waitForIdle()
         assertNull(picked)
     }
