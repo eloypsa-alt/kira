@@ -27,6 +27,8 @@ data class KiraColors(
     val onAccent: Color,
     val accentDeep: Color,
     val outline: Color,
+    /** Validation messages and destructive actions. Above 7:1 on the background. */
+    val error: Color,
 )
 
 val KiraDarkColors = KiraColors(
@@ -41,4 +43,18 @@ val KiraDarkColors = KiraColors(
     onAccent = KiraPalette.Black,
     accentDeep = KiraPalette.Amber,
     outline = KiraPalette.White.copy(alpha = 0.12f),
+    error = Color(0xFFFF9A8A),
 )
+
+/**
+ * The six colours a user can give to a subject or a project (spec: colour tags). Shown as swatches,
+ * never as text colour. The order is the order of the picker.
+ */
+enum class KiraSwatch(val color: Color) {
+    Yellow(KiraPalette.Yellow),
+    Amber(KiraPalette.Amber),
+    Coral(Color(0xFFE5806B)),
+    Sage(Color(0xFF8FA886)),
+    Sky(Color(0xFF79A9D6)),
+    Lilac(Color(0xFFAB93D9)),
+}
