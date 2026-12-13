@@ -108,6 +108,22 @@ migración y prueba de que los datos sobreviven (ADR-013).
 
 | # | Hallazgo del revisor | Resolución (Corregido / Rechazado / Escalado) | Commit o motivo |
 | --- | --- | --- | --- |
+| 1 | Cada `kiraBoil` tiene su propio bucle con `delay` y sigue despertando con la app en segundo plano; duplica `rememberBoilFrame` (media) | Corregido en parte | `rememberBoilFrame` usa el mismo reloj (`fa94f8a`). Se probó el reloj de fotogramas, pero deja la app siempre "ocupada" y rompe las pruebas de Espresso (`c0b5f96`, ADR-022); se mantiene el temporizador, que se cancela cuando el dibujo sale |
+| 2 | `composed {}` está desaconsejado (baja) | Rechazado | Funciona y no recompone (el estado se lee en la capa). Pasar a `Modifier.Node` queda como deuda técnica |
+| 3 | El rebote salta al activar las animaciones con una opción ya elegida (baja) | Corregido | `fa94f8a` |
+| 4 | `betweenTabs` solo mira el destino inicial y el final (baja) | Rechazado | Las pantallas interiores no muestran la barra de pestañas, así que no se puede cambiar de pestaña desde ellas |
+| 5 | Al volver de un detalle, las filas repiten la entrada escalonada (sugerencia) | Rechazado | Es breve y coincide con el deslizamiento de vuelta; se revisa con la opinión del autor en su teléfono |
+| 6 | Fila de Inicio en una sola línea (sugerencia) | Corregido | `fa94f8a` |
+| 7 | `MotionUiTest` prueba el reloj, no el modificador (baja) | Rechazado | Con las animaciones apagadas `kiraBoil` no añade capa (código directo); la prueba cubre el reloj que lo mueve |
+| 8 | `inicioBottom` espera solo 5 s a la base de datos (baja) | Corregido | 15 s (`fa94f8a`) |
+| 9 | Pruebas de navegación nuevas | Sin problema | — |
+| 10 | Recuentos de iOS sin actualizar (sugerencia) | Escalado | Autorización 1, pedida al autor |
+| 11 | `walk_app.py` podía ocultar un ANR de KIRA al pulsar "Esperar" (grave) | Corregido | Solo pulsa si el diálogo es de otra app; si es de KIRA, falla; y al final busca ANR de KIRA en logcat (`fa94f8a`) |
+| 12 | El diagnóstico imprimía un recuento sin sentido (baja) | Corregido | Muestra la actividad en primer plano (`fa94f8a`) |
+| 13 | README decía 162 textos (baja) | Corregido | `fa94f8a` |
+| 14 | KIRA_CONTEXT decía 76 textos en tres sitios (baja) | Corregido | Dos actualizados; el de D5 es una decisión histórica y se deja (`fa94f8a`) |
+| 15 | Textos y parámetros sobrantes | Sin problema | — |
+| 16 | D3 nombra "interruptores", pero ningún interruptor cambia (sugerencia) | Aclarado | Ajustes no tiene interruptores: la elección de animaciones es un selector de opciones, que ya rebota. Si el 2C-2 añade interruptores, tendrán el mismo rebote |
 
 ## Incidencias y paradas
 
