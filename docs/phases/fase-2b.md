@@ -9,10 +9,10 @@
 | Campo | Valor |
 | --- | --- |
 | Plan técnico de origen | "KIRA: plan técnico del 2B (primeras pantallas con datos)": E1 a E5 aprobadas tal como están el 13 de diciembre de 2026, 15:48 UTC (tarjeta de decisión), y las dos preguntas abiertas respondidas por el autor en el documento. Parte de los pasos 5 a 7 del plan de la Fase 2 ya aprobado |
-| Carta aprobada por el autor | pendiente |
+| Carta aprobada por el autor | 13 de diciembre de 2026, 15:50 UTC (tarjeta de decisión en el hilo del proyecto) |
 | Rama | `fase-2/2b-1-componentes-ajustes` (PR 2B-1); después `fase-2/2b-2-pantallas` (PR 2B-2), desde `main` una vez fusionado el 2B-1 |
-| PR | 2B-1: pendiente · 2B-2: pendiente |
-| Estado | Borrador (esperando la aprobación de la carta) |
+| PR | 2B-1: [#12](https://github.com/eloypsa-alt/kira/pull/12) · 2B-2: pendiente |
+| Estado | En curso (2B-1) |
 
 ## Decisiones del autor, que forman parte de la carta
 
