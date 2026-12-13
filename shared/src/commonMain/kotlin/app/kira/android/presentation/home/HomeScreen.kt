@@ -1,5 +1,7 @@
 package app.kira.android.presentation.home
 
+import app.kira.core.designsystem.illustration.kiraBoil
+import androidx.compose.runtime.key
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -97,7 +99,7 @@ fun HomeScreen(
         Box(Modifier.fillMaxWidth()) {
             KiraSpiral(
                 colors.accentDeep,
-                Modifier.size(84.dp).align(Alignment.TopEnd).offset(x = 12.dp, y = (-4).dp),
+                Modifier.size(84.dp).align(Alignment.TopEnd).offset(x = 12.dp, y = (-4).dp).kiraBoil(seed = 1),
             )
             Column(Modifier.padding(end = 72.dp)) {
                 KiraEntrance(0) { KiraMicrotext(stringResource(Res.string.home_kicker)) }
@@ -108,7 +110,7 @@ fun HomeScreen(
                         style = KiraTheme.typography.display,
                     )
                 }
-                KiraScribble(colors.accent, Modifier.width(120.dp).height(14.dp))
+                KiraScribble(colors.accent, Modifier.width(120.dp).height(14.dp).kiraBoil(seed = 2))
             }
         }
         Spacer(Modifier.height(spacing.s))
@@ -165,9 +167,9 @@ fun HomeScreen(
                 ornament = KiraOrnament.Heart,
             )
         } else {
-            recent.entries.forEach { entry ->
+            recent.entries.forEachIndexed { index, entry ->
                 val type = stringResource(entry.item.type.labelRes)
-                KiraListRow(
+                key(entry.item.type, entry.item.id) { KiraEntrance(minOf(index, 8)) { KiraListRow(
                     title = entry.item.title,
                     glyph = if (entry.item.type == RecentItemType.Project) KiraGlyph.Projects else KiraGlyph.Academic,
                     caption = stringResource(
@@ -176,7 +178,7 @@ fun HomeScreen(
                         entry.day.display(),
                     ),
                     onClick = { onOpenRecentItem(entry.item) },
-                )
+                ) } }
             }
         }
         Spacer(Modifier.height(spacing.xl))

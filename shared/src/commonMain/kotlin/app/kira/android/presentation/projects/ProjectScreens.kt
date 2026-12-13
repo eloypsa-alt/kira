@@ -1,5 +1,7 @@
 package app.kira.android.presentation.projects
 
+import app.kira.core.designsystem.component.KiraEntrance
+import androidx.compose.runtime.key
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -161,15 +163,19 @@ fun ProjectListScreen(
                 }
             }
         } else {
-            state.shown.forEach { project ->
-                val status = statusLabels.getValue(project.status)
-                KiraEntityRow(
-                    title = project.name,
-                    caption = project.dueDate?.let { stringResource(Res.string.project_due_caption, status, it.display()) } ?: status,
-                    color = project.color.toSwatch().color,
-                    tag = if (project.isArchived) stringResource(Res.string.tag_archived) else null,
-                    onClick = { onOpenProject(project.id) },
-                )
+            state.shown.forEachIndexed { index, project ->
+                key(project.id) {
+                    KiraEntrance(minOf(index, 8)) {
+                        val status = statusLabels.getValue(project.status)
+                        KiraEntityRow(
+                            title = project.name,
+                            caption = project.dueDate?.let { stringResource(Res.string.project_due_caption, status, it.display()) } ?: status,
+                            color = project.color.toSwatch().color,
+                            tag = if (project.isArchived) stringResource(Res.string.tag_archived) else null,
+                            onClick = { onOpenProject(project.id) },
+                        )
+                    }
+                }
             }
         }
     }

@@ -1,5 +1,6 @@
 package app.kira.core.designsystem.component
 
+import app.kira.core.designsystem.illustration.kiraBoil
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,13 +33,13 @@ fun KiraSectionHeader(
     Column(modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (glyph != null) {
-                KiraGlyphIcon(glyph, colors.accentDeep, size = 16.dp)
+                KiraGlyphIcon(glyph, colors.accentDeep, Modifier.kiraBoil(), size = 16.dp)
                 Spacer(Modifier.width(10.dp))
             }
-            KiraHairline(Modifier.weight(1f))
+            KiraHairline(Modifier.weight(1f).kiraBoil(seed = 1))
             if (kicker != null) {
                 Spacer(Modifier.width(10.dp))
-                KiraSparkle(colors.accent, Modifier.width(10.dp).height(10.dp))
+                KiraSparkle(colors.accent, Modifier.width(10.dp).height(10.dp).kiraBoil(seed = 2))
                 Spacer(Modifier.width(6.dp))
                 KiraMicrotext(kicker)
             }

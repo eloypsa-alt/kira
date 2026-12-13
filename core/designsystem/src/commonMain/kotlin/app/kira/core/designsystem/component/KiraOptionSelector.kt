@@ -1,5 +1,7 @@
 package app.kira.core.designsystem.component
 
+import androidx.compose.runtime.getValue
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -56,12 +58,18 @@ fun <T> KiraOptionSelector(
             options.forEach { option ->
                 val isSelected = option == selected
                 val text = optionLabel(option)
+                val fill by animateColorAsState(
+                    if (isSelected) colors.accent else colors.accent.copy(alpha = 0f),
+                    KiraTheme.motion.quick(),
+                )
                 Box(
                     Modifier
+                        .kiraSelectBounce(isSelected)
                         .defaultMinSize(minHeight = 48.dp)
                         .clip(shape)
+                        .background(fill)
                         .then(
-                            if (isSelected) Modifier.background(colors.accent)
+                            if (isSelected) Modifier
                             else Modifier.border(1.dp, colors.onBackground.copy(alpha = 0.4f), shape),
                         )
                         .selectable(selected = isSelected, role = Role.RadioButton, onClick = { onSelect(option) })
@@ -102,6 +110,7 @@ fun KiraColorPicker(
                 val name = swatchLabel(swatch)
                 Box(
                     Modifier
+                        .kiraSelectBounce(isSelected)
                         .size(48.dp)
                         .clip(CircleShape)
                         .selectable(selected = isSelected, role = Role.RadioButton, onClick = { onSelect(swatch) })

@@ -1,5 +1,6 @@
 package app.kira.core.designsystem.component
 
+import app.kira.core.designsystem.illustration.kiraBoil
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -40,7 +41,7 @@ fun KiraEmptyState(
     Column(modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
         Box(Modifier.size(width = 120.dp, height = 96.dp)) {
             KiraBlob(colors.surface, Modifier.size(88.dp).align(Alignment.BottomStart), seed = blobSeed)
-            val ornamentModifier = Modifier.size(52.dp).align(Alignment.TopEnd).offset(x = (-8).dp)
+            val ornamentModifier = Modifier.size(52.dp).align(Alignment.TopEnd).offset(x = (-8).dp).kiraBoil(seed = blobSeed)
             when (ornament) {
                 KiraOrnament.Star -> KiraStar(colors.accent, ornamentModifier)
                 KiraOrnament.Heart -> KiraHeart(colors.accent, ornamentModifier)
