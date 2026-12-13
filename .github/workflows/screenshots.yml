@@ -1,0 +1,51 @@
+name: Screenshots
+
+# Phase 2B (decision E4): records or compares the Android reference screenshots (Roborazzi) only
+# when started by hand. It uses no secrets, does not sign anything and does not touch android.yml
+# or release-check.yml. The author reviews the recorded images before they are committed to
+# app/screenshots/; android.yml then verifies them pixel by pixel on every run.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "record (grabar todas) o compare (comparar y publicar las diferencias)"
+        required: true
+        default: record
+        type: choice
+        options: [record, compare]
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    name: Reference screenshots (${{ inputs.mode }})
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Accept SDK licences
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Record or compare the screenshots
+        env:
+          MODE: ${{ inputs.mode }}
+        run: |
+          ./gradlew :app:testDebugUnitTest --tests 'app.kira.android.screenshots.*' \
+            "-Proborazzi.test.$MODE=true" -Proborazzi.test.verify=false
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: roborazzi-${{ inputs.mode }}
+          path: |
+            app/screenshots/
+            app/build/outputs/roborazzi/
+          if-no-files-found: ignore
