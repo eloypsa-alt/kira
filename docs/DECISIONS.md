@@ -282,3 +282,28 @@ Registro breve de decisiones de arquitectura. Cada entrada indica contexto, deci
   rutas de almacenamiento). Riesgos: Compose Multiplatform en iOS es más joven que en Android; la app de iOS solo
   se ha probado en el simulador, no en un iPhone físico, y no tiene firma ni distribución. Descartadas: Navigation
   3, barra SwiftUI nativa en esta fase, XcodeGen o Tuist, y renombrar los paquetes.
+
+## ADR-020 · Pruebas de iOS en macOS solo a mano
+
+- **Contexto:** el 11 de diciembre de 2026 la cuenta agotó los minutos gratis de GitHub Actions y todos los
+  trabajos dejaron de arrancar ("recent account payments have failed or your spending limit needs to be
+  increased"). Los minutos de macOS cuentan unas 10 veces más que los de Linux, y el trabajo del simulador de
+  iOS de `multiplatform.yml` se ejecutaba en cada push y en cada PR. El autor prefirió no pagar y aceptó que las
+  pruebas de iOS se lancen a mano.
+- **Decisión:** el trabajo `iOS simulator tests (macOS)` de `multiplatform.yml` solo se ejecuta con
+  `workflow_dispatch`. Claude Code lo lanza sobre la rama de cada PR que toque código común o de iOS antes de
+  marcarlo como listo, y anota su resultado en la carta. La compilación para iOS en Linux, `android.yml`,
+  `release-check.yml` y `guards.yml` siguen igual.
+- **Consecuencias:** un PR puede verse en verde sin haber pasado por el simulador hasta que se lanza a mano; por
+  eso el informe del PR siempre indica si se lanzó y con qué recuento. Un push a `main` ya no ejecuta el
+  simulador; si hace falta, se lanza a mano sobre `main`. Se deshace quitando la condición `if:` del trabajo.
+  Alternativas descartadas: pagar los minutos de más o una etiqueta en el PR (fácil de olvidar puesta, y cada
+  push gastaría minutos).
+- **Actualización (12 dic 2026, antes de fusionar):** el autor hizo público el repositorio para tener minutos
+  ilimitados, aceptando que cualquiera vea el código, y piensa volver a hacerlo privado al terminar el
+  proyecto. Mientras sea público, macOS no gasta minutos, pero la decisión se mantiene para que nada cambie el
+  día que vuelva a ser privado; lanzar el simulador a mano sigue siendo obligatorio antes de marcar un PR como
+  listo. Con el repositorio público, GitHub bloquea `pull_request_target` por defecto desde el 2 dic 2026; el
+  autor creó la política de Actions `guardas` (activa, limitada a `guards.yml`) para que la guarda de los PR
+  siga funcionando. Los artefactos de la CI, incluido el APK firmado `KIRA-apk`, y los logs quedan visibles
+  para cualquier usuario de GitHub; no contienen secretos.
