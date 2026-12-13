@@ -90,12 +90,12 @@ private class Sketch(private val scope: DrawScope, private val frame: Int, priva
 
 /** A big hand-drawn exclamation mark with three "shock" strokes around it. */
 @Composable
-fun KiraSketchExclamation(color: Color, modifier: Modifier = Modifier, strokeWidth: Dp = 2.6.dp) {
+fun KiraSketchExclamation(color: Color, modifier: Modifier = Modifier, strokeWidth: Dp = 3.2.dp) {
     val frame = rememberBoilFrame()
     Canvas(modifier) {
         Sketch(this, frame, color, strokeWidth).apply {
-            line(12f, 3.5f, 11.4f, 10f, 11.8f, 15f)
-            dot(11.9f, 19.5f, 1.5f, 4)
+            line(12.4f, 2.5f, 11.6f, 9.5f, 11.9f, 15.5f)
+            dot(11.9f, 20.3f, 1.9f, 4)
             // Shock lines.
             line(5f, 4.5f, 7.2f, 7.5f)
             line(3.2f, 11f, 6.4f, 11.6f)

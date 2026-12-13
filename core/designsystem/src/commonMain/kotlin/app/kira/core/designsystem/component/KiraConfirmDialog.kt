@@ -46,7 +46,7 @@ fun KiraConfirmDialog(
         val shape = KiraTheme.shapes.panel
         val danger = tone == KiraDialogTone.Danger
         // Room above and below the panel so the sketches can stick out of it.
-        Box(Modifier.fillMaxWidth().padding(vertical = if (danger) 36.dp else 0.dp)) {
+        Box(Modifier.fillMaxWidth().padding(vertical = if (danger) 60.dp else 0.dp)) {
             Column(
                 Modifier
                     .fillMaxWidth()
@@ -69,11 +69,11 @@ fun KiraConfirmDialog(
             if (danger) {
                 KiraSketchExclamation(
                     colors.accent,
-                    Modifier.align(Alignment.TopStart).offset(x = 6.dp, y = (-40).dp).size(52.dp).rotate(-12f),
+                    Modifier.align(Alignment.TopStart).offset(x = 4.dp, y = (-62).dp).size(60.dp).rotate(-10f),
                 )
                 KiraSketchWarning(
                     colors.error,
-                    Modifier.align(Alignment.BottomEnd).offset(x = (-14).dp, y = 34.dp).size(46.dp).rotate(8f),
+                    Modifier.align(Alignment.BottomEnd).offset(x = (-12).dp, y = 46.dp).size(52.dp).rotate(8f),
                 )
             }
         }
