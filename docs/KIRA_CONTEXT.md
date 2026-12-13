@@ -17,7 +17,7 @@
 
 | Fuente | Revisada | Notas |
 | --- | --- | --- |
-| Repositorio `eloypsa-alt/kira` (público desde el 12 dic 2026 por decisión del autor, para tener minutos de CI ilimitados; volverá a ser privado al terminar el proyecto; como GitHub bloquea `pull_request_target` por defecto en los repositorios públicos desde el 2 dic 2026, el autor creó la política de Actions `guardas` (activa, limitada a `.github/workflows/guards.yml`, con todos los eventos permitidos, `pull_request_target` incluido) para que la guarda de los PR siga funcionando), rama `main` y ramas remotas | Sí | Código, `README.md`, `docs/DECISIONS.md` (ADR-001 a ADR-017), `docs/SIGNING.md`, `docs/BACKUP_FORMAT.md`, workflows |
+| Repositorio `eloypsa-alt/kira` (público desde el 12 dic 2026 por decisión del autor, para tener minutos de CI ilimitados; volverá a ser privado al terminar el proyecto; como GitHub bloquea `pull_request_target` por defecto en los repositorios públicos desde el 2 dic 2026, el autor creó la política de Actions `guardas` (activa, limitada a `.github/workflows/guards.yml`, con todos los eventos permitidos, `pull_request_target` incluido) para que la guarda de los PR siga funcionando), rama `main` y ramas remotas | Sí | Código, `README.md`, `docs/DECISIONS.md` (ADR-001 a ADR-018 y ADR-020; ADR-019 reservado para la 2A-ter), `docs/SIGNING.md`, `docs/BACKUP_FORMAT.md`, workflows |
 | PR 1 a PR 4 (descripción, comentarios, revisiones, quién fusionó) | Sí | Ninguno tiene comentarios ni revisiones en GitHub |
 | Ejecuciones de GitHub Actions y sus logs | Sí | Huella de firma y resultados |
 | Claude Docs: "KIRA · Revisión técnica del PR 1 (Fase 1)" | Sí | 10 dic 2026 |
@@ -120,6 +120,8 @@ Robolectric 4.18.1 · JDK 21 en CI.
 | ADR-015 | Contenedor por `CompositionLocal` | Pruebas sustituyen el contenedor sin tocar la Application | DECISIONS.md |
 | ADR-016 | **Android e iOS 18+ con Kotlin Multiplatform**; interfaz con Compose Multiplatform; Room 3; código común sin APIs de Java. Sustituye la regla "aplicación Android nativa" del documento maestro | Escribir lógica e interfaz una sola vez; Room 2.x en mantenimiento | DECISIONS.md, diagnóstico del PR 3 |
 | ADR-017 | Estructura KMP de dominio y datos, alias de tareas verificables, `multiplatform.yml` separado | Que la CI pruebe de verdad los módulos KMP | DECISIONS.md |
+| ADR-018 | Protocolo de desarrollo autónomo supervisado: guardas en la CI, etiqueta `sensible-autorizado`, vigilante local, revisor independiente | Que Claude Code avance sin pedir permiso para lo rutinario y nunca en lo sensible | DECISIONS.md, DEV_PROTOCOL.md |
+| ADR-020 | Pruebas de iOS en macOS solo a mano (`workflow_dispatch`); repositorio público con la política de Actions `guardas` | Ahorrar minutos sin perder la prueba en el simulador antes de cada fusión | DECISIONS.md |
 | Plan F2 | Dividir la Fase 2 en dos PR (2A infraestructura, 2B pantallas) | Revisiones más pequeñas | Plan de la Fase 2 (aprobado) |
 | Plan F2 | 4 espacios fijos, sin espacios creados por el usuario; carpetas personalizadas en Núcleo (Fase 4) | Estructura del documento maestro | Plan de la Fase 2, código |
 | Plan F2 | Archivar es la acción por defecto; eliminar pide confirmación e indica cuántos elementos afecta | "spec 14" del documento maestro | Plan de la Fase 2 |
@@ -233,7 +235,7 @@ Aprobado como planificación el 11 dic (no autoriza a programar):
 | Workflow | Disparadores | Qué hace |
 | --- | --- | --- |
 | `android.yml` ("Android CI") | push a `main`, pull_request, manual | Pruebas JVM + Robolectric (`testDebugUnitTest`), lint, APK debug (`KIRA-debug-apk`), comprueba los 4 secretos por nombre, release firmado (artefacto `KIRA-apk`), verifica la firma y muestra la huella SHA-256 en el resumen del run, informes |
-| `multiplatform.yml` ("Multiplatform CI") | push a `main`, pull_request, manual | Linux: compila dominio y datos (y sus pruebas) para iOS. macOS (solo a mano, `workflow_dispatch`, ADR-020) 15 arm64, Xcode 16.4, iPhone 16 con iOS 18.6: `iosSimulatorArm64Test`, comprueba el recuento, publica `ios-test-reports`. Sin secretos ni APK |
+| `multiplatform.yml` ("Multiplatform CI") | push a `main`, pull_request, manual | Linux: compila dominio y datos (y sus pruebas) para iOS. macOS 15 arm64 (solo a mano, `workflow_dispatch`, ADR-020), Xcode 16.4, iPhone 16 con iOS 18.6: `iosSimulatorArm64Test`, comprueba el recuento, publica `ios-test-reports`. Sin secretos ni APK |
 | `guards.yml` ("Guards", ADR-018) | pull_request (incluidas etiquetas), push a `main`, fin de Android CI en `main` | Guardas G1 (prohibido siempre), G2 (cambios sensibles con la etiqueta `sensible-autorizado`) y G3 (coherencia de Room). En `main`, compara la huella del APK firmado con la esperada carácter a carácter. Sin secretos |
 
 Recuento de pruebas actual (CI): **Linux 34** (dominio 9, datos 13, app 12) · **Simulador iOS 16** (dominio 9,
@@ -243,7 +245,8 @@ las esperadas o si no hay informe de lint (`buildSrc/src/main/kotlin/KiraCiAlias
 Estado de la CI en `main` (`e6ca40a`), comprobado en los logs y en el artefacto `reports`: Android CI **en verde**
 (`:core:domain` 9, `:core:data` 13, `:app` 12) y Multiplatform CI **en verde** (simulador: `core/domain` 9,
 `core/data` 7, total 16; Xcode 16.4, iPhone 16, iOS 18.6). Todas las ejecuciones anteriores de `main` también
-estaban en verde.
+estaban en verde. Desde ADR-020, un push a `main` ya no ejecuta el simulador: su recuento procede de la última
+ejecución manual.
 
 ### 8.2 Firma
 

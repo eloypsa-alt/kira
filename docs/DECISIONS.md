@@ -256,5 +256,13 @@ Registro breve de decisiones de arquitectura. Cada entrada indica contexto, deci
 - **Consecuencias:** un PR puede verse en verde sin haber pasado por el simulador hasta que se lanza a mano; por
   eso el informe del PR siempre indica si se lanzó y con qué recuento. Un push a `main` ya no ejecuta el
   simulador; si hace falta, se lanza a mano sobre `main`. Se deshace quitando la condición `if:` del trabajo.
-  Alternativas descartadas: pagar los minutos de más, hacer público el repositorio (minutos ilimitados, pero
-  cualquiera vería el código) o una etiqueta en el PR (fácil de olvidar puesta, y cada push gastaría minutos).
+  Alternativas descartadas: pagar los minutos de más o una etiqueta en el PR (fácil de olvidar puesta, y cada
+  push gastaría minutos).
+- **Actualización (12 dic 2026, antes de fusionar):** el autor hizo público el repositorio para tener minutos
+  ilimitados, aceptando que cualquiera vea el código, y piensa volver a hacerlo privado al terminar el
+  proyecto. Mientras sea público, macOS no gasta minutos, pero la decisión se mantiene para que nada cambie el
+  día que vuelva a ser privado; lanzar el simulador a mano sigue siendo obligatorio antes de marcar un PR como
+  listo. Con el repositorio público, GitHub bloquea `pull_request_target` por defecto desde el 2 dic 2026; el
+  autor creó la política de Actions `guardas` (activa, limitada a `guards.yml`) para que la guarda de los PR
+  siga funcionando. Los artefactos de la CI, incluido el APK firmado `KIRA-apk`, y los logs quedan visibles
+  para cualquier usuario de GitHub; no contienen secretos.
