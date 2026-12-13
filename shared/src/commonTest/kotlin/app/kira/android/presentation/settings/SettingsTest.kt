@@ -11,6 +11,9 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -21,6 +24,7 @@ import app.kira.android.presentation.shell.KiraApp
 import app.kira.android.presentation.shell.KiraTestTags
 import app.kira.android.presentation.shell.animationsEnabled
 import app.kira.android.presentation.shell.rememberKiraMotion
+import app.kira.core.designsystem.theme.KiraMotion
 import app.kira.core.designsystem.theme.KiraTheme
 import app.kira.core.domain.model.AnimationMode
 import kotlinx.coroutines.flow.first
@@ -43,14 +47,11 @@ class SettingsTest : UiTest() {
     }
 
     @Test
-    fun drawerOpensSettingsAndTheChoiceIsStored() = runComposeUiTest {
-        val (container, data) = testAppContainer()
-        var motionEnabled: Boolean? = null
+    fun drawerOpensSettings() = runComposeUiTest {
+        val (container, _) = testAppContainer()
         setContent {
             CompositionLocalProvider(LocalAppContainer provides container) {
-                val motion = rememberKiraMotion()
-                motionEnabled = motion.enabled
-                KiraTheme(motion = motion) { KiraApp() }
+                KiraTheme(motion = KiraMotion(enabled = false)) { KiraApp() }
             }
         }
         onNodeWithContentDescription("Abrir menú de espacios y herramientas").performClick()
@@ -58,22 +59,39 @@ class SettingsTest : UiTest() {
             .filterToOne(hasAnyAncestor(hasTestTag(KiraTestTags.Drawer)))
             .performScrollTo()
             .performClick()
+        waitForIdle()
+        onNodeWithTag(SettingsTestTags.Screen).assertExists()
+        onNodeWithContentDescription("Volver").assertIsDisplayed()
+    }
+
+    @Test
+    fun theChoiceIsStoredAndTheAppFollowsIt() = runComposeUiTest {
+        val (container, data) = testAppContainer()
+        var motionEnabled: Boolean? = null
+        setContent {
+            CompositionLocalProvider(LocalAppContainer provides container) {
+                val motion = rememberKiraMotion()
+                motionEnabled = motion.enabled
+                // The screen itself is drawn without motion so the test never waits on an animation.
+                KiraTheme(motion = KiraMotion(enabled = false)) { SettingsRoute() }
+            }
+        }
         waitUntil(timeoutMillis = 5_000) {
             onAllNodesWithText("Seguir el sistema").fetchSemanticsNodes().isNotEmpty()
         }
-        onNodeWithText("Seguir el sistema").performScrollTo().assertIsDisplayed().assertIsSelected()
+        onNodeWithText("Seguir el sistema").assertIsSelected()
 
-        // The test screen is small: bring the option into view before tapping it.
         onNodeWithText("Siempre desactivadas").performScrollTo().assertIsNotSelected().performClick()
         // The selection only changes once DataStore has stored it and the flow has answered.
-        waitUntil(timeoutMillis = 10_000) { motionEnabled == false }
-        onNodeWithText("Siempre desactivadas").assertIsSelected()
+        waitUntil(timeoutMillis = 10_000) {
+            onAllNodes(hasText("Siempre desactivadas") and isSelected()).fetchSemanticsNodes().isNotEmpty()
+        }
+        waitUntil(timeoutMillis = 5_000) { motionEnabled == false }
         assertEquals(
             AnimationMode.Off,
             runBlocking { data.preferences.observePreferences().first().animationMode },
         )
 
-        // The whole app follows the stored choice at once.
         onNodeWithText("Siempre activas").performScrollTo().performClick()
         waitUntil(timeoutMillis = 10_000) { motionEnabled == true }
         assertEquals(

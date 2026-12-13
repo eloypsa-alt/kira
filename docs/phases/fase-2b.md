@@ -123,6 +123,7 @@ migración y prueba de que los datos sobreviven (ADR-013).
 | --- | --- | --- | --- |
 | 2026-12-13 | El calendario usa Manrope (tipografía de Material 3 con la fuente de KIRA) | Con la tipografía por defecto salía en Roboto, distinto del resto de KIRA | Dejar Roboto |
 | 2026-12-13 | Sin captura de referencia del calendario; se prueba con una prueba de interfaz común | Material 3 marca el día de hoy con el reloj real, así que la imagen cambiaría cada día y la comparación píxel a píxel fallaría | Captura que falla cada día |
+| 2026-12-13 | El diálogo de eliminar tiene un tono "Peligro" con dos bocetos de dibujo animado fuera del cuadro (una exclamación y un triángulo de aviso) que "hierven" como en los dibujos 2D; quietos si las animaciones están desactivadas | Petición del autor del 13 de diciembre, sobre las capturas del 2B-1 | Iconos fijos |
 | 2026-12-13 | Capturas de referencia regrabadas con `screenshots.yml`: cambian `drawerOpen` (menú) y `designCatalog` (glifo nuevo de Ajustes); nuevas `formCatalog` y `confirmDialog`; las otras 9 salen idénticas | Etapas 1 a 3 | — |
 
 ## Revisión independiente

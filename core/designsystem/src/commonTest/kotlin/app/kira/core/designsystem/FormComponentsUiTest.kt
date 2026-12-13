@@ -20,6 +20,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import app.kira.core.designsystem.component.KiraColorPicker
 import app.kira.core.designsystem.component.KiraConfirmDialog
 import app.kira.core.designsystem.component.KiraDatePickerDialog
+import app.kira.core.designsystem.component.KiraDialogTone
 import app.kira.core.designsystem.component.KiraOptionSelector
 import app.kira.core.designsystem.component.KiraTextField
 import app.kira.core.designsystem.theme.KiraMotion
@@ -106,6 +107,7 @@ class FormComponentsUiTest : UiTest() {
                         dismissLabel = "Cancelar",
                         onConfirm = { result = "confirm"; open = false },
                         onDismiss = { result = "dismiss"; open = false },
+                        tone = KiraDialogTone.Danger,
                     )
                 }
             }

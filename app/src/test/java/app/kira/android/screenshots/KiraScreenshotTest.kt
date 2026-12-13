@@ -27,6 +27,7 @@ import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import app.kira.core.designsystem.component.KiraConfirmDialog
+import app.kira.core.designsystem.component.KiraDialogTone
 import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 import org.junit.Rule
@@ -173,6 +174,7 @@ class KiraScreenshotTest {
                     dismissLabel = "Cancelar",
                     onConfirm = {},
                     onDismiss = {},
+                    tone = KiraDialogTone.Danger,
                 )
             }
         }
