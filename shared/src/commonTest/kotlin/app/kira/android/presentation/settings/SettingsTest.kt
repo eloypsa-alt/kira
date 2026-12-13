@@ -61,18 +61,21 @@ class SettingsTest : UiTest() {
         waitUntil(timeoutMillis = 5_000) {
             onAllNodesWithText("Seguir el sistema").fetchSemanticsNodes().isNotEmpty()
         }
-        onNodeWithText("Seguir el sistema").assertIsDisplayed().assertIsSelected()
+        onNodeWithText("Seguir el sistema").performScrollTo().assertIsDisplayed().assertIsSelected()
 
-        onNodeWithText("Siempre desactivadas").assertIsNotSelected().performClick()
-        waitUntil(timeoutMillis = 5_000) {
-            runBlocking { data.preferences.observePreferences().first().animationMode } == AnimationMode.Off
-        }
-        waitUntil(timeoutMillis = 5_000) { motionEnabled == false }
+        // The test screen is small: bring the option into view before tapping it.
+        onNodeWithText("Siempre desactivadas").performScrollTo().assertIsNotSelected().performClick()
+        // The selection only changes once DataStore has stored it and the flow has answered.
+        waitUntil(timeoutMillis = 10_000) { motionEnabled == false }
         onNodeWithText("Siempre desactivadas").assertIsSelected()
+        assertEquals(
+            AnimationMode.Off,
+            runBlocking { data.preferences.observePreferences().first().animationMode },
+        )
 
         // The whole app follows the stored choice at once.
-        onNodeWithText("Siempre activas").performClick()
-        waitUntil(timeoutMillis = 5_000) { motionEnabled == true }
+        onNodeWithText("Siempre activas").performScrollTo().performClick()
+        waitUntil(timeoutMillis = 10_000) { motionEnabled == true }
         assertEquals(
             AnimationMode.On,
             runBlocking { data.preferences.observePreferences().first().animationMode },
