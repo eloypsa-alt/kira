@@ -19,6 +19,9 @@ import kotlinx.serialization.Serializable
 @Serializable data class WorkspaceRoute(val space: WorkspaceKind)
 @Serializable data class ToolRoute(val tool: ToolKind)
 
+/** Settings, reached from the drawer (Phase 2B). */
+@Serializable data object SettingsRoute
+
 // @Keep: R8 must not obfuscate enums used as navigation arguments (lint MissingKeepAnnotation).
 @KeepForR8
 @Serializable

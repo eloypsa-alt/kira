@@ -8,8 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.CompositionLocalProvider
 import app.kira.android.di.LocalAppContainer
 import app.kira.android.presentation.shell.KiraApp
-import app.kira.android.presentation.shell.rememberSystemAnimationsEnabled
-import app.kira.core.designsystem.theme.KiraMotion
+import app.kira.android.presentation.shell.rememberKiraMotion
 import app.kira.core.designsystem.theme.KiraTheme
 
 class MainActivity : ComponentActivity() {
@@ -23,7 +22,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             CompositionLocalProvider(LocalAppContainer provides (application as KiraApplication).container) {
-                KiraTheme(motion = KiraMotion(enabled = rememberSystemAnimationsEnabled())) {
+                KiraTheme(motion = rememberKiraMotion()) {
                     KiraApp()
                 }
             }

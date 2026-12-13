@@ -21,6 +21,7 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.toRoute
 import app.kira.shared.resources.*
 import app.kira.android.navigation.ToolKind
+import app.kira.android.navigation.SettingsRoute
 import app.kira.android.navigation.ToolRoute
 import app.kira.android.navigation.WorkspaceKind
 import app.kira.android.navigation.WorkspaceRoute
@@ -43,12 +44,14 @@ fun KiraDrawerContent(
     onWorkspace: (WorkspaceKind) -> Unit,
     onTool: (ToolKind) -> Unit,
     onClose: () -> Unit,
+    onSettings: () -> Unit = {},
 ) {
     val colors = KiraTheme.colors
     val spacing = KiraTheme.spacing
     val selectedSpace = currentEntry
         ?.takeIf { it.destination.hasRoute(WorkspaceRoute::class) }
         ?.toRoute<WorkspaceRoute>()?.space
+    val settingsSelected = currentEntry?.destination?.hasRoute(SettingsRoute::class) == true
     val selectedTool = currentEntry
         ?.takeIf { it.destination.hasRoute(ToolRoute::class) }
         ?.toRoute<ToolRoute>()?.tool
@@ -101,6 +104,14 @@ fun KiraDrawerContent(
                     selected = tool == selectedTool,
                 )
             }
+
+            Spacer(Modifier.height(spacing.l))
+            KiraListRow(
+                title = stringResource(Res.string.settings_title),
+                glyph = KiraGlyph.Settings,
+                onClick = onSettings,
+                selected = settingsSelected,
+            )
 
             Spacer(Modifier.height(spacing.xl))
             KiraText(

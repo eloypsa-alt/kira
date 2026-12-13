@@ -26,6 +26,10 @@ fun NavHostController.navigateToTool(tool: ToolKind) {
     navigate(ToolRoute(tool)) { launchSingleTop = true }
 }
 
+fun NavHostController.navigateToSettings() {
+    navigate(SettingsRoute) { launchSingleTop = true }
+}
+
 /** The tab that owns [destination], or null for secondary destinations (workspaces, tools). */
 fun NavDestination?.topLevelOwner(): TopLevelDestination? {
     if (this == null) return null

@@ -34,6 +34,9 @@ import app.kira.android.navigation.HomeRoute
 import app.kira.android.navigation.KeepRoute
 import app.kira.android.navigation.NucleoRoute
 import app.kira.android.navigation.PlanRoute
+import app.kira.android.navigation.SettingsRoute
+import app.kira.android.navigation.navigateToSettings
+import app.kira.android.presentation.settings.SettingsRoute
 import app.kira.android.navigation.ToolRoute
 import app.kira.android.navigation.ToolRouteTypeMap
 import app.kira.android.navigation.TopLevelDestination
@@ -100,6 +103,10 @@ fun KiraApp(
                     scope.launch { drawerState.close() }
                     navController.navigateToTool(it)
                 },
+                onSettings = {
+                    scope.launch { drawerState.close() }
+                    navController.navigateToSettings()
+                },
                 onClose = { scope.launch { drawerState.close() } },
             )
         },
@@ -165,6 +172,7 @@ private fun KiraNavHost(navController: NavHostController, motion: KiraMotion) {
         composable<ToolRoute>(typeMap = ToolRouteTypeMap) { entry ->
             SectionScreen(SectionCatalog.tool(entry.toRoute<ToolRoute>().tool))
         }
+        composable<SettingsRoute> { SettingsRoute() }
     }
 }
 

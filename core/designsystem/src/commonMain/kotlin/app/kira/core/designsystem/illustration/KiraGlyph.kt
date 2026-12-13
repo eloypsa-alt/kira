@@ -25,6 +25,7 @@ enum class KiraGlyph {
     Academic, Personal, Projects, Ideas,
     Inbox, Alert, Focus, Progress,
     Menu, Back, Arrow, Close,
+    Settings,
 }
 
 /**
@@ -149,6 +150,15 @@ fun KiraGlyphIcon(
             KiraGlyph.Close -> {
                 line(6f, 6f, 18f, 18f)
                 line(18f, 6f, 6f, 18f)
+            }
+            KiraGlyph.Settings -> {
+                // Three sliders: adjustable, not mechanical (no cog).
+                line(4f, 6.5f, 20f, 6.5f)
+                line(4f, 12f, 20f, 12f)
+                line(4f, 17.5f, 20f, 17.5f)
+                circle(9f, 6.5f, 2.2f, fill = true)
+                circle(15.5f, 12f, 2.2f, fill = true)
+                circle(7f, 17.5f, 2.2f, fill = true)
             }
         }
     }
