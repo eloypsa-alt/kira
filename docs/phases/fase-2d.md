@@ -1,0 +1,123 @@
+# Carta de fase · 2D: nueva dirección visual
+
+> Carta redactada a partir del plan aprobado. Sigue el protocolo de desarrollo autónomo supervisado
+> ([`../DEV_PROTOCOL.md`](../DEV_PROTOCOL.md), ADR-018). Esta carta autoriza la etapa cuando el autor la
+> aprueba. No autoriza ninguno de los cambios sensibles de la sección "Autorizaciones específicas pendientes".
+
+## Estado
+
+| Campo | Valor |
+| --- | --- |
+| Plan técnico de origen | "KIRA: plan de la nueva dirección visual": V1 a V5 aprobadas tal como están el 14 de diciembre de 2026, 22:22 UTC (tarjeta de decisión) |
+| Carta aprobada por el autor | pendiente |
+| Rama | `fase-2/2d-1-direccion-visual` (PR 2D-1, etapas 1 a 4); después `fase-2/2d-2-perfil-ajustes` (PR 2D-2, etapa 5), desde `main` una vez fusionado el 2D-1 |
+| PR | 2D-1: pendiente · 2D-2: pendiente |
+| Estado | Borrador |
+
+## Origen
+
+El 14 de diciembre el autor envió su documento de referencia "KIRA · Dirección visual · Inicio · Concepto 02"
+("Organic Editorial Experience") y pidió "un eje más completo para la app en cuanto al diseño, con más colores",
+sin cambiar la tipografía. La 2C-1 se fusionó antes (PR 16). La etapa 4 de la 2C (Perfil y Ajustes) pasa a ser
+la etapa 5 de esta carta, para construirla directamente con el estilo nuevo.
+
+## Decisiones del autor, que forman parte de la carta
+
+1. **V1:** paleta de la referencia: oliva `#6B7A3F`, mora `#3A1532`, cereza `#8E1B1B`, crema `#F4E9DB` y oscuro
+   `#0B0B0B`. Texto crema sobre las superficies de color. Variantes accesibles solo cuando hay texto: oliva
+   `#5F6D38` bajo texto crema (4,7:1), oliva `#718142` y cereza `#DC4747` como texto sobre el fondo oscuro
+   (4,6:1 y 4,7:1). Objetivo WCAG AA: 4,5:1 para texto normal y 3:1 para iconos y texto grande.
+2. **V2:** el amarillo `#FFBE59` y el ámbar `#B77A28` actuales se retiran; el oliva y el crema ocupan su papel
+   (seleccionado, destacado, foco). Los bocetos animados de los diálogos pasan a cereza (eliminar), oliva
+   (calendario) y mora (preguntas).
+3. **V3:** "Tus espacios" vuelven a Inicio como 4 tarjetas de color (Academic, Personal, Projects, Ideas). Sustituye
+   la parte de D2 (carta 2C) que los quitó de Inicio.
+4. **V4:** las esculturas se dibujan en código (formas orgánicas con degradados de luz y sombra), sin imágenes ni
+   recursos de terceros. La pieza acepta también una imagen, para el futuro.
+5. **V5:** orden: paleta y fondo → piezas nuevas → Inicio → resto de pantallas → Perfil y Ajustes.
+
+Se mantienen: Manrope y sus tamaños, las 5 pestañas y el menú lateral, el movimiento de la 2C y la opción de
+apagarlo, y todo lo que guarda cada pantalla. El saludo usa el nombre del Perfil; sin nombre, dice "Hola.".
+
+## Alcance
+
+**Incluye:**
+
+- 2D-1 (etapas 1 a 4): tokens de color y fondo con degradado; componentes existentes adaptados; piezas nuevas
+  (portada editorial, escultura, tarjeta orgánica, tarjeta de agenda, tarjeta de resumen del día, tarjeta de
+  espacio, barra de navegación orgánica); Inicio con la composición del plan; Academic, Projects, Personal,
+  Ideas, secciones por llegar y menú lateral con el estilo nuevo.
+- 2D-2 (etapa 5): Perfil (D4 de la carta 2C) y Ajustes con cuatro secciones (D6), con el estilo nuevo y el
+  prototipo de Ajustes del autor cuando lo envíe; la foto pequeña y el nombre en Inicio.
+- ADR nuevo con la dirección visual, `README.md` y `docs/KIRA_CONTEXT.md` al día.
+
+**Queda fuera (no se toca en esta fase):**
+
+- Funciones de las Fases 3 a 9: Próximo compromiso y Tu día invitan a su espacio sin inventar datos.
+- Imágenes 3D o fotos de terceros; imágenes decorativas tipo Pinterest (D5, Fase 4).
+- Tipografía, el esquema de datos v1, las migraciones, la firma, `android.yml` y los secretos.
+- Cambiar o mover los archivos de almacenamiento existentes (`kira.db`, `kira_preferences`).
+
+**Archivos y módulos permitidos:**
+
+- `core/designsystem/`, `shared/`, `app/` (pruebas y capturas de Android), `iosApp/` si hace falta.
+- `core/domain/` y `core/data/` solo en el 2D-2, para el perfil: claves nuevas dentro de `kira_preferences` y la
+  foto (ver autorización 2). Sin tocar Room.
+- `.github/scripts/walk_app.py` y `.github/scripts/apk_strings.json`.
+- `docs/` (ADR nuevos al final de `DECISIONS.md`, esta carta, la carta 2C, `KIRA_CONTEXT.md`) y `README.md`.
+
+**Dependencias nuevas o actualizadas (con versión exacta):**
+
+| Dependencia | Versión | Motivo |
+| --- | --- | --- |
+| Ninguna prevista | — | Degradados, formas y sombras con Compose; el selector de fotos ya está en `activity-compose` 1.13.0. Si una etapa necesitara otra, se anota aquí antes de añadirla |
+
+## Etapas y criterios de aceptación
+
+| # | Etapa | Criterio de aceptación | Commit | Recuento de la CI (Linux / iOS) | Run |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Paleta y fondo (2D-1) | Tokens nuevos; ningún uso restante de amarillo o ámbar; contrastes de V1 comprobados en una prueba; capturas regrabadas y revisadas por el autor antes de seguir | | | |
+| 2 | Piezas nuevas (2D-1) | Las 7 piezas en el catálogo de diseño, con pruebas comunes (Android e iPhone); la escultura queda quieta con las animaciones apagadas | | | |
+| 3 | Inicio (2D-1) | Portada, Próximo compromiso, Tu día, Tus espacios, Actividad reciente y barra orgánica; sin datos ficticios; pruebas de Inicio y de navegación; capturas revisadas por el autor y `KIRA-apk` en su teléfono | | | |
+| 4 | Resto de pantallas (2D-1) | Academic, Projects, Personal, Ideas, secciones por llegar, menú lateral y diálogos con el estilo nuevo; capturas revisadas | | | |
+| 5 | Perfil y Ajustes (2D-2) | Criterio de la etapa 4 de la carta 2C, con el estilo nuevo; el saludo de Inicio usa el nombre guardado; prueba de actualización en el teléfono del autor | | | |
+
+Los recuentos se copian de la CI, nunca de una ejecución local. Las pruebas del simulador de iOS se lanzan a mano
+(ADR-020) antes de marcar cada PR como listo. Cada PR pasa la revisión independiente y necesita la autorización de
+fusión del autor por separado.
+
+## Autorizaciones específicas pendientes
+
+Cambios que la aprobación de esta carta **no** autoriza ([`../DEV_PROTOCOL.md`](../DEV_PROTOCOL.md) §4.3).
+Claude los pide al llegar a la etapa, con una tarjeta de decisión. El autor la concede y pone la etiqueta
+`sensible-autorizado` en el PR.
+
+| Cambio exacto | Categoría (firma, secretos, esquema, migración, rutas, protecciones, ADR anterior) | Etapa | Concedida (fecha) |
+| --- | --- | --- | --- |
+| 1. `.github/workflows/multiplatform.yml`: ajustar los recuentos esperados de `KIRA_EXPECTED_IOS_TESTS` con las pruebas nuevas o retiradas de cada PR | Protecciones | 1 a 5 | |
+| 2. Un archivo de almacenamiento nuevo para la foto de perfil (`profile_photo.jpg`, en la misma carpeta privada que `kira.db`), declarado en `KiraDataLayer.android.kt` y `KiraDataLayer.ios.kt`. No cambia ni mueve los archivos existentes (trasladada desde la carta 2C) | Rutas | 5 | |
+
+Si una etapa necesitara cambiar el esquema de datos, me detengo y lo consulto antes: versión nueva exportada,
+migración y prueba de que los datos sobreviven (ADR-013).
+
+## Decisiones tomadas durante la fase
+
+| Fecha | Decisión | Motivo | Alternativa descartada |
+| --- | --- | --- | --- |
+
+## Revisión independiente
+
+| # | Hallazgo del revisor | Resolución (Corregido / Rechazado / Escalado) | Commit o motivo |
+| --- | --- | --- | --- |
+
+## Incidencias y paradas
+
+| Fecha | Qué pasó | Evidencia | Decisión del autor |
+| --- | --- | --- | --- |
+
+## Cierre
+
+- Fusión 2D-1: pendiente
+- Fusión 2D-2: pendiente
+- `main-guards` y `signing-fingerprint` en `main`: pendiente
+- Limitaciones que quedan: pendiente
