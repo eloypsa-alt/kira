@@ -1,5 +1,11 @@
 package app.kira.android.presentation.shell
 
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavDestination
+import androidx.navigation.NavBackStackEntry
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
@@ -134,7 +140,6 @@ fun KiraApp(
                         navigationGlyph = KiraGlyph.Menu,
                         navigationLabel = stringResource(Res.string.nav_open_menu),
                         onNavigationClick = { scope.launch { drawerState.open() } },
-                        trailingMicrotext = stringResource(Res.string.kira_motto),
                     )
                 } else {
                     KiraTopBar(
@@ -161,21 +166,46 @@ fun KiraApp(
 
 @Composable
 private fun KiraNavHost(navController: NavHostController, motion: KiraMotion) {
-    val enter: EnterTransition = if (motion.enabled) fadeIn(tween(260, easing = KiraMotion.EditorialEasing)) else EnterTransition.None
-    val exit: ExitTransition = if (motion.enabled) fadeOut(tween(160)) else ExitTransition.None
+    // Phase 2C: between tabs the screens cross-fade; deeper screens slide in a short way from the
+    // right and slide back on return, so the change has a direction instead of a blink.
+    val ease = KiraMotion.EditorialEasing
+    fun AnimatedContentTransitionScope<NavBackStackEntry>.betweenTabs() =
+        initialState.destination.isTab() && targetState.destination.isTab()
     NavHost(
         navController = navController,
         startDestination = HomeRoute,
-        enterTransition = { enter },
-        exitTransition = { exit },
-        popEnterTransition = { enter },
-        popExitTransition = { exit },
+        enterTransition = {
+            when {
+                !motion.enabled -> EnterTransition.None
+                betweenTabs() -> fadeIn(tween(220, easing = ease))
+                else -> slideInHorizontally(tween(320, easing = ease)) { it / 5 } + fadeIn(tween(240, easing = ease))
+            }
+        },
+        exitTransition = {
+            when {
+                !motion.enabled -> ExitTransition.None
+                betweenTabs() -> fadeOut(tween(140))
+                else -> slideOutHorizontally(tween(320, easing = ease)) { -it / 10 } + fadeOut(tween(200))
+            }
+        },
+        popEnterTransition = {
+            when {
+                !motion.enabled -> EnterTransition.None
+                betweenTabs() -> fadeIn(tween(220, easing = ease))
+                else -> slideInHorizontally(tween(320, easing = ease)) { -it / 10 } + fadeIn(tween(240, easing = ease))
+            }
+        },
+        popExitTransition = {
+            when {
+                !motion.enabled -> ExitTransition.None
+                betweenTabs() -> fadeOut(tween(140))
+                else -> slideOutHorizontally(tween(320, easing = ease)) { it / 5 } + fadeOut(tween(200))
+            }
+        },
     ) {
         composable<HomeRoute> {
             HomeRoute(
                 modifier = Modifier.testTag(KiraTestTags.Home),
-                onOpenWorkspace = navController::navigateToWorkspace,
-                onOpenTool = navController::navigateToTool,
                 onOpenRecent = { target ->
                     when (target) {
                         is RecentTarget.Semester -> navController.navigateSingleTop(SemesterRoute(target.id.value))
@@ -185,10 +215,10 @@ private fun KiraNavHost(navController: NavHostController, motion: KiraMotion) {
                 },
             )
         }
-        composable<KeepRoute> { SectionScreen(SectionCatalog.keep) }
-        composable<CalendarRoute> { SectionScreen(SectionCatalog.calendar) }
-        composable<PlanRoute> { SectionScreen(SectionCatalog.plan) }
-        composable<NucleoRoute> { SectionScreen(SectionCatalog.nucleo) }
+        composable<KeepRoute> { SectionScreen(SectionCatalog.keep, onOpenWorkspace = navController::navigateToWorkspace) }
+        composable<CalendarRoute> { SectionScreen(SectionCatalog.calendar, onOpenWorkspace = navController::navigateToWorkspace) }
+        composable<PlanRoute> { SectionScreen(SectionCatalog.plan, onOpenWorkspace = navController::navigateToWorkspace) }
+        composable<NucleoRoute> { SectionScreen(SectionCatalog.nucleo, onOpenWorkspace = navController::navigateToWorkspace) }
         composable<WorkspaceRoute>(typeMap = WorkspaceRouteTypeMap) { entry ->
             when (val space = entry.toRoute<WorkspaceRoute>().space) {
                 WorkspaceKind.Academic -> AcademicRoute(
@@ -233,7 +263,7 @@ private fun KiraNavHost(navController: NavHostController, motion: KiraMotion) {
             )
         }
         composable<ToolRoute>(typeMap = ToolRouteTypeMap) { entry ->
-            SectionScreen(SectionCatalog.tool(entry.toRoute<ToolRoute>().tool))
+            SectionScreen(SectionCatalog.tool(entry.toRoute<ToolRoute>().tool), onOpenWorkspace = navController::navigateToWorkspace)
         }
         composable<SettingsRoute> { SettingsRoute() }
     }
@@ -245,3 +275,6 @@ object KiraTestTags {
     const val Drawer = "kira_drawer"
     const val Home = "kira_home"
 }
+
+/** True for the five tab roots, whose changes cross-fade instead of sliding. */
+private fun NavDestination.isTab(): Boolean = TopLevelDestination.entries.any { hasRoute(it.routeClass) }

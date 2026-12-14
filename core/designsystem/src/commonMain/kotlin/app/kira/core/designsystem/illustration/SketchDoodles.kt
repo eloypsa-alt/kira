@@ -2,11 +2,6 @@ package app.kira.core.designsystem.illustration
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -18,7 +13,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.kira.core.designsystem.theme.KiraTheme
-import kotlinx.coroutines.delay
 
 /*
  * Cartoon sketches (author's request, Phase 2B): marker doodles that "boil" like a hand-drawn
@@ -28,27 +22,12 @@ import kotlinx.coroutines.delay
  * has no semantics, so screen readers skip them.
  */
 
-/** Number of frames of the line-boil cycle. */
+/** Number of frames of the line-boil cycle (the same cycle as [kiraBoil]). */
 private const val BOIL_FRAMES = 3
 
-/** Milliseconds each frame stays on screen: slow enough to feel drawn, not jittery. */
-private const val BOIL_FRAME_MS = 160L
-
-/** The current line-boil frame, 0 when motion is off. */
+/** The current line-boil frame, 0 when motion is off. Shares the frame-clock tremor of [kiraBoil]. */
 @Composable
-fun rememberBoilFrame(): Int {
-    val enabled = KiraTheme.motion.enabled
-    var frame by remember { mutableIntStateOf(0) }
-    LaunchedEffect(enabled) {
-        frame = 0
-        if (!enabled) return@LaunchedEffect
-        while (true) {
-            delay(BOIL_FRAME_MS)
-            frame = (frame + 1) % BOIL_FRAMES
-        }
-    }
-    return frame
-}
+fun rememberBoilFrame(): Int = rememberTremorFrame().value
 
 // Fixed offsets, in units of the 24-unit grid, per frame and per point: hand tremor without randomness.
 private val TREMOR = arrayOf(

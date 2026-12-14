@@ -88,10 +88,23 @@ class KiraAppNavigationTest : UiTest() {
     }
 
     @Test
-    fun inicioQuickAccessOpensTool() = runComposeUiTest {
+    fun drawerOpensTool() = runComposeUiTest {
         showApp()
-        inside(KiraTestTags.Home, "Focus").performScrollTo().performClick()
+        onNodeWithContentDescription("Abrir menú de espacios y herramientas").performClick()
+        inside(KiraTestTags.Drawer, "Focus").performScrollTo().performClick()
         onNodeWithText("CONCENTRACIÓN").assertIsDisplayed()
+    }
+
+    @Test
+    fun sectionNotReadyOffersTheSpacesThatWork() = runComposeUiTest {
+        showApp()
+        tab("Keep").performClick()
+        onNodeWithText("Mientras tanto").performScrollTo().assertIsDisplayed()
+        onAllNodesWithText("Academic")
+            .filterToOne(!hasAnyAncestor(hasTestTag(KiraTestTags.Drawer)))
+            .performScrollTo()
+            .performClick()
+        onNodeWithText("ESTUDIO").assertIsDisplayed()
     }
 
     private fun ComposeUiTest.tab(label: String) = inside(KiraTestTags.BottomBar, label)

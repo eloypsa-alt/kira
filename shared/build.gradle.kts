@@ -102,5 +102,5 @@ compose.resources {
 // These aliases keep that workflow unchanged AND prove the work ran (ADR-017).
 kiraVerifiedCiAliases(
     hostTestTask = "testAndroidHostTest",
-    expectedHostTests = 27,
+    expectedHostTests = 28,
 )

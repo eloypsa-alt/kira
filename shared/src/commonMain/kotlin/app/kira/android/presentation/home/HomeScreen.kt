@@ -1,5 +1,7 @@
 package app.kira.android.presentation.home
 
+import app.kira.core.designsystem.illustration.kiraBoil
+import androidx.compose.runtime.key
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -22,10 +24,6 @@ import app.kira.shared.resources.*
 import app.kira.android.di.LocalAppContainer
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import app.kira.android.navigation.ToolKind
-import app.kira.android.navigation.WorkspaceKind
-import app.kira.android.navigation.glyph
-import app.kira.android.navigation.labelRes
 import app.kira.core.designsystem.component.KiraEmptyState
 import app.kira.core.designsystem.component.KiraEntrance
 import app.kira.core.designsystem.component.KiraHeadline
@@ -47,14 +45,13 @@ import androidx.compose.runtime.LaunchedEffect
 import org.jetbrains.compose.resources.StringResource
 
 /**
- * Inicio. The greeting and the date are live (device clock, through [HomeViewModel]). Agenda, tasks and recent activity show designed empty states until their data
+ * Inicio (Phase 2C: no section numbers, and no Espacios or Herramientas lists, which live in the side menu).
+ * The greeting and the date are live (device clock, through [HomeViewModel]). Agenda, tasks and recent activity show designed empty states until their data
  * sources exist; nothing here is sample data.
  */
 /** Route: obtains the ViewModel from the container and hands plain state to the screen. */
 @Composable
 fun HomeRoute(
-    onOpenWorkspace: (WorkspaceKind) -> Unit,
-    onOpenTool: (ToolKind) -> Unit,
     onOpenRecent: (RecentTarget) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -70,7 +67,7 @@ fun HomeRoute(
             onOpenRecent(it)
         }
     }
-    HomeScreen(state, onOpenWorkspace, onOpenTool, modifier, recent, recentViewModel::onOpen)
+    HomeScreen(state, modifier, recent, recentViewModel::onOpen)
 }
 
 private val RecentItemType.labelRes: StringResource
@@ -83,8 +80,6 @@ private val RecentItemType.labelRes: StringResource
 @Composable
 fun HomeScreen(
     state: HomeUiState,
-    onOpenWorkspace: (WorkspaceKind) -> Unit,
-    onOpenTool: (ToolKind) -> Unit,
     modifier: Modifier = Modifier,
     recent: RecentUiState = RecentUiState(loaded = true),
     onOpenRecentItem: (RecentItem) -> Unit = {},
@@ -104,7 +99,7 @@ fun HomeScreen(
         Box(Modifier.fillMaxWidth()) {
             KiraSpiral(
                 colors.accentDeep,
-                Modifier.size(84.dp).align(Alignment.TopEnd).offset(x = 12.dp, y = (-4).dp),
+                Modifier.size(84.dp).align(Alignment.TopEnd).offset(x = 12.dp, y = (-4).dp).kiraBoil(seed = 1),
             )
             Column(Modifier.padding(end = 72.dp)) {
                 KiraEntrance(0) { KiraMicrotext(stringResource(Res.string.home_kicker)) }
@@ -115,7 +110,7 @@ fun HomeScreen(
                         style = KiraTheme.typography.display,
                     )
                 }
-                KiraScribble(colors.accent, Modifier.width(120.dp).height(14.dp))
+                KiraScribble(colors.accent, Modifier.width(120.dp).height(14.dp).kiraBoil(seed = 2))
             }
         }
         Spacer(Modifier.height(spacing.s))
@@ -131,7 +126,7 @@ fun HomeScreen(
         Spacer(Modifier.height(spacing.xl))
         KiraEntrance(3) {
             Column {
-                KiraSectionHeader("01", stringResource(Res.string.home_next_title))
+                KiraSectionHeader(stringResource(Res.string.home_next_title), glyph = KiraGlyph.Calendar)
                 Spacer(Modifier.height(spacing.m))
                 KiraPanel(Modifier.fillMaxWidth()) {
                     KiraEmptyState(
@@ -147,7 +142,7 @@ fun HomeScreen(
         Spacer(Modifier.height(spacing.xl))
         KiraEntrance(4) {
             Column {
-                KiraSectionHeader("02", stringResource(Res.string.home_today_title))
+                KiraSectionHeader(stringResource(Res.string.home_today_title), glyph = KiraGlyph.Plan)
                 Spacer(Modifier.height(spacing.m))
                 KiraPanel(Modifier.fillMaxWidth().padding(start = spacing.offset), tone = KiraPanelTone.Outline, mirrored = true) {
                     KiraEmptyState(
@@ -161,29 +156,7 @@ fun HomeScreen(
         }
 
         Spacer(Modifier.height(spacing.xl))
-        KiraSectionHeader("03", stringResource(Res.string.home_spaces_title), kicker = stringResource(Res.string.drawer_spaces_kicker))
-        Spacer(Modifier.height(spacing.s))
-        WorkspaceKind.entries.forEach { space ->
-            KiraListRow(
-                title = stringResource(space.labelRes),
-                glyph = space.glyph,
-                onClick = { onOpenWorkspace(space) },
-            )
-        }
-
-        Spacer(Modifier.height(spacing.xl))
-        KiraSectionHeader("04", stringResource(Res.string.home_tools_title), kicker = stringResource(Res.string.drawer_tools_kicker))
-        Spacer(Modifier.height(spacing.s))
-        ToolKind.entries.forEach { tool ->
-            KiraListRow(
-                title = stringResource(tool.labelRes),
-                glyph = tool.glyph,
-                onClick = { onOpenTool(tool) },
-            )
-        }
-
-        Spacer(Modifier.height(spacing.xl))
-        KiraSectionHeader("05", stringResource(Res.string.home_recent_title))
+        KiraSectionHeader(stringResource(Res.string.home_recent_title), glyph = KiraGlyph.Focus)
         Spacer(Modifier.height(spacing.m))
         if (!recent.loaded) {
             // Nothing until the database answers, so the empty state never flashes.
@@ -194,18 +167,22 @@ fun HomeScreen(
                 ornament = KiraOrnament.Heart,
             )
         } else {
-            recent.entries.forEach { entry ->
+            recent.entries.forEachIndexed { index, entry ->
                 val type = stringResource(entry.item.type.labelRes)
-                KiraListRow(
-                    title = entry.item.title,
-                    glyph = if (entry.item.type == RecentItemType.Project) KiraGlyph.Projects else KiraGlyph.Academic,
-                    caption = stringResource(
-                        if (entry.item.wasEdited) Res.string.recent_edited else Res.string.recent_created,
-                        type,
-                        entry.day.display(),
-                    ),
-                    onClick = { onOpenRecentItem(entry.item) },
-                )
+                key(entry.item.type, entry.item.id) {
+                    KiraEntrance(minOf(index, 8)) {
+                        KiraListRow(
+                            title = entry.item.title,
+                            glyph = if (entry.item.type == RecentItemType.Project) KiraGlyph.Projects else KiraGlyph.Academic,
+                            caption = stringResource(
+                                if (entry.item.wasEdited) Res.string.recent_edited else Res.string.recent_created,
+                                type,
+                                entry.day.display(),
+                            ),
+                            onClick = { onOpenRecentItem(entry.item) },
+                        )
+                    }
+                }
             }
         }
         Spacer(Modifier.height(spacing.xl))

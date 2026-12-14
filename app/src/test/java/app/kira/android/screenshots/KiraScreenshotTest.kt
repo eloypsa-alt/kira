@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
@@ -104,8 +105,15 @@ class KiraScreenshotTest {
     @Test
     fun inicioBottom() {
         showApp()
-        // Scroll Inicio to its end with real swipes, as a person would.
-        compose.onNodeWithTag(KiraTestTags.Home).performTouchInput { repeat(4) { swipeUp() } }
+        // Phase 2C: Inicio got shorter and four swipes could stop mid-fling, so the image changed
+        // between runs. Scrolling to the closing line always lands on the same position.
+        // The recent-activity empty state appears only once the database answers; before that the
+        // page is shorter and the scroll lands elsewhere, so wait for it first.
+        compose.waitUntil(timeoutMillis = 15_000) {
+            compose.onAllNodesWithText("Nada reciente todavía").fetchSemanticsNodes().isNotEmpty()
+        }
+        inside(KiraTestTags.Home, "Everything has a place.").performScrollTo()
+        compose.waitForIdle()
         capture()
     }
 
@@ -228,7 +236,8 @@ class KiraScreenshotTest {
     @Test
     fun toolFocus() {
         showApp()
-        inside(KiraTestTags.Home, "Focus").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Abrir menú de espacios y herramientas").performClick()
+        inside(KiraTestTags.Drawer, "Focus").performScrollTo().performClick()
         capture()
     }
 

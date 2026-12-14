@@ -1,5 +1,15 @@
 package app.kira.android.presentation.section
 
+import app.kira.android.navigation.labelRes
+import app.kira.android.navigation.glyph
+import app.kira.android.navigation.WorkspaceKind
+import app.kira.core.designsystem.component.KiraListRow
+import app.kira.core.designsystem.component.KiraSectionHeader
+import app.kira.core.designsystem.illustration.kiraBoil
+import app.kira.core.designsystem.illustration.KiraGlyph
+import app.kira.core.designsystem.illustration.KiraGlyphIcon
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,7 +40,11 @@ import app.kira.core.designsystem.theme.KiraTheme
  * buttons and no sample data: only what the section is for, its phase and an honest empty state.
  */
 @Composable
-fun SectionScreen(info: SectionInfo, modifier: Modifier = Modifier) {
+fun SectionScreen(
+    info: SectionInfo,
+    modifier: Modifier = Modifier,
+    onOpenWorkspace: ((WorkspaceKind) -> Unit)? = null,
+) {
     val spacing = KiraTheme.spacing
     val colors = KiraTheme.colors
     Column(
@@ -40,12 +54,23 @@ fun SectionScreen(info: SectionInfo, modifier: Modifier = Modifier) {
             .padding(horizontal = spacing.gutter)
             .padding(top = spacing.m, bottom = spacing.xxl),
     ) {
-        KiraEntrance(0) { KiraMicrotext(stringResource(info.kickerRes)) }
-        Spacer(Modifier.height(spacing.s))
-        KiraEntrance(1) {
-            Column {
-                KiraHeadline(stringResource(info.titleRes), style = KiraTheme.typography.display)
-                KiraScribble(colors.accent, Modifier.width(96.dp).height(14.dp))
+        // Phase 2C: each section shows its own glyph, large and trembling, so it is recognisable at a glance.
+        Box(Modifier.fillMaxWidth()) {
+            KiraGlyphIcon(
+                info.glyph,
+                colors.accentDeep,
+                Modifier.align(Alignment.TopEnd).kiraBoil(seed = info.phase),
+                size = 64.dp,
+            )
+            Column(Modifier.padding(end = 72.dp)) {
+                KiraEntrance(0) { KiraMicrotext(stringResource(info.kickerRes)) }
+                Spacer(Modifier.height(spacing.s))
+                KiraEntrance(1) {
+                    Column {
+                        KiraHeadline(stringResource(info.titleRes), style = KiraTheme.typography.display)
+                        KiraScribble(colors.accent, Modifier.width(96.dp).height(14.dp).kiraBoil(seed = 2))
+                    }
+                }
             }
         }
         Spacer(Modifier.height(spacing.l))
@@ -71,6 +96,29 @@ fun SectionScreen(info: SectionInfo, modifier: Modifier = Modifier) {
                     ornament = info.ornament,
                     blobSeed = info.phase,
                 )
+            }
+        }
+        if (onOpenWorkspace != null) {
+            // The thread between sections: what already works, one tap away.
+            Spacer(Modifier.height(spacing.xl))
+            KiraEntrance(5) {
+                Column {
+                    KiraSectionHeader(stringResource(Res.string.section_meanwhile_title), glyph = KiraGlyph.Arrow)
+                    Spacer(Modifier.height(spacing.s))
+                    KiraText(
+                        stringResource(Res.string.section_meanwhile_body),
+                        style = KiraTheme.typography.body,
+                        color = colors.onBackgroundMuted,
+                    )
+                    Spacer(Modifier.height(spacing.s))
+                    WorkspaceKind.entries.forEach { space ->
+                        KiraListRow(
+                            title = stringResource(space.labelRes),
+                            glyph = space.glyph,
+                            onClick = { onOpenWorkspace(space) },
+                        )
+                    }
+                }
             }
         }
     }

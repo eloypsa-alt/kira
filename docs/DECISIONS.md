@@ -331,3 +331,26 @@ Registro breve de decisiones de arquitectura. Cada entrada indica contexto, deci
   textos pasan de 83 a 162. Se puede deshacer pantalla por pantalla volviendo a `SectionScreen`. Alternativas
   descartadas: ids tipados en las rutas (necesitarían un `NavType` por tipo en iOS) y ampliar `RecentItem` con el
   padre (cambiaría la consulta de la base de datos).
+
+## ADR-022 · Movimiento de la 2C: temblor de mano, rebote al elegir y transiciones con dirección
+
+- **Contexto:** al probar KIRA en su teléfono (13 dic), el autor pidió que las líneas de Inicio, las selecciones y
+  lo demás también se movieran, no solo los bocetos de los diálogos, y notó que al cambiar de pantalla la
+  anterior "desaparece de forma rara" (carta `docs/phases/fase-2c.md`, decisión D3).
+- **Decisión:**
+  - Los dibujos ya existentes (espiral, subrayados, glifos de sección, líneas y adornos de los estados vacíos)
+    tiemblan con `Modifier.kiraBoil()`: un desplazamiento fijo de fracciones de dp y de grado en la capa de
+    dibujo, tres fotogramas cada 160 ms, con un temporizador que se cancela cuando el dibujo sale de pantalla. Los
+    bocetos de los diálogos usan el mismo reloj. No se usa el reloj de fotogramas (`withFrameMillis`): un bucle
+    sin fin con él deja la app siempre "ocupada" y las pruebas con Espresso y uiautomator no terminan.
+  - Elegir una opción o un color produce un rebote corto (`kiraSelectBounce`), solo cuando cambia la selección.
+  - Las filas de las listas entran escalonadas (`KiraEntrance`, con `key` por id).
+  - Entre pestañas, fundido; hacia una pantalla interior, deslizamiento corto desde la derecha, y al volver, al
+    revés.
+  - Con "Siempre desactivadas" o con el movimiento reducido del sistema, nada se mueve: `kiraBoil` no añade
+    capa, el rebote no se ejecuta y las transiciones son `None`. Lo comprueba `MotionUiTest`.
+- **Consecuencias:** solo cambia la apariencia; no toca datos, esquema, firma ni protecciones. El movimiento
+  constante gasta algo de batería mientras la pantalla está a la vista. Las capturas de referencia se graban con
+  el movimiento apagado. Se puede deshacer quitando los modificadores. Alternativas descartadas: redibujar cada
+  adorno en tres variantes (más código por adorno) y deslizar también entre pestañas (las pestañas no tienen
+  dirección).

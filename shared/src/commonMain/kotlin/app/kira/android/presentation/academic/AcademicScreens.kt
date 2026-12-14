@@ -1,5 +1,7 @@
 package app.kira.android.presentation.academic
 
+import app.kira.core.designsystem.component.KiraEntrance
+import androidx.compose.runtime.key
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -128,13 +130,17 @@ fun AcademicScreen(
                 }
             }
         } else {
-            state.shown.forEach { semester ->
-                KiraEntityRow(
-                    title = semester.name,
-                    caption = semester.dateRange(),
-                    tag = if (semester.isArchived) stringResource(Res.string.tag_archived) else null,
-                    onClick = { onOpenSemester(semester.id) },
-                )
+            state.shown.forEachIndexed { index, semester ->
+                key(semester.id) {
+                    KiraEntrance(minOf(index, 8)) {
+                        KiraEntityRow(
+                            title = semester.name,
+                            caption = semester.dateRange(),
+                            tag = if (semester.isArchived) stringResource(Res.string.tag_archived) else null,
+                            onClick = { onOpenSemester(semester.id) },
+                        )
+                    }
+                }
             }
         }
     }
@@ -238,13 +244,17 @@ fun SemesterDetailScreen(
                 )
             }
         } else {
-            state.shown.forEach { subject ->
-                KiraEntityRow(
-                    title = subject.name,
-                    caption = subject.code,
-                    color = subject.color.toSwatch().color,
-                    onClick = { onOpenSubject(subject.id) },
-                )
+            state.shown.forEachIndexed { index, subject ->
+                key(subject.id) {
+                    KiraEntrance(minOf(index, 8)) {
+                        KiraEntityRow(
+                            title = subject.name,
+                            caption = subject.code,
+                            color = subject.color.toSwatch().color,
+                            onClick = { onOpenSubject(subject.id) },
+                        )
+                    }
+                }
             }
         }
     }

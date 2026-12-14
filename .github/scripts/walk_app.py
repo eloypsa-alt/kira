@@ -50,19 +50,74 @@ def alive():
         raise SystemExit("ERROR  La app se cerró")
 
 
+OUT = "."
+
+# System dialogs that a slow CI emulator can show over the app ("System UI isn't responding").
+# Tapping "Wait" dismisses them, but only when the dialog is about ANOTHER app: an ANR of KIRA
+# itself is exactly what this walk must catch, so it fails instead.
+SYSTEM_DIALOG_BUTTONS = ("Wait", "Esperar")
+
+
+def dismiss_system_dialog():
+    screen = list(nodes())
+    buttons = [n for n in screen if n.get("text") in SYSTEM_DIALOG_BUTTONS and n.get("package") != PACKAGE]
+    if not buttons:
+        return False
+    dialog_text = " ".join(n.get("text") or "" for n in screen if n.get("package") != PACKAGE)
+    if "KIRA" in dialog_text or PACKAGE in dialog_text:
+        diagnose("(diálogo de KIRA sin respuesta)")
+        raise SystemExit(f"ERROR  KIRA no responde (ANR): {dialog_text[:200]!r}")
+    print(f"AVISO  diálogo del sistema sobre otra app: {dialog_text[:200]!r}; se pulsa {buttons[0].get('text')!r}")
+    x, y = center(buttons[0])
+    adb("shell", "input", "tap", str(x), str(y))
+    time.sleep(1.5)
+    return True
+
+
+def no_anr():
+    """Fails if Android logged an ANR of KIRA at any point of the walk, even one that went away."""
+    events = adb("logcat", "-d", "-b", "events", "-b", "main", "-b", "system", check=False)
+    if any(f"ANR in {PACKAGE}" in line or ("am_anr" in line and PACKAGE in line) for line in events.splitlines()):
+        raise SystemExit("ERROR  Android registró un ANR de KIRA durante el recorrido")
+
+
+def diagnose(text):
+    """Before failing, records what was really on screen, so a red run explains itself."""
+    try:
+        seen = sorted({(n.get("package"), n.get("text")) for n in nodes() if n.get("text")})
+        print(f"DIAGNÓSTICO  textos en pantalla mientras se esperaba {text!r}: {seen[:40]}")
+        resumed = [line.strip() for line in adb("shell", "dumpsys", "activity", "activities", check=False).splitlines()
+                   if "mResumedActivity" in line or "topResumedActivity" in line]
+        print("DIAGNÓSTICO  actividad en primer plano:", resumed[:2])
+        with open(os.path.join(OUT, "fallo.png"), "wb") as f:
+            f.write(screencap())
+    except Exception as error:  # the diagnosis must never hide the real failure
+        print(f"DIAGNÓSTICO  no se pudo completar: {error}")
+
+
 def wait_for(text, timeout=20):
     end = time.time() + timeout
     while time.time() < end:
         alive()
         if find(text=text):
             return
+        dismiss_system_dialog()
         time.sleep(1)
+    diagnose(text)
     raise SystemExit(f"ERROR  No apareció el texto {text!r}")
 
 
-def tap(text=None, desc=None, lowest=False):
+def tap(text=None, desc=None, lowest=False, timeout=15):
+    # The CI emulator's own launcher can hang ("Pixel Launcher isn't responding") and its dialog
+    # covers KIRA at any moment; dismiss it and look again before giving up.
+    end = time.time() + timeout
     hits = find(text=text, desc=desc)
+    while not hits and time.time() < end:
+        dismiss_system_dialog()
+        time.sleep(1)
+        hits = find(text=text, desc=desc)
     if not hits:
+        diagnose(text or desc)
         raise SystemExit(f"ERROR  No se encontró {text or desc!r} para pulsar")
     node = max(hits, key=lambda n: center(n)[1]) if lowest else hits[0]
     x, y = center(node)
@@ -74,6 +129,7 @@ def scroll_until(text, tries=8):
     for _ in range(tries):
         if find(text=text):
             return
+        dismiss_system_dialog()
         adb("shell", "input", "swipe", "540", "1700", "540", "700", "300")
         time.sleep(1)
     raise SystemExit(f"ERROR  No apareció {text!r} al desplazar")
@@ -102,11 +158,14 @@ def shot(out, name, timeout=10):
 
 
 def main():
-    out = sys.argv[1]
+    global OUT
+    out = OUT = sys.argv[1]
     os.makedirs(out, exist_ok=True)
     adb("logcat", "-c", check=False)
     adb("shell", "am", "start", "-W", "-n", ACTIVITY)
-    wait_for("SOMETHING NEW?", timeout=60)
+    # The first cold start of a release build on a CI emulator can take more than a minute
+    # (4 timeouts at 60 s in Phase 2B, all green on re-run).
+    wait_for("SOMETHING NEW?", timeout=150)
     shot(out, "01_inicio")
     for i, (tab, kicker) in enumerate([
         ("Keep", "NOTAS · EDITOR"),
@@ -127,12 +186,16 @@ def main():
     shot(out, "07_academic")
     tap(desc="Volver")
     wait_for("SOMETHING NEW?")
+    # Phase 2C: tools live only in the side menu, not on Inicio.
+    tap(desc="Abrir menú de espacios y herramientas")
+    wait_for("Academic")
     scroll_until("Focus")
     tap(text="Focus")
     wait_for("CONCENTRACIÓN")
     shot(out, "08_focus")
     tap(desc="Volver")
     alive()
+    no_anr()
     print("Recorrido completo: 5 pestañas, cajón, un espacio y una herramienta, sin cierres")
     return 0
 

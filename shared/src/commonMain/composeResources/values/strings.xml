@@ -43,15 +43,15 @@
     <string name="home_today_title">Tu día</string>
     <string name="home_today_empty_title">Agenda y tareas vacías</string>
     <string name="home_today_empty_body">La agenda diaria y el resumen de tareas se llenarán con lo que guardes en Calendar y Plan.</string>
-    <string name="home_spaces_title">Espacios</string>
-    <string name="home_tools_title">Herramientas</string>
     <string name="home_recent_title">Actividad reciente</string>
     <string name="home_recent_empty_title">Nada reciente todavía</string>
     <string name="home_recent_empty_body">Los semestres, asignaturas y proyectos que crees o edites aparecerán aquí.</string>
 
     <!-- Section screens -->
     <string name="section_phase_tag">Fase %1$d</string>
-    <string name="section_empty_body">Aún no hay nada guardado aquí. Esta sección se habilita en la etapa de desarrollo %1$d.</string>
+    <string name="section_empty_body">Esta sección llega en la fase %1$d de KIRA. Cuando esté lista, aquí verás lo que guardes.</string>
+    <string name="section_meanwhile_title">Mientras tanto</string>
+    <string name="section_meanwhile_body">Estos espacios ya guardan tus datos. Puedes empezar por ahí.</string>
 
     <string name="keep_kicker">Notas · Editor</string>
     <string name="keep_description">Captura rápida y editor enriquecido: títulos, listas, casillas, imágenes, enlaces y tablas, guardados en tu teléfono.</string>
