@@ -191,7 +191,8 @@ def main():
     wait_for(home)
     # A workspace from its card on Inicio (Phase 2D, decision V3). With the menu closed, "Academic"
     # is only on Inicio.
-    scroll_until("Tus espacios")
+    # The space cards sit below the "Tus espacios" title: scroll until the card itself is on screen.
+    scroll_until("Academic")
     tap(text="Academic")
     wait_for("ESTUDIO")
     shot(out, "07_academic")
