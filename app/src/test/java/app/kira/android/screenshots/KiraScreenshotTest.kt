@@ -251,6 +251,14 @@ class KiraScreenshotTest {
     }
 
     @Test
+    fun organicCatalog() {
+        compose.setContent {
+            KiraTheme(motion = KiraMotion(enabled = false)) { OrganicCatalog() }
+        }
+        capture()
+    }
+
+    @Test
     fun formCatalog() {
         compose.setContent {
             KiraTheme(motion = KiraMotion(enabled = false)) { FormCatalog() }

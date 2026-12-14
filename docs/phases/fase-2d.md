@@ -106,6 +106,8 @@ migración y prueba de que los datos sobreviven (ADR-013).
 | --- | --- | --- | --- |
 | 2026-12-14 | Para texto y trazos sobre las tarjetas oscuras se usan oliva `#A3B068`, cereza `#E87878` y mora `#C77BB7`, más claras que las variantes de V1 (`#718142`, `#DC4747`) | Las de V1 cumplen sobre el fondo, pero no sobre las tarjetas (`#1E1519`) ni sobre mora: 4,3:1 y 3,8:1. Las nuevas pasan 5,5:1 en todos los fondos (`KiraContrastTest`). Mismo tono, más luz | Las variantes de V1, que fallan en las tarjetas |
 | 2026-12-14 | Los seis colores de etiqueta de asignaturas y proyectos (incluidos amarillo y ámbar) se mantienen | Son la elección del usuario, se guardan por nombre (`ColorTag`) y solo se ven como muestras | Cambiarlos, lo que alteraría lo que el usuario eligió |
+| 2026-12-14 | Las esculturas quedan quietas siempre | Una animación sin fin con fotogramas deja la app "ocupada" y rompe las pruebas (ADR-022); quietas cumplen el criterio de la etapa 2 sin gastar batería | Respiración o giro lento |
+| 2026-12-14 | La pestaña elegida de la barra de abajo lleva un halo de luz oliva y un círculo oliva hondo; las demás, sin halo | Petición del autor: la luz leve bajo el botón de la casa de su referencia | Subrayado a mano de la 2C |
 | 2026-12-14 | Idea del autor (lámina de Canva, descartada como diseño): girar entre espacios deslizando el dedo. Se valora en la etapa 3, sin cambiar V3 | El autor pidió quedarse con su referencia principal y tomar solo la idea | Construir la lámina de Canva |
 
 ## Revisión independiente
