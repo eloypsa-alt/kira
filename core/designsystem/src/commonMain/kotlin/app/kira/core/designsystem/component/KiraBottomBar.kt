@@ -32,7 +32,7 @@ data class KiraTabItem(val label: String, val glyph: KiraGlyph)
 
 /**
  * Custom primary navigation bar (not Material NavigationBar). Black ground, hairline on top,
- * the selected tab turns yellow and gets a hand-drawn scribble under its label.
+ * the selected tab turns olive and gets a hand-drawn scribble under its label.
  * Exposed to accessibility as a group of selectable tabs.
  */
 @Composable

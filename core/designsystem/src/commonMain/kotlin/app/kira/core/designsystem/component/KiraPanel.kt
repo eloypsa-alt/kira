@@ -17,7 +17,7 @@ enum class KiraPanelTone { Graphite, Accent, Outline }
 
 /**
  * Asymmetric content block. Replaces the generic Material card: no elevation, no shadow,
- * opposite-corner radii, and three tones (graphite, yellow, hairline outline).
+ * opposite-corner radii, and three tones (dark surface, olive, hairline outline).
  */
 @Composable
 fun KiraPanel(
@@ -33,7 +33,7 @@ fun KiraPanel(
     var m = modifier.clip(shape)
     m = when (tone) {
         KiraPanelTone.Graphite -> m.background(colors.surface)
-        KiraPanelTone.Accent -> m.background(colors.accent)
+        KiraPanelTone.Accent -> m.background(colors.accentContainer)
         KiraPanelTone.Outline -> m.border(1.dp, colors.outline, shape)
     }
     if (onClick != null) m = m.clickable(onClickLabel = onClickLabel, role = Role.Button, onClick = onClick)

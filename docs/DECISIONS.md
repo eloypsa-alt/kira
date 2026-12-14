@@ -354,3 +354,28 @@ Registro breve de decisiones de arquitectura. Cada entrada indica contexto, deci
   el movimiento apagado. Se puede deshacer quitando los modificadores. Alternativas descartadas: redibujar cada
   adorno en tres variantes (más código por adorno) y deslizar también entre pestañas (las pestañas no tienen
   dirección).
+
+## ADR-023 · Dirección visual "Organic Editorial Experience": paleta y fondo
+
+- **Contexto:** el 14 de diciembre de 2026 el autor aprobó una nueva dirección visual a partir de su documento
+  de referencia (carta 2D, V1 a V5): más color, fondo con profundidad y tarjetas orgánicas, con la misma
+  tipografía.
+- **Decisión:**
+  - Paleta de la referencia: oscuro `#0B0B0B`, crema `#F4E9DB`, oliva `#6B7A3F`, mora `#3A1532` y cereza
+    `#8E1B1B`. El amarillo y el ámbar dejan de ser colores de la interfaz (V2).
+  - Variantes accesibles de los mismos tonos, solo donde un color lleva texto o un trazo fino: oliva honda
+    `#5F6D38` bajo texto crema (4,7:1), oliva clara `#A3B068` y cereza clara `#E87878` como texto sobre los
+    fondos oscuros, y mora clara `#C77BB7` para trazos.
+  - Roles nuevos en `KiraColors`: `accentContainer` y `onAccentContainer` (rellenos: botón principal, opción
+    elegida, día elegido), `accentSoft` y las superficies de color `surfaceMora`, `surfaceOliva`,
+    `surfaceCereza` y `surfaceCrema`. `onAccent` se retira.
+  - Fondo con profundidad (`kiraBackdrop`): luz mora desde arriba a la derecha y un brillo oliva abajo a la
+    izquierda, estático.
+  - Los seis colores de etiqueta de asignaturas y proyectos (`KiraSwatch`) no cambian: son elección del usuario
+    y se guardan por nombre.
+  - `KiraContrastTest` comprueba que cada texto cumple 4,5:1 y cada trazo 3:1 sobre cada fondo, incluido el punto
+    más claro del brillo.
+- **Consecuencias:** solo cambia la apariencia; no toca datos, esquema, firma ni protecciones. Las capturas de
+  referencia se regraban. Se puede deshacer volviendo a los valores anteriores de `Color.kt`. Alternativas
+  descartadas: usar los tonos de la referencia tal cual para el texto (oliva 3,9:1 y cereza 2,2:1 no se leen bien)
+  y conservar el amarillo como acento (el autor eligió retirarlo).

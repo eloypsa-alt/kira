@@ -59,7 +59,7 @@ fun <T> KiraOptionSelector(
                 val isSelected = option == selected
                 val text = optionLabel(option)
                 val fill by animateColorAsState(
-                    if (isSelected) colors.accent else colors.accent.copy(alpha = 0f),
+                    if (isSelected) colors.accentContainer else colors.accentContainer.copy(alpha = 0f),
                     KiraTheme.motion.quick(),
                 )
                 Box(
@@ -79,7 +79,7 @@ fun <T> KiraOptionSelector(
                     KiraText(
                         text,
                         style = KiraTheme.typography.subtitle,
-                        color = if (isSelected) colors.onAccent else colors.onBackground,
+                        color = if (isSelected) colors.onAccentContainer else colors.onBackground,
                     )
                 }
             }

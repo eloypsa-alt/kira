@@ -9,10 +9,10 @@
 | Campo | Valor |
 | --- | --- |
 | Plan técnico de origen | "KIRA: plan de la nueva dirección visual": V1 a V5 aprobadas tal como están el 14 de diciembre de 2026, 22:22 UTC (tarjeta de decisión) |
-| Carta aprobada por el autor | pendiente |
+| Carta aprobada por el autor | 14 de diciembre de 2026, 22:58 UTC (tarjeta de decisión en el hilo del proyecto) |
 | Rama | `fase-2/2d-1-direccion-visual` (PR 2D-1, etapas 1 a 4); después `fase-2/2d-2-perfil-ajustes` (PR 2D-2, etapa 5), desde `main` una vez fusionado el 2D-1 |
-| PR | 2D-1: pendiente · 2D-2: pendiente |
-| Estado | Borrador |
+| PR | 2D-1: [#17](https://github.com/eloypsa-alt/kira/pull/17) · 2D-2: pendiente |
+| Estado | En curso (2D-1) |
 
 ## Origen
 
@@ -104,6 +104,9 @@ migración y prueba de que los datos sobreviven (ADR-013).
 
 | Fecha | Decisión | Motivo | Alternativa descartada |
 | --- | --- | --- | --- |
+| 2026-12-14 | Para texto y trazos sobre las tarjetas oscuras se usan oliva `#A3B068`, cereza `#E87878` y mora `#C77BB7`, más claras que las variantes de V1 (`#718142`, `#DC4747`) | Las de V1 cumplen sobre el fondo, pero no sobre las tarjetas (`#1E1519`) ni sobre mora: 4,3:1 y 3,8:1. Las nuevas pasan 5,5:1 en todos los fondos (`KiraContrastTest`). Mismo tono, más luz | Las variantes de V1, que fallan en las tarjetas |
+| 2026-12-14 | Los seis colores de etiqueta de asignaturas y proyectos (incluidos amarillo y ámbar) se mantienen | Son la elección del usuario, se guardan por nombre (`ColorTag`) y solo se ven como muestras | Cambiarlos, lo que alteraría lo que el usuario eligió |
+| 2026-12-14 | Idea del autor (lámina de Canva, descartada como diseño): girar entre espacios deslizando el dedo. Se valora en la etapa 3, sin cambiar V3 | El autor pidió quedarse con su referencia principal y tomar solo la idea | Construir la lámina de Canva |
 
 ## Revisión independiente
 

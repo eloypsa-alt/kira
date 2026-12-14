@@ -41,7 +41,7 @@ fun KiraHeadline(
     KiraText(text, modifier.semantics { heading() }, style = style, color = color)
 }
 
-/** Small yellow upper-case micro-text, the editorial "kicker" above headlines. */
+/** Small olive upper-case micro-text, the editorial "kicker" above headlines. */
 @Composable
 fun KiraMicrotext(
     text: String,

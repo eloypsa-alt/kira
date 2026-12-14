@@ -11,7 +11,6 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -76,6 +75,7 @@ import app.kira.core.designsystem.component.KiraTopBar
 import app.kira.core.designsystem.illustration.KiraGlyph
 import app.kira.core.designsystem.theme.KiraMotion
 import app.kira.core.designsystem.theme.KiraTheme
+import app.kira.core.designsystem.theme.kiraBackdrop
 import kotlinx.coroutines.launch
 
 /**
@@ -133,7 +133,7 @@ fun KiraApp(
             )
         },
     ) {
-        Column(Modifier.fillMaxSize().background(colors.background)) {
+        Column(Modifier.fillMaxSize().kiraBackdrop()) {
             Box(Modifier.statusBarsPadding()) {
                 if (isTopLevel) {
                     KiraTopBar(

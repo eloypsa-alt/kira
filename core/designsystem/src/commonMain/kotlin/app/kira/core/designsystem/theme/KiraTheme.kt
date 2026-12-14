@@ -36,14 +36,15 @@ fun KiraTheme(
     val fontFamily = manropeFontFamily()
     val typography = remember(fontFamily) { kiraTypography(fontFamily) }
     val materialScheme = darkColorScheme(
-        primary = colors.accent,
-        onPrimary = colors.onAccent,
+        primary = colors.accentContainer,
+        onPrimary = colors.onAccentContainer,
         secondary = colors.accentDeep,
         background = colors.background,
         onBackground = colors.onBackground,
         surface = colors.background,
         onSurface = colors.onBackground,
         surfaceVariant = colors.surface,
+        surfaceContainerHigh = colors.surface,
         outline = colors.outline,
     )
     // The Material 3 calendar (decision E2 of Phase 2B) draws its own text: give it Manrope too.
