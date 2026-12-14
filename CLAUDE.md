@@ -45,9 +45,12 @@ KIRA es un proyecto de desarrollo **a largo plazo**, por fases (1 a 9). Trabaja 
 
 ## Nunca sin autorización explícita del autor
 
-- Fusionar un PR.
+- Fusionar un PR, salvo cuando se cumplen todas las condiciones de `docs/DEV_PROTOCOL.md` §4.5 (fase con carta
+  aprobada, CI, guardas y simulador de iOS en verde en el último commit, revisión resuelta y ningún cambio
+  sensible). Entonces Claude fusiona con squash and merge y avisa al autor después (ADR-023).
 - Iniciar una fase. Se autoriza aprobando su **carta** (`docs/phases/`); las etapas incluidas en una carta
-  aprobada no necesitan otra autorización. Fusionar y empezar siguen siendo autorizaciones separadas.
+  aprobada no necesitan otra autorización. Empezar una fase no autoriza fusionar: la fusión sigue §4.5 de
+  `docs/DEV_PROTOCOL.md` o necesita la autorización del autor.
 - Acciones irreversibles: borrar ramas, forzar push, reescribir historia, tocar secretos.
 - Cambiar la firma Android: `signingConfigs`, `applicationId`, la clave, los secretos, `android.yml` o
   `docs/SIGNING.md`.
@@ -55,7 +58,10 @@ KIRA es un proyecto de desarrollo **a largo plazo**, por fases (1 a 9). Trabaja 
 - Cambiar las rutas o los nombres de los archivos de almacenamiento (`KiraDataLayer.android.kt`,
   `KiraDataLayer.ios.kt`, `kira.db`, `kira_preferences`).
 - Cambiar las propias protecciones: este archivo, `docs/DEV_PROTOCOL.md`, `.github/workflows/guards.yml`,
-  `.github/scripts/guards.py` y sus pruebas, `.github/scripts/count_tests.py`, `buildSrc/` y `.claude/`.
+  `.github/scripts/guards.py` y sus pruebas (`test_guards.py`, `test_hook.py`, `hook_corpus.json`),
+  `.github/scripts/count_tests.py`, `.github/scripts/find_simulator.py`, `.github/workflows/multiplatform.yml`,
+  `buildSrc/` y `.claude/`. Excepción: subir o mantener los recuentos esperados de iOS (`KIRA_EXPECTED_IOS_TESTS`
+  en `multiplatform.yml`, mismos módulos), que Claude ajusta con los recuentos reales sin etiqueta.
 - Modificar o sustituir un ADR anterior (añadir uno nuevo no lo necesita).
 
 Una carta de fase aprobada **no sustituye** ninguna de estas autorizaciones: cada cambio sensible necesita una
@@ -71,6 +77,9 @@ Detalle completo en [`docs/DEV_PROTOCOL.md`](docs/DEV_PROTOCOL.md) (ADR-018). En
   ADR nuevos. Anota cada decisión en la carta.
 - **Antes de marcar un PR como listo:** CI y `guards.yml` en verde, revisión independiente resuelta y carta
   actualizada con los recuentos reales de la CI.
+- **Fusión autónoma:** con todo eso, además `release-check.yml` y la prueba de iOS en verde, ningún cambio
+  sensible ni etiqueta `sensible-autorizado`, sin conflictos y sin preguntas abiertas, Claude fusiona y avisa
+  después (`docs/DEV_PROTOCOL.md` §4.5). Con cualquier duda, pregunta.
 - **Detente** (DEV_PROTOCOL §5) ante un riesgo que la carta no contempla, una guarda o un hook que bloquea,
   una prueba existente que falla por causas ajenas a la fase, tres intentos fallidos de arreglar la CI, o
   cualquier indicio de riesgo para los datos, la firma o los secretos. Anota la incidencia y consulta al

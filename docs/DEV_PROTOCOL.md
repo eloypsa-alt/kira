@@ -3,13 +3,15 @@
 > Aprobado por el autor el 11 de diciembre de 2026 (decisiones A1 a A7 del documento "KIRA Autonomous
 > Development Protocol: diagnóstico y propuesta", versión 2). Decisión de arquitectura: ADR-018.
 > `CLAUDE.md` resume las reglas. Este documento las detalla. Si se contradicen, manda `CLAUDE.md`.
+> Actualizado el 14 de diciembre de 2026 con la autorización del autor (ADR-023): fusión autónoma con todo en
+> verde (§4.5) y recuentos de iOS sin etiqueta (§4.3).
 
 ## 1. Objetivo
 
 Claude Code investiga, planifica, implementa, prueba, corrige, documenta, hace commits y abre PR **sin pedir
 permiso para cada paso**, siempre dentro de una fase cuya **carta** aprobó el autor. El autor solo interviene en
-las decisiones que de verdad lo requieren: aprobar la carta, fusionar en `main`, los cambios sensibles y las
-paradas.
+las decisiones que de verdad lo requieren: aprobar la carta, las decisiones de diseño, los cambios sensibles,
+las fusiones que los llevan y las paradas. Las demás fusiones las hace Claude cuando todo está en verde (§4.5).
 
 ## 2. Capas de protección, de más a menos fuerte
 
@@ -42,7 +44,8 @@ usuarios ni cambiar la firma sin que `main-guards` o `signing-fingerprint` lo de
    salta, desactiva ni rebaja pruebas.
 5. **Revisión independiente y PR listo.** El subagente revisor lee el diff (§7). Claude resuelve cada hallazgo,
    lo anota en la carta y marca el PR como listo.
-6. **Fusión.** Solo con la autorización expresa del autor y el método que indique.
+6. **Fusión.** Claude fusiona solo si se cumplen todas las condiciones de §4.5. Si no, con la autorización
+   expresa del autor y el método que indique.
 7. **Comprobación en `main`.** `main-guards` y `signing-fingerprint` deben quedar en verde. Claude lo comprueba
    y cierra la carta.
 
@@ -63,13 +66,15 @@ usuarios ni cambiar la firma sin que `main-guards` o `signing-fingerprint` lo de
 | Escribir un ADR nuevo que documente lo implementado | Si no modifica ni sustituye uno anterior |
 | Lanzar el subagente revisor | De solo lectura, antes de marcar el PR como listo |
 | Dividir una etapa en partes más pequeñas | Sin cambiar el alcance |
+| Fusionar el PR en `main` (squash and merge) | Solo si se cumplen todas las condiciones de §4.5; avisa al autor después |
+| Ajustar los recuentos esperados de iOS (`KIRA_EXPECTED_IOS_TESTS` en `multiplatform.yml`) | Solo esa línea, con los recuentos reales de la CI, los mismos módulos y sin bajar ninguno. `guards.yml` lo comprueba; bajar un recuento o quitar un módulo sigue necesitando la etiqueta |
 
 ### 4.2 Requiere autorización expresa del autor
 
 | Operación | Barrera técnica además de la norma |
 | --- | --- |
 | Aprobar la carta, es decir, iniciar la fase | — |
-| Fusionar en `main`, con el método indicado | Hook (pregunta), cuando esté en modo aplicar. Hoy: norma y detección posterior |
+| Fusionar en `main` un PR que no cumple §4.5 (por ejemplo, con cambios sensibles o sin la prueba de iOS) | Hook (pregunta) y detección posterior en `main` |
 | Todo lo de §4.3 | `guards.yml` (etiqueta) y, según el caso, la huella exacta en `main` o el hook |
 | Dependencias, archivos o módulos fuera de la carta | Revisión independiente e informe |
 | Borrar ramas, forzar un push, reescribir la historia | Proxy (borrado de ramas) y hook. Forzar un push: hoy solo norma |
@@ -88,7 +93,9 @@ pide cuando llega a esa etapa, con una tarjeta de decisión. Mientras espera, si
 - **Rutas de almacenamiento:** `KiraDataLayer.android.kt`, `KiraDataLayer.ios.kt`, `KiraDatabase.FILE_NAME`
   y el nombre del archivo de preferencias.
 - **Las propias protecciones:** `CLAUDE.md`, este documento, `.github/workflows/guards.yml`,
-  `.github/scripts/guards.py`, sus pruebas y las del hook (`test_guards.py`, `test_hook.py`, `hook_corpus.json`), `.github/scripts/count_tests.py`, `buildSrc/` y `.claude/` (incluido `.claude/hooks/mode`).
+  `.github/scripts/guards.py`, sus pruebas y las del hook (`test_guards.py`, `test_hook.py`, `hook_corpus.json`), `.github/scripts/count_tests.py`, `.github/scripts/find_simulator.py`, `.github/workflows/multiplatform.yml`, `buildSrc/` y `.claude/` (incluido `.claude/hooks/mode`).
+  Excepción: un cambio de `multiplatform.yml` que solo sube o mantiene los recuentos de la línea
+  `KIRA_EXPECTED_IOS_TESTS`, con los mismos módulos, no es sensible (ADR-023).
 - **Modificar o sustituir un ADR anterior.** Añadir uno nuevo no cuenta.
 
 Lo que `CLAUDE.md` llama "Prohibido siempre" sigue prohibido **incluso con autorización**, y `guards.yml` no
@@ -102,6 +109,23 @@ admite etiqueta ni excepción para ello.
 3. Claude anota la autorización en la carta (tabla "Autorizaciones específicas") con la fecha y el cambio que cubre.
 
 La etiqueta cubre los cambios sensibles del PR en el que se pone, y solo los que se anotaron en la carta.
+
+### 4.5 Cuándo fusiona Claude sin preguntar
+
+Claude fusiona un PR con squash and merge, sin pedir autorización, solo si se cumplen **todas** estas condiciones:
+
+1. El PR pertenece a una fase con carta aprobada y está dentro de su alcance.
+2. En el último commit están en verde `android.yml`, `multiplatform.yml`, `release-check.yml` y `guards.yml`.
+3. La prueba del simulador de iOS (ADR-020) pasó en ese mismo commit.
+4. El PR no tiene ni tuvo la etiqueta `sensible-autorizado` y el informe G2 de `guards.yml` dice "ninguno": no
+   contiene ningún cambio de §4.3.
+5. La revisión independiente está resuelta y la carta tiene los recuentos reales de la CI.
+6. No hay ninguna parada abierta (§5) ni una pregunta pendiente al autor sobre ese PR.
+7. El PR no está en conflicto con `main`.
+
+Si falta cualquiera, Claude pregunta al autor como antes. Después de fusionar, comprueba `main-guards` y
+`signing-fingerprint` en `main`, cierra la carta y avisa al autor con el resultado. Si algo falla en `main`,
+se detiene (§5).
 
 ## 5. Mecanismo de parada
 
