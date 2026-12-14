@@ -126,6 +126,7 @@ Robolectric 4.18.1 · JDK 21 en CI.
 | ADR-018 | Protocolo de desarrollo autónomo supervisado: guardas en la CI, etiqueta `sensible-autorizado`, vigilante local, revisor independiente | Que Claude Code avance sin pedir permiso para lo rutinario y nunca en lo sensible | DECISIONS.md, DEV_PROTOCOL.md |
 | ADR-019 | Interfaz compartida con Compose Multiplatform en `:shared`; sistema de diseño KMP; app `iosApp` solo para el simulador | Escribir las pantallas una vez para Android e iOS | DECISIONS.md, carta 2A-ter |
 | ADR-020 | Pruebas de iOS en macOS solo a mano (`workflow_dispatch`); repositorio público con la política de Actions `guardas` | Ahorrar minutos sin perder la prueba en el simulador antes de cada fusión | DECISIONS.md |
+| ADR-023 | Menos permisos: Claude fusiona solo con todo en verde y sin cambios sensibles (DEV_PROTOCOL §4.5); los recuentos de iOS ya no necesitan etiqueta | Petición del autor del 14 de diciembre de 2026 | DECISIONS.md |
 | Plan F2 | Dividir la Fase 2 en dos PR (2A infraestructura, 2B pantallas) | Revisiones más pequeñas | Plan de la Fase 2 (aprobado) |
 | Plan F2 | 4 espacios fijos, sin espacios creados por el usuario; carpetas personalizadas en Núcleo (Fase 4) | Estructura del documento maestro | Plan de la Fase 2, código |
 | Plan F2 | Archivar es la acción por defecto; eliminar pide confirmación e indica cuántos elementos afecta | "spec 14" del documento maestro | Plan de la Fase 2 |

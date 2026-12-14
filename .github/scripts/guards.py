@@ -64,6 +64,9 @@ PROTECTION_FILES = {
     ".github/workflows/multiplatform.yml",
 }
 PROTECTION_PREFIXES = ("buildSrc/", ".claude/")
+# ADR-023: los recuentos esperados de iOS los ajusta Claude sin etiqueta, si es lo único que cambia.
+IOS_COUNTS_FILE = ".github/workflows/multiplatform.yml"
+IOS_COUNTS_LINE = re.compile(r'^\s*KIRA_EXPECTED_IOS_TESTS:\s*"[a-z/]+=\d+(,[a-z/]+=\d+)*"\s*$')
 
 
 def git(repo, *args):
@@ -225,13 +228,25 @@ def sensitive_changes(repo, base, head, files):
         ):
             found.append(("rutas", f"nombre o ruta de almacenamiento en `{path}`"))
         if path in PROTECTION_FILES or path.startswith(PROTECTION_PREFIXES):
-            found.append(("protecciones", f"`{path}`"))
+            if not only_ios_counts(repo, base, head, status, path):
+                found.append(("protecciones", f"`{path}`"))
         if path == DECISIONS:
             old = show(repo, base, path)
             new = show(repo, head, path) or ""
             if old is not None and not new.rstrip().startswith(old.rstrip()):
                 found.append(("ADR anterior", "texto existente de `docs/DECISIONS.md` cambiado o borrado"))
     return found
+
+
+def only_ios_counts(repo, base, head, status, path):
+    """True si el cambio de multiplatform.yml se limita a la línea de recuentos esperados de iOS."""
+    if path != IOS_COUNTS_FILE or status != "M":
+        return False
+    out = git(repo, "diff", "-U0", "--no-renames", base, head, "--", path)
+    added = [l[1:] for l in out.splitlines() if l.startswith("+") and not l.startswith("+++")]
+    removed = [l[1:] for l in out.splitlines() if l.startswith("-") and not l.startswith("---")]
+    return (len(added) == 1 and len(removed) == 1
+            and all(IOS_COUNTS_LINE.match(l) for l in added + removed))
 
 
 def check_g2(repo, base, head, files, labels, report):
