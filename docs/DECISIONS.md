@@ -354,3 +354,29 @@ Registro breve de decisiones de arquitectura. Cada entrada indica contexto, deci
   el movimiento apagado. Se puede deshacer quitando los modificadores. Alternativas descartadas: redibujar cada
   adorno en tres variantes (más código por adorno) y deslizar también entre pestañas (las pestañas no tienen
   dirección).
+
+## ADR-023 · Menos permisos: fusión autónoma con todo en verde y recuentos de iOS sin etiqueta
+
+- **Contexto:** el 14 de diciembre de 2026 el autor pidió que Claude le pida menos permisos de trámite. Aprobó
+  por tarjeta de decisión la propuesta concreta: fusionar sin preguntar cuando todo está en verde, ajustar los
+  recuentos de iOS sin etiqueta, y seguir preguntando por lo delicado.
+- **Decisión:**
+  - Claude fusiona con squash and merge, sin preguntar, solo si se cumplen todas las condiciones de
+    `DEV_PROTOCOL.md` §4.5: fase con carta aprobada; `android.yml`, `multiplatform.yml`, `release-check.yml`,
+    `guards.yml` y la prueba del simulador de iOS en verde en el último commit; ningún cambio sensible (G2 pasa
+    sin etiqueta); revisión independiente resuelta; ninguna parada ni pregunta abierta; sin conflictos. Después
+    comprueba `main` y avisa al autor.
+  - Un cambio de `multiplatform.yml` que solo sube o mantiene los recuentos de la línea `KIRA_EXPECTED_IOS_TESTS`
+    deja de ser sensible. `guards.py` lo comprueba: el archivo de la base con solo esa línea sustituida debe ser
+    idéntico al nuevo, con los mismos módulos y ningún recuento menor (son mínimos). Bajar uno sigue necesitando
+    la etiqueta.
+  - Siguen necesitando al autor: iniciar una fase, las decisiones de diseño, todo lo de §4.3 (firma, secretos,
+    esquema y migraciones, rutas, protecciones, ADR anteriores) y la fusión de los PR que lo contienen. Lo
+    prohibido siempre sigue prohibido.
+- **Consecuencias:** el autor deja de aprobar fusiones rutinarias y etiquetas de recuentos; se entera después,
+  con el resultado de `main`. El riesgo es que un error que pasa todas las pruebas llegue a `main` sin una mirada
+  del autor; lo limitan la revisión independiente, las guardas y que nada de lo fusionado así toca datos, firma ni
+  protecciones. Se puede deshacer con otro PR que restaure las reglas. El vigilante local sigue preguntando al
+  fusionar. Alternativas descartadas: fusión autónoma también con cambios sensibles (el autor perdería el control
+  de lo delicado) y quitar la etiqueta para todos los cambios de `multiplatform.yml` (dejaría sin guarda los
+  pasos de la CI de iOS).
