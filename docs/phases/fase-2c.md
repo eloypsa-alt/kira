@@ -102,6 +102,7 @@ migración y prueba de que los datos sobreviven (ADR-013).
 | 2026-12-13 | El temblor de los dibujos antiguos (espiral, subrayado, glifos, líneas, adornos) se hace con un desplazamiento de la capa de dibujo (`kiraBoil`), no redibujando cada trazo | Mismo efecto visual que los bocetos de los diálogos, sin recomponer ni mover el diseño, y aplicable a cualquier dibujo | Redibujar cada adorno con tres variantes, como los bocetos |
 | 2026-12-13 | Entre pestañas, fundido; hacia pantallas interiores, deslizamiento corto con dirección | Las pestañas son hermanas y no tienen "hacia dónde"; las pantallas interiores sí | Deslizar también entre pestañas |
 | 2026-12-13 | Las secciones por llegar muestran "Mientras tanto" con los cuatro espacios que ya funcionan | Es el hilo entre secciones que pidió el autor, sin inventar funciones de las Fases 3 a 9 | Una lista de funciones futuras por sección |
+| 2026-12-14 | Los iconos pequeños de los títulos de sección (reloj, calendario…) y la chispa quedan quietos; tiemblan la línea, la espiral, los subrayados, los adornos grandes y el icono grande de cada sección | Petición del autor tras probarlo en su teléfono | Temblor en todos los dibujos |
 | 2026-12-13 | La etapa 2 se revisa instalando el `KIRA-apk` del PR en el teléfono del autor, en lugar de un vídeo del emulador | El movimiento se aprecia mejor en la mano, y el emulador de la CI corre con las animaciones del sistema desactivadas | Grabar un vídeo con el emulador |
 
 ## Revisión independiente

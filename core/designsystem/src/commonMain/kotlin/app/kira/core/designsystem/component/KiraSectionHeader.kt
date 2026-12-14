@@ -33,13 +33,14 @@ fun KiraSectionHeader(
     Column(modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (glyph != null) {
-                KiraGlyphIcon(glyph, colors.accentDeep, Modifier.kiraBoil(), size = 16.dp)
+                // Small glyphs stay still (author, 14 dic): at this size the tremor read as shaking.
+                KiraGlyphIcon(glyph, colors.accentDeep, size = 16.dp)
                 Spacer(Modifier.width(10.dp))
             }
             KiraHairline(Modifier.weight(1f).kiraBoil(seed = 1))
             if (kicker != null) {
                 Spacer(Modifier.width(10.dp))
-                KiraSparkle(colors.accent, Modifier.width(10.dp).height(10.dp).kiraBoil(seed = 2))
+                KiraSparkle(colors.accent, Modifier.width(10.dp).height(10.dp))
                 Spacer(Modifier.width(6.dp))
                 KiraMicrotext(kicker)
             }
