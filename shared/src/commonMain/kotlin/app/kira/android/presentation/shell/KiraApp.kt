@@ -206,6 +206,7 @@ private fun KiraNavHost(navController: NavHostController, motion: KiraMotion) {
         composable<HomeRoute> {
             HomeRoute(
                 modifier = Modifier.testTag(KiraTestTags.Home),
+                onOpenWorkspace = navController::navigateToWorkspace,
                 onOpenRecent = { target ->
                     when (target) {
                         is RecentTarget.Semester -> navController.navigateSingleTop(SemesterRoute(target.id.value))

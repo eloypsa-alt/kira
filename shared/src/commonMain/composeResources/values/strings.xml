@@ -43,6 +43,7 @@
     <string name="home_today_title">Tu día</string>
     <string name="home_today_empty_title">Agenda y tareas vacías</string>
     <string name="home_today_empty_body">La agenda diaria y el resumen de tareas se llenarán con lo que guardes en Calendar y Plan.</string>
+    <string name="home_spaces_title">Tus espacios</string>
     <string name="home_recent_title">Actividad reciente</string>
     <string name="home_recent_empty_title">Nada reciente todavía</string>
     <string name="home_recent_empty_body">Los semestres, asignaturas y proyectos que crees o edites aparecerán aquí.</string>

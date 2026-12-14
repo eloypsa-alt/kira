@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.kira.core.designsystem.illustration.KiraGlyph
 import app.kira.core.designsystem.illustration.KiraGlyphIcon
@@ -66,6 +67,7 @@ fun KiraOrganicCard(
     mirrored: Boolean = false,
     onClick: (() -> Unit)? = null,
     onClickLabel: String? = null,
+    contentPadding: Dp = KiraTheme.spacing.l,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val fill = tone.fill()
@@ -73,7 +75,7 @@ fun KiraOrganicCard(
     val shape = if (mirrored) OrganicShapeMirrored else OrganicShape
     var m = modifier.clip(shape).background(Brush.verticalGradient(listOf(top, fill)))
     if (onClick != null) m = m.clickable(onClickLabel = onClickLabel, role = Role.Button, onClick = onClick)
-    Box(m.padding(KiraTheme.spacing.l), content = content)
+    Box(m.padding(contentPadding), content = content)
 }
 
 /**
@@ -87,8 +89,15 @@ fun KiraSpaceCard(
     tone: KiraCardTone,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    aspectRatio: Float = 0.82f,
 ) {
-    KiraOrganicCard(modifier.aspectRatio(0.82f), tone = tone, onClick = onClick, onClickLabel = title) {
+    KiraOrganicCard(
+        modifier.aspectRatio(aspectRatio),
+        tone = tone,
+        onClick = onClick,
+        onClickLabel = title,
+        contentPadding = 14.dp,
+    ) {
         Column(Modifier.fillMaxWidth()) {
             Box(Modifier.clearAndSetSemantics {}) { KiraGlyphIcon(glyph, tone.content(), size = 22.dp) }
             Spacer(Modifier.weight(1f))

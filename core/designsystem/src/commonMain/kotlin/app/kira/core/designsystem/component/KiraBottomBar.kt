@@ -104,8 +104,8 @@ private fun KiraTab(
                     if (emphasis > 0f) {
                         drawCircle(
                             Brush.radialGradient(
-                                0f to glow.copy(alpha = 0.55f * emphasis),
-                                0.5f to glow.copy(alpha = 0.18f * emphasis),
+                                0f to glow.copy(alpha = 0.7f * emphasis),
+                                0.55f to glow.copy(alpha = 0.25f * emphasis),
                                 1f to Color.Transparent,
                                 radius = size.minDimension * 0.8f,
                             ),

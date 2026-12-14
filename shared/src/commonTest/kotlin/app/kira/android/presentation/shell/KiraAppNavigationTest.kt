@@ -107,6 +107,14 @@ class KiraAppNavigationTest : UiTest() {
         onNodeWithText("ESTUDIO").assertIsDisplayed()
     }
 
+    @Test
+    fun inicioSpaceCardOpensItsWorkspace() = runComposeUiTest {
+        showApp()
+        inside(KiraTestTags.Home, "Tus espacios").performScrollTo().assertIsDisplayed()
+        inside(KiraTestTags.Home, "Ideas").performScrollTo().performClick()
+        onNodeWithText("IDEAS").assertIsDisplayed()
+    }
+
     private fun ComposeUiTest.tab(label: String) = inside(KiraTestTags.BottomBar, label)
 
     private fun ComposeUiTest.inside(tag: String, text: String) =
