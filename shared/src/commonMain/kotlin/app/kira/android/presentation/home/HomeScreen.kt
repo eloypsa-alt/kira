@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import app.kira.android.navigation.WorkspaceKind
+import app.kira.android.navigation.cardTone
 import app.kira.android.navigation.glyph
 import app.kira.android.navigation.labelRes
 import app.kira.core.designsystem.component.KiraAgendaCard
@@ -173,15 +174,14 @@ fun HomeScreen(
             Column {
                 KiraSectionHeader(stringResource(Res.string.home_spaces_title), glyph = KiraGlyph.Academic)
                 Spacer(Modifier.height(spacing.m))
-                val tones = listOf(KiraCardTone.Crema, KiraCardTone.Mora, KiraCardTone.Oliva, KiraCardTone.Cereza)
                 WorkspaceKind.entries.chunked(2).forEachIndexed { row, pair ->
                     if (row > 0) Spacer(Modifier.height(spacing.s))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing.s)) {
-                        pair.forEachIndexed { col, space ->
+                        pair.forEach { space ->
                             KiraSpaceCard(
                                 title = stringResource(space.labelRes),
                                 glyph = space.glyph,
-                                tone = tones[row * 2 + col],
+                                tone = space.cardTone,
                                 onClick = { onOpenWorkspace(space) },
                                 modifier = Modifier.weight(1f),
                                 aspectRatio = 1.6f,

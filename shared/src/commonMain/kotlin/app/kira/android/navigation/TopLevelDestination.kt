@@ -1,5 +1,7 @@
 package app.kira.android.navigation
 
+import app.kira.core.designsystem.component.KiraCardTone
+import app.kira.core.designsystem.illustration.KiraSculptureTone
 import org.jetbrains.compose.resources.StringResource
 import app.kira.shared.resources.*
 import app.kira.core.designsystem.illustration.KiraGlyph
@@ -49,4 +51,21 @@ val ToolKind.glyph: KiraGlyph
         ToolKind.Alert -> KiraGlyph.Alert
         ToolKind.Focus -> KiraGlyph.Focus
         ToolKind.Progress -> KiraGlyph.Progress
+    }
+
+/** Colour of each workspace, shared by its Inicio card and its screen header (decision V3). */
+val WorkspaceKind.cardTone: KiraCardTone
+    get() = when (this) {
+        WorkspaceKind.Academic -> KiraCardTone.Crema
+        WorkspaceKind.Personal -> KiraCardTone.Mora
+        WorkspaceKind.Projects -> KiraCardTone.Oliva
+        WorkspaceKind.Ideas -> KiraCardTone.Cereza
+    }
+
+val WorkspaceKind.sculptureTone: KiraSculptureTone
+    get() = when (this) {
+        WorkspaceKind.Academic -> KiraSculptureTone.Crema
+        WorkspaceKind.Personal -> KiraSculptureTone.Mora
+        WorkspaceKind.Projects -> KiraSculptureTone.Oliva
+        WorkspaceKind.Ideas -> KiraSculptureTone.Cereza
     }

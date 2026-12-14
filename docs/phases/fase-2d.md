@@ -109,6 +109,7 @@ migración y prueba de que los datos sobreviven (ADR-013).
 | 2026-12-14 | Las esculturas quedan quietas siempre | Una animación sin fin con fotogramas deja la app "ocupada" y rompe las pruebas (ADR-022); quietas cumplen el criterio de la etapa 2 sin gastar batería | Respiración o giro lento |
 | 2026-12-14 | La pestaña elegida de la barra de abajo lleva un halo de luz oliva y un círculo oliva hondo; las demás, sin halo | Petición del autor: la luz leve bajo el botón de la casa de su referencia | Subrayado a mano de la 2C |
 | 2026-12-14 | Idea del autor (lámina de Canva, descartada como diseño): girar entre espacios deslizando el dedo. Se valora en la etapa 3, sin cambiar V3 | El autor pidió quedarse con su referencia principal y tomar solo la idea | Construir la lámina de Canva |
+| 2026-12-14 | Etapa 4: cada espacio tiene su color fijo (Academic crema, Personal mora, Projects oliva, Ideas cereza), compartido por su tarjeta de Inicio y una escultura en la cabecera de su pantalla. Los paneles pasan a las esquinas orgánicas 32/14 y el tono oscuro recibe la misma luz suave arriba que las tarjetas | Coherencia con la referencia; sin textos nuevos ni cambios de datos | Etapa 4 |
 
 ## Revisión independiente
 
