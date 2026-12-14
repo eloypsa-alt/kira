@@ -355,7 +355,7 @@ Registro breve de decisiones de arquitectura. Cada entrada indica contexto, deci
   adorno en tres variantes (más código por adorno) y deslizar también entre pestañas (las pestañas no tienen
   dirección).
 
-## ADR-023 · Dirección visual "Organic Editorial Experience": paleta y fondo
+## ADR-024 · Dirección visual "Organic Editorial Experience": paleta y fondo
 
 - **Contexto:** el 14 de diciembre de 2026 el autor aprobó una nueva dirección visual a partir de su documento
   de referencia (carta 2D, V1 a V5): más color, fondo con profundidad y tarjetas orgánicas, con la misma

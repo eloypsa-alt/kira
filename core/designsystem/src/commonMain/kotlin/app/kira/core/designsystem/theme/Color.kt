@@ -4,7 +4,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
 /**
- * Raw brand palette of the visual direction approved by the author in Phase 2D (V1, ADR-023).
+ * Raw brand palette of the visual direction approved by the author in Phase 2D (V1, ADR-024).
  * The first five values are the author's reference tones; the rest are accessible variants of the
  * same hues, used only where a colour carries text or a thin stroke.
  */
