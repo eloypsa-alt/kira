@@ -366,8 +366,10 @@ Registro breve de decisiones de arquitectura. Cada entrada indica contexto, deci
     `guards.yml` y la prueba del simulador de iOS en verde en el último commit; ningún cambio sensible (G2 pasa
     sin etiqueta); revisión independiente resuelta; ninguna parada ni pregunta abierta; sin conflictos. Después
     comprueba `main` y avisa al autor.
-  - Un cambio de `multiplatform.yml` que solo modifica la línea `KIRA_EXPECTED_IOS_TESTS` deja de ser sensible.
-    `guards.py` lo comprueba: una línea quitada y una añadida, las dos con el formato exacto de los recuentos.
+  - Un cambio de `multiplatform.yml` que solo sube o mantiene los recuentos de la línea `KIRA_EXPECTED_IOS_TESTS`
+    deja de ser sensible. `guards.py` lo comprueba: el archivo de la base con solo esa línea sustituida debe ser
+    idéntico al nuevo, con los mismos módulos y ningún recuento menor (son mínimos). Bajar uno sigue necesitando
+    la etiqueta.
   - Siguen necesitando al autor: iniciar una fase, las decisiones de diseño, todo lo de §4.3 (firma, secretos,
     esquema y migraciones, rutas, protecciones, ADR anteriores) y la fusión de los PR que lo contienen. Lo
     prohibido siempre sigue prohibido.

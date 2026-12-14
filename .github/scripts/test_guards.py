@@ -203,6 +203,32 @@ class GuardsTest(unittest.TestCase):
                    self.IOS_YML.replace("shared=27", "shared=31").replace("jobs: {}", "jobs: {a: 1}"))
         self.assert_g2("protecciones")
 
+    def test_g2_ios_counts_lowered_needs_label(self):
+        self.write(".github/workflows/multiplatform.yml", self.IOS_YML)
+        self.base = self.commit("con recuentos")
+        self.write(".github/workflows/multiplatform.yml", self.IOS_YML.replace("shared=27", "shared=0"))
+        self.assert_g2("protecciones")
+
+    def test_g2_ios_counts_module_removed_needs_label(self):
+        self.write(".github/workflows/multiplatform.yml", self.IOS_YML)
+        self.base = self.commit("con recuentos")
+        self.write(".github/workflows/multiplatform.yml", self.IOS_YML.replace("core/domain=9,", ""))
+        self.assert_g2("protecciones")
+
+    def test_g2_ios_counts_line_moved_needs_label(self):
+        self.write(".github/workflows/multiplatform.yml", self.IOS_YML)
+        self.base = self.commit("con recuentos")
+        moved = 'name: x\nenv: {}\njobs: {}\n  KIRA_EXPECTED_IOS_TESTS: "core/domain=9,shared=28"\n'
+        self.write(".github/workflows/multiplatform.yml", moved)
+        self.assert_g2("protecciones")
+
+    def test_g2_ios_counts_with_yaml_marker_needs_label(self):
+        self.write(".github/workflows/multiplatform.yml", self.IOS_YML)
+        self.base = self.commit("con recuentos")
+        self.write(".github/workflows/multiplatform.yml",
+                   "---\n" + self.IOS_YML.replace("shared=27", "shared=28"))
+        self.assert_g2("protecciones")
+
     def test_g2_ios_counts_line_with_extra_text_needs_label(self):
         self.write(".github/workflows/multiplatform.yml", self.IOS_YML)
         self.base = self.commit("con recuentos")

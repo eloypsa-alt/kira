@@ -67,7 +67,7 @@ usuarios ni cambiar la firma sin que `main-guards` o `signing-fingerprint` lo de
 | Lanzar el subagente revisor | De solo lectura, antes de marcar el PR como listo |
 | Dividir una etapa en partes más pequeñas | Sin cambiar el alcance |
 | Fusionar el PR en `main` (squash and merge) | Solo si se cumplen todas las condiciones de §4.5; avisa al autor después |
-| Ajustar los recuentos esperados de iOS (`KIRA_EXPECTED_IOS_TESTS` en `multiplatform.yml`) | Solo esa línea, con los recuentos reales de las pruebas de la fase. `guards.yml` lo comprueba |
+| Ajustar los recuentos esperados de iOS (`KIRA_EXPECTED_IOS_TESTS` en `multiplatform.yml`) | Solo esa línea, con los recuentos reales de la CI, los mismos módulos y sin bajar ninguno. `guards.yml` lo comprueba; bajar un recuento o quitar un módulo sigue necesitando la etiqueta |
 
 ### 4.2 Requiere autorización expresa del autor
 
@@ -94,8 +94,8 @@ pide cuando llega a esa etapa, con una tarjeta de decisión. Mientras espera, si
   y el nombre del archivo de preferencias.
 - **Las propias protecciones:** `CLAUDE.md`, este documento, `.github/workflows/guards.yml`,
   `.github/scripts/guards.py`, sus pruebas y las del hook (`test_guards.py`, `test_hook.py`, `hook_corpus.json`), `.github/scripts/count_tests.py`, `.github/scripts/find_simulator.py`, `.github/workflows/multiplatform.yml`, `buildSrc/` y `.claude/` (incluido `.claude/hooks/mode`).
-  Excepción: un cambio de `multiplatform.yml` que solo toca la línea `KIRA_EXPECTED_IOS_TESTS` no es sensible
-  (ADR-023).
+  Excepción: un cambio de `multiplatform.yml` que solo sube o mantiene los recuentos de la línea
+  `KIRA_EXPECTED_IOS_TESTS`, con los mismos módulos, no es sensible (ADR-023).
 - **Modificar o sustituir un ADR anterior.** Añadir uno nuevo no cuenta.
 
 Lo que `CLAUDE.md` llama "Prohibido siempre" sigue prohibido **incluso con autorización**, y `guards.yml` no
@@ -114,10 +114,11 @@ La etiqueta cubre los cambios sensibles del PR en el que se pone, y solo los que
 
 Claude fusiona un PR con squash and merge, sin pedir autorización, solo si se cumplen **todas** estas condiciones:
 
-1. El PR pertenece a una fase con carta aprobada, o es de documentación de una fase ya autorizada.
+1. El PR pertenece a una fase con carta aprobada y está dentro de su alcance.
 2. En el último commit están en verde `android.yml`, `multiplatform.yml`, `release-check.yml` y `guards.yml`.
 3. La prueba del simulador de iOS (ADR-020) pasó en ese mismo commit.
-4. `guards.yml` pasa **sin** la etiqueta `sensible-autorizado`: el PR no contiene ningún cambio de §4.3.
+4. El PR no tiene ni tuvo la etiqueta `sensible-autorizado` y el informe G2 de `guards.yml` dice "ninguno": no
+   contiene ningún cambio de §4.3.
 5. La revisión independiente está resuelta y la carta tiene los recuentos reales de la CI.
 6. No hay ninguna parada abierta (§5) ni una pregunta pendiente al autor sobre ese PR.
 7. El PR no está en conflicto con `main`.

@@ -239,14 +239,31 @@ def sensitive_changes(repo, base, head, files):
 
 
 def only_ios_counts(repo, base, head, status, path):
-    """True si el cambio de multiplatform.yml se limita a la línea de recuentos esperados de iOS."""
+    """True si el cambio de multiplatform.yml se limita a subir o mantener los recuentos esperados de iOS.
+
+    Compara el archivo entero: el de la base, con solo la línea de recuentos sustituida, debe ser idéntico al
+    de llegada. Los módulos deben ser los mismos y ningún recuento puede bajar (son mínimos de count_tests.py).
+    """
     if path != IOS_COUNTS_FILE or status != "M":
         return False
-    out = git(repo, "diff", "-U0", "--no-renames", base, head, "--", path)
-    added = [l[1:] for l in out.splitlines() if l.startswith("+") and not l.startswith("+++")]
-    removed = [l[1:] for l in out.splitlines() if l.startswith("-") and not l.startswith("---")]
-    return (len(added) == 1 and len(removed) == 1
-            and all(IOS_COUNTS_LINE.match(l) for l in added + removed))
+    old, new = show(repo, base, path), show(repo, head, path)
+    if old is None or new is None:
+        return False
+    old_lines, new_lines = old.split("\n"), new.split("\n")
+    old_idx = [i for i, l in enumerate(old_lines) if IOS_COUNTS_LINE.match(l)]
+    new_idx = [i for i, l in enumerate(new_lines) if IOS_COUNTS_LINE.match(l)]
+    if len(old_idx) != 1 or old_idx != new_idx:
+        return False
+    k = old_idx[0]
+    if old_lines[:k] + [new_lines[k]] + old_lines[k + 1:] != new_lines:
+        return False
+    before, after = ios_counts(old_lines[k]), ios_counts(new_lines[k])
+    return before.keys() == after.keys() and all(after[m] >= before[m] for m in before)
+
+
+def ios_counts(line):
+    value = line.split(":", 1)[1].strip().strip('"')
+    return {m: int(n) for m, n in (item.split("=") for item in value.split(","))}
 
 
 def check_g2(repo, base, head, files, labels, report):
