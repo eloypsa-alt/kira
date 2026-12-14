@@ -89,7 +89,7 @@ Claude los pide al llegar a la etapa, con una tarjeta de decisión. El autor la 
 
 | Cambio exacto | Categoría (firma, secretos, esquema, migración, rutas, protecciones, ADR anterior) | Etapa | Concedida (fecha) |
 | --- | --- | --- | --- |
-| 1. `.github/workflows/multiplatform.yml`: ajustar los recuentos esperados de `KIRA_EXPECTED_IOS_TESTS` con las pruebas nuevas o retiradas de cada PR | Protecciones | 1 a 4 | |
+| 1. `.github/workflows/multiplatform.yml`: ajustar los recuentos esperados de `KIRA_EXPECTED_IOS_TESTS` con las pruebas nuevas o retiradas de cada PR | Protecciones | 1 a 4 | 2C-1: 14 de diciembre de 2026, 18:00 UTC (tarjeta de decisión): `core/designsystem` de 6 a 8 y `shared` de 26 a 27. El 2C-2 lo pedirá de nuevo si cambia |
 | 2. Un archivo de almacenamiento nuevo para la foto de perfil (`profile_photo.jpg`, en la misma carpeta privada que `kira.db`), declarado en `KiraDataLayer.android.kt` y `KiraDataLayer.ios.kt`. No cambia ni mueve los archivos existentes | Rutas | 4 | |
 
 Si una etapa necesitara cambiar el esquema de datos, me detengo y lo consulto antes: versión nueva exportada,
