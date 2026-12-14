@@ -119,6 +119,7 @@ migración y prueba de que los datos sobreviven (ADR-013).
 
 | Fecha | Qué pasó | Evidencia | Decisión del autor |
 | --- | --- | --- | --- |
+| 2026-12-14 | El Inicio nuevo ya no tiene el texto "SOMETHING NEW?" que usaban como marca dos pruebas y `walk_app.py`; además "Academic" aparece ahora en Inicio y en el menú. Corregido: la marca es "PRÓXIMO COMPROMISO" y el recorrido abre Academic desde su tarjeta de Inicio, con el menú cerrado | Runs de `71c3183` y `444c703` (Release check y Android CI) | — |
 
 ## Cierre
 

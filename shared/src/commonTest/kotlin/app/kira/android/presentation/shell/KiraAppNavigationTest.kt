@@ -44,7 +44,7 @@ class KiraAppNavigationTest : UiTest() {
     fun startsOnInicio() = runComposeUiTest {
         showApp()
         tab("Inicio").assertIsSelected()
-        onNodeWithText("SOMETHING NEW?").assertIsDisplayed()
+        onNodeWithText("PRÓXIMO COMPROMISO").assertIsDisplayed()
     }
 
     @Test
@@ -84,7 +84,7 @@ class KiraAppNavigationTest : UiTest() {
         onNodeWithText("ESTUDIO").assertIsDisplayed()
 
         onNodeWithContentDescription("Volver").performClick()
-        onNodeWithText("SOMETHING NEW?").assertIsDisplayed()
+        onNodeWithText("PRÓXIMO COMPROMISO").assertIsDisplayed()
     }
 
     @Test

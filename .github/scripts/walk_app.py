@@ -165,7 +165,8 @@ def main():
     adb("shell", "am", "start", "-W", "-n", ACTIVITY)
     # The first cold start of a release build on a CI emulator can take more than a minute
     # (4 timeouts at 60 s in Phase 2B, all green on re-run).
-    wait_for("SOMETHING NEW?", timeout=150)
+    home = "PRÓXIMO COMPROMISO"  # Phase 2D: Inicio has no kicker; its first card label marks it.
+    wait_for(home, timeout=150)
     shot(out, "01_inicio")
     for i, (tab, kicker) in enumerate([
         ("Keep", "NOTAS · EDITOR"),
@@ -177,26 +178,27 @@ def main():
         wait_for(kicker)
         shot(out, f"{i:02d}_{tab.lower().replace('ú', 'u')}")
     tap(text="Inicio", lowest=True)
-    wait_for("SOMETHING NEW?")
+    wait_for(home)
+    # Side menu and a tool. Tools live only in the side menu (Phase 2C).
     tap(desc="Abrir menú de espacios y herramientas")
-    wait_for("Academic")
+    wait_for("Herramientas")
     shot(out, "06_cajon")
-    tap(text="Academic")
-    wait_for("ESTUDIO")
-    shot(out, "07_academic")
-    tap(desc="Volver")
-    wait_for("SOMETHING NEW?")
-    # Phase 2C: tools live only in the side menu, not on Inicio.
-    tap(desc="Abrir menú de espacios y herramientas")
-    wait_for("Academic")
     scroll_until("Focus")
     tap(text="Focus")
     wait_for("CONCENTRACIÓN")
     shot(out, "08_focus")
     tap(desc="Volver")
+    wait_for(home)
+    # A workspace from its card on Inicio (Phase 2D, decision V3). With the menu closed, "Academic"
+    # is only on Inicio.
+    scroll_until("Tus espacios")
+    tap(text="Academic")
+    wait_for("ESTUDIO")
+    shot(out, "07_academic")
+    tap(desc="Volver")
     alive()
     no_anr()
-    print("Recorrido completo: 5 pestañas, cajón, un espacio y una herramienta, sin cierres")
+    print("Recorrido completo: 5 pestañas, cajón, una herramienta y un espacio desde Inicio, sin cierres")
     return 0
 
 
