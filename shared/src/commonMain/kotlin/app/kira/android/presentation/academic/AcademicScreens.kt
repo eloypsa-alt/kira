@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -25,7 +24,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.kira.android.di.LocalAppContainer
+import app.kira.android.navigation.WorkspaceKind
 import app.kira.android.presentation.common.KiraFormScreen
+import app.kira.android.presentation.common.WorkspaceHeader
 import app.kira.android.presentation.common.display
 import app.kira.android.presentation.common.labelRes
 import app.kira.android.presentation.common.messageFor
@@ -51,7 +52,6 @@ import app.kira.core.designsystem.component.KiraPanelTone
 import app.kira.core.designsystem.component.KiraTag
 import app.kira.core.designsystem.component.KiraText
 import app.kira.core.designsystem.component.KiraTextField
-import app.kira.core.designsystem.illustration.KiraScribble
 import app.kira.core.designsystem.theme.KiraTheme
 import app.kira.core.domain.common.Limits
 import app.kira.core.domain.common.ValidationError
@@ -92,10 +92,11 @@ fun AcademicScreen(
             .padding(top = spacing.m, bottom = spacing.xxl)
             .testTag(AcademicTestTags.List),
     ) {
-        KiraMicrotext(stringResource(Res.string.academic_kicker))
-        Spacer(Modifier.height(spacing.s))
-        KiraHeadline(stringResource(Res.string.space_academic), style = KiraTheme.typography.display)
-        KiraScribble(colors.accent, Modifier.width(96.dp).height(14.dp))
+        WorkspaceHeader(
+            space = WorkspaceKind.Academic,
+            kicker = stringResource(Res.string.academic_kicker),
+            title = stringResource(Res.string.space_academic),
+        )
         Spacer(Modifier.height(spacing.m))
         KiraText(
             stringResource(Res.string.academic_description),

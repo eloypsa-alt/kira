@@ -96,7 +96,7 @@ fun DesignCatalog() {
         KiraListRow("Selected row", KiraGlyph.Focus, onClick = {}, selected = true)
         // Panels.
         KiraPanel(Modifier.fillMaxWidth()) { KiraText("Panel graphite") }
-        KiraPanel(Modifier.fillMaxWidth(), tone = KiraPanelTone.Accent) { KiraText("Panel accent", color = colors.onAccent) }
+        KiraPanel(Modifier.fillMaxWidth(), tone = KiraPanelTone.Accent) { KiraText("Panel accent", color = colors.onAccentContainer) }
         KiraPanel(Modifier.fillMaxWidth(), tone = KiraPanelTone.Outline, mirrored = true) { KiraText("Panel outline, mirrored") }
         KiraSectionHeader("Section header", glyph = KiraGlyph.Calendar, kicker = "Kicker")
         KiraEntrance(0) { KiraText("KiraEntrance (motion off)") }

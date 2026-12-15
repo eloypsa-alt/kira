@@ -44,7 +44,7 @@ class KiraAppNavigationTest : UiTest() {
     fun startsOnInicio() = runComposeUiTest {
         showApp()
         tab("Inicio").assertIsSelected()
-        onNodeWithText("SOMETHING NEW?").assertIsDisplayed()
+        onNodeWithText("PRÓXIMO COMPROMISO").assertIsDisplayed()
     }
 
     @Test
@@ -84,7 +84,7 @@ class KiraAppNavigationTest : UiTest() {
         onNodeWithText("ESTUDIO").assertIsDisplayed()
 
         onNodeWithContentDescription("Volver").performClick()
-        onNodeWithText("SOMETHING NEW?").assertIsDisplayed()
+        onNodeWithText("PRÓXIMO COMPROMISO").assertIsDisplayed()
     }
 
     @Test
@@ -105,6 +105,14 @@ class KiraAppNavigationTest : UiTest() {
             .performScrollTo()
             .performClick()
         onNodeWithText("ESTUDIO").assertIsDisplayed()
+    }
+
+    @Test
+    fun inicioSpaceCardOpensItsWorkspace() = runComposeUiTest {
+        showApp()
+        inside(KiraTestTags.Home, "Tus espacios").performScrollTo().assertIsDisplayed()
+        inside(KiraTestTags.Home, "Ideas").performScrollTo().performClick()
+        onNodeWithText("IDEAS").assertIsDisplayed()
     }
 
     private fun ComposeUiTest.tab(label: String) = inside(KiraTestTags.BottomBar, label)

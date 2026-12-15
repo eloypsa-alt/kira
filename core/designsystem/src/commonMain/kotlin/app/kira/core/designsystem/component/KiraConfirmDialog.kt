@@ -22,7 +22,6 @@ import app.kira.core.designsystem.illustration.KiraSketchExclamation
 import app.kira.core.designsystem.illustration.KiraSketchQuestion
 import app.kira.core.designsystem.illustration.KiraSketchSwirl
 import app.kira.core.designsystem.illustration.KiraSketchWarning
-import app.kira.core.designsystem.theme.KiraSwatch
 import app.kira.core.designsystem.theme.KiraTheme
 
 /**
@@ -75,7 +74,7 @@ fun KiraConfirmDialog(
             }
             if (danger) {
                 KiraSketchExclamation(
-                    colors.accent,
+                    colors.accentDeep,
                     Modifier.align(Alignment.TopStart).offset(x = 4.dp, y = (-62).dp).size(60.dp).rotate(-10f),
                 )
                 KiraSketchWarning(
@@ -84,11 +83,11 @@ fun KiraConfirmDialog(
                 )
             } else {
                 KiraSketchQuestion(
-                    KiraSwatch.Sky.color,
+                    colors.accentSoft,
                     Modifier.align(Alignment.TopEnd).offset(x = (-8).dp, y = (-60).dp).size(58.dp).rotate(12f),
                 )
                 KiraSketchSwirl(
-                    KiraSwatch.Lilac.color,
+                    colors.accent,
                     Modifier.align(Alignment.BottomStart).offset(x = 10.dp, y = 44.dp).size(46.dp).rotate(-6f),
                 )
             }

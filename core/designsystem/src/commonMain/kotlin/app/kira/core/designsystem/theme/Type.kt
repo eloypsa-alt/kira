@@ -42,7 +42,7 @@ private val TightLines = LineHeightStyle(
 
 /**
  * Editorial hierarchy: ExtraBold headlines, SemiBold subtitles, Regular content (spec section 3).
- * Yellow micro-texts use [micro] and are always written in upper case by the caller.
+ * Accent micro-texts use [micro] and are always written in upper case by the caller.
  */
 @Immutable
 data class KiraTypography(

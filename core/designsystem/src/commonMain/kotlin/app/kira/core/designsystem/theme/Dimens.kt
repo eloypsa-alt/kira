@@ -27,10 +27,10 @@ data class KiraSpacing(
 @Immutable
 data class KiraShapes(
     val panel: RoundedCornerShape = RoundedCornerShape(
-        topStart = 28.dp, topEnd = 6.dp, bottomEnd = 28.dp, bottomStart = 6.dp,
+        topStart = 32.dp, topEnd = 14.dp, bottomEnd = 32.dp, bottomStart = 14.dp,
     ),
     val panelMirrored: RoundedCornerShape = RoundedCornerShape(
-        topStart = 6.dp, topEnd = 28.dp, bottomEnd = 6.dp, bottomStart = 28.dp,
+        topStart = 14.dp, topEnd = 32.dp, bottomEnd = 14.dp, bottomStart = 32.dp,
     ),
     val pill: RoundedCornerShape = RoundedCornerShape(percent = 50),
     val tag: RoundedCornerShape = RoundedCornerShape(

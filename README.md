@@ -14,7 +14,7 @@ en el simulador de iOS, todavía sin firma ni pruebas en un iPhone físico.
 | Fase | Contenido | Estado |
 | --- | --- | --- |
 | 1 | Estructura Android, identidad visual y navegación | Terminada |
-| 2 | Base de datos local (Room) y sistema de espacios | **En curso** (2A infraestructura, 2A-bis multiplataforma, 2A-ter interfaz compartida, 2B pantallas) |
+| 2 | Base de datos local (Room) y sistema de espacios | **En curso** (2A infraestructura, 2A-bis multiplataforma, 2A-ter interfaz compartida, 2B pantallas, 2C diseño, 2D nueva dirección visual en curso) |
 | 3 | Keep y editor enriquecido | Pendiente |
 | 4 | Núcleo y gestor documental | Pendiente |
 | 5 | Calendar | Pendiente |
@@ -80,7 +80,7 @@ Cada push y cada pull request se compila en GitHub Actions:
 - `release-check.yml`: release con R8 sin secretos, línea base de dependencias, Manrope y los 163 textos
   dentro del APK y recorrido en un emulador Android.
 
-Las 19 capturas de referencia de Android (`app/screenshots/`, Roborazzi) se comparan píxel a píxel en
+Las 20 capturas de referencia de Android (`app/screenshots/`, Roborazzi) se comparan píxel a píxel en
 `android.yml` (`roborazzi.test.verify=true` en `gradle.properties`). Se graban en la imagen Ubuntu de la
 CI con `screenshots.yml`, que se lanza a mano (modo `record` o `compare`), así que en otro equipo pueden salir
 pequeñas diferencias de dibujo; la referencia es la CI.

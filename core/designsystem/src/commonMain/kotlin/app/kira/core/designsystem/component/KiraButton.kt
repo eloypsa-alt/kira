@@ -23,7 +23,7 @@ import app.kira.core.designsystem.theme.KiraTheme
 enum class KiraButtonStyle { Primary, Outline }
 
 /**
- * Pill button. Primary is black on KIRA yellow; Outline is a thin white hairline.
+ * Pill button. Primary is crema on deep olive; Outline is a thin crema hairline.
  * Always requires an [onClick]: KIRA has no decorative buttons (spec rule 17.7).
  */
 @Composable
@@ -37,12 +37,12 @@ fun KiraButton(
 ) {
     val colors = KiraTheme.colors
     val shape = KiraTheme.shapes.pill
-    val fg = if (style == KiraButtonStyle.Primary) colors.onAccent else colors.onBackground
+    val fg = if (style == KiraButtonStyle.Primary) colors.onAccentContainer else colors.onBackground
     val base = modifier
         .defaultMinSize(minHeight = 48.dp)
         .clip(shape)
         .let {
-            if (style == KiraButtonStyle.Primary) it.background(colors.accent)
+            if (style == KiraButtonStyle.Primary) it.background(colors.accentContainer)
             else it.border(1.dp, colors.onBackground.copy(alpha = 0.4f), shape)
         }
         .clickable(enabled = enabled, role = Role.Button, onClick = onClick)

@@ -17,7 +17,7 @@
 
 | Fuente | Revisada | Notas |
 | --- | --- | --- |
-| Repositorio `eloypsa-alt/kira` (público desde el 12 dic 2026 por decisión del autor, para tener minutos de CI ilimitados; volverá a ser privado al terminar el proyecto; como GitHub bloquea `pull_request_target` por defecto en los repositorios públicos desde el 2 dic 2026, el autor creó la política de Actions `guardas` (activa, limitada a `.github/workflows/guards.yml`, con todos los eventos permitidos, `pull_request_target` incluido) para que la guarda de los PR siga funcionando), rama `main` y ramas remotas | Sí | Código, `README.md`, `docs/DECISIONS.md` (ADR-001 a ADR-023), `docs/SIGNING.md`, `docs/BACKUP_FORMAT.md`, workflows |
+| Repositorio `eloypsa-alt/kira` (público desde el 12 dic 2026 por decisión del autor, para tener minutos de CI ilimitados; volverá a ser privado al terminar el proyecto; como GitHub bloquea `pull_request_target` por defecto en los repositorios públicos desde el 2 dic 2026, el autor creó la política de Actions `guardas` (activa, limitada a `.github/workflows/guards.yml`, con todos los eventos permitidos, `pull_request_target` incluido) para que la guarda de los PR siga funcionando), rama `main` y ramas remotas | Sí | Código, `README.md`, `docs/DECISIONS.md` (ADR-001 a ADR-025), `docs/SIGNING.md`, `docs/BACKUP_FORMAT.md`, workflows |
 | PR 1 a PR 4 (descripción, comentarios, revisiones, quién fusionó) | Sí | Ninguno tiene comentarios ni revisiones en GitHub |
 | Ejecuciones de GitHub Actions y sus logs | Sí | Huella de firma y resultados |
 | Claude Docs: "KIRA · Revisión técnica del PR 1 (Fase 1)" | Sí | 10 dic 2026 |
@@ -53,8 +53,8 @@
 | Elemento | Decisión | Referencia |
 | --- | --- | --- |
 | Tema | Un solo tema oscuro. Los componentes usan roles semánticos (`KiraColors`), nunca la paleta directa | ADR-003 |
-| Paleta | `#080808` (fondo), `#FFBE59` (amarillo), `#FFFFFF`, `#242424`, `#B77A28` (ámbar, apto para texto ≈ 5,6:1) | PR 1, ADR-003 |
-| Contraste | Texto secundario al 72 % de blanco sobre `#080808` (> 9:1) | ADR-003 |
+| Paleta | Desde la Fase 2D, "Organic Editorial Experience": Oscuro `#0B0B0B`, Crema `#F4E9DB`, Oliva `#6B7A3F`, Mora `#3A1532`, Cereza `#8E1B1B`, con variantes accesibles; el amarillo y el ámbar de la Fase 1 quedan solo como colores de etiqueta | ADR-003, ADR-024 |
+| Contraste | Todo texto ≥ 4,5:1 y todo trazo ≥ 3:1 sobre cada fondo y tarjeta, comprobado en `KiraContrastTest` | ADR-024 |
 | Tipografía | Manrope variable empaquetada (SIL OFL 1.1), sin fuentes descargables. ExtraBold para titulares, SemiBold para subtítulos, Regular para contenido | ADR-005 |
 | Componentes | Todos propios: `KiraText`, `KiraHeadline`, `KiraMicrotext`, `KiraButton`, `KiraIconButton`, `KiraPanel`, `KiraSectionHeader`, `KiraListRow`, `KiraTopBar`, `KiraBottomBar`, `KiraEmptyState`, `KiraTag`, `KiraEntrance`. Material 3 solo por dentro (ripple y `ModalNavigationDrawer`) | ADR-004 |
 | Formas | Asimétricas (radios grandes en esquinas opuestas). Sin sombras ni elevación | ADR-004 |
@@ -127,6 +127,8 @@ Robolectric 4.18.1 · JDK 21 en CI.
 | ADR-019 | Interfaz compartida con Compose Multiplatform en `:shared`; sistema de diseño KMP; app `iosApp` solo para el simulador | Escribir las pantallas una vez para Android e iOS | DECISIONS.md, carta 2A-ter |
 | ADR-020 | Pruebas de iOS en macOS solo a mano (`workflow_dispatch`); repositorio público con la política de Actions `guardas` | Ahorrar minutos sin perder la prueba en el simulador antes de cada fusión | DECISIONS.md |
 | ADR-023 | Menos permisos: Claude fusiona solo con todo en verde y sin cambios sensibles (DEV_PROTOCOL §4.5); los recuentos de iOS ya no necesitan etiqueta | Petición del autor del 14 de diciembre de 2026 | DECISIONS.md |
+| ADR-024 | Dirección visual "Organic Editorial Experience": paleta y fondo | Referencia del autor; contraste AA | DECISIONS.md |
+| ADR-025 | Piezas orgánicas, "Tus espacios" en Inicio, color fijo por espacio y barra con luz | Referencia del autor | DECISIONS.md |
 | Plan F2 | Dividir la Fase 2 en dos PR (2A infraestructura, 2B pantallas) | Revisiones más pequeñas | Plan de la Fase 2 (aprobado) |
 | Plan F2 | 4 espacios fijos, sin espacios creados por el usuario; carpetas personalizadas en Núcleo (Fase 4) | Estructura del documento maestro | Plan de la Fase 2, código |
 | Plan F2 | Archivar es la acción por defecto; eliminar pide confirmación e indica cuántos elementos afecta | "spec 14" del documento maestro | Plan de la Fase 2 |
@@ -390,14 +392,17 @@ migraciones, rutas de almacenamiento, protecciones y ADR anteriores), que se mar
 ## 14. Estado actual del proyecto (resumen)
 
 - **Fase 1:** terminada.
-- **Pull Requests:** PR 1 a PR 13 fusionados; PR 14 (2B-2) abierto en esta actualización.
+- **Pull Requests:** PR 1 a PR 14, PR 16 y PR 18 fusionados; PR 15 (documentación) y PR 17 (2D-1) abiertos en esta actualización.
 - **Fase 2:** en curso. 2A (PR 3), 2A-bis (PR 4) y 2A-ter (PR 10) **fusionadas**. 2B con carta aprobada el 13 dic:
   2B-1 (componentes de formulario, menú lateral, Ajustes y bocetos animados en los diálogos) fusionado (PR 12);
-  2B-2 (Academic, Projects, Personal, Ideas e Inicio con datos reales, ADR-021) en el PR 14. Capturas de referencia regrabadas a mano con `screenshots.yml` (PR 13).
+  2B-2 (Academic, Projects, Personal, Ideas e Inicio con datos reales, ADR-021) fusionado (PR 14). Capturas de referencia regrabadas a mano con `screenshots.yml` (PR 13).
+  2C-1 (Inicio más limpio, movimiento y secciones por llegar) fusionado (PR 16), sin la prueba de iOS por falta de
+  máquinas macOS en GitHub, con autorización del autor. 2D (nueva dirección visual, ADR-024 y ADR-025) con carta
+  aprobada el 14 dic: 2D-1 en el PR 17; 2D-2 (Perfil y Ajustes) pendiente.
 - **Forma de trabajo:** protocolo de desarrollo autónomo supervisado (ADR-018), vigente desde el PR 6. Vigilante local
   en modo preventivo, en periodo de prueba durante la 2A-ter (etapa 4 de su activación, `DEV_PROTOCOL.md` §9).
-- **Próximo paso posible:** que el autor autorice la fusión del PR 14; después, la prueba manual de que una
-  actualización firmada conserva los datos, y el cierre de la Fase 2.
+- **Próximo paso posible:** fusionar el PR 17 (2D-1) y empezar la 2D-2 (Perfil y Ajustes), que espera el prototipo
+  de Ajustes del autor y la autorización de la foto de perfil.
 - **Android:** APK firmado generado por la CI (artefacto `KIRA-apk`, no publicado en tiendas) con huella
   estable. Desde el 2B-2, Academic, Projects, Personal, Ideas, Inicio y Ajustes guardan y muestran datos reales.
 - **iOS (PR 10):** app mínima que abre la interfaz común en el simulador y 31 pruebas en el simulador. Sin firma ni

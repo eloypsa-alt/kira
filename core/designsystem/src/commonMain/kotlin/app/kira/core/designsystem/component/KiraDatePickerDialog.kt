@@ -29,7 +29,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import app.kira.core.designsystem.illustration.KiraSketchCalendarPage
 import app.kira.core.designsystem.illustration.KiraSketchPencil
-import app.kira.core.designsystem.theme.KiraSwatch
 import app.kira.core.designsystem.theme.KiraTheme
 
 /**
@@ -62,11 +61,11 @@ fun KiraDatePickerDialog(
         navigationContentColor = colors.onBackground,
         yearContentColor = colors.onBackground,
         currentYearContentColor = colors.accent,
-        selectedYearContentColor = colors.onAccent,
-        selectedYearContainerColor = colors.accent,
+        selectedYearContentColor = colors.onAccentContainer,
+        selectedYearContainerColor = colors.accentContainer,
         dayContentColor = colors.onBackground,
-        selectedDayContentColor = colors.onAccent,
-        selectedDayContainerColor = colors.accent,
+        selectedDayContentColor = colors.onAccentContainer,
+        selectedDayContainerColor = colors.accentContainer,
         todayContentColor = colors.accent,
         todayDateBorderColor = colors.accent,
         dividerColor = colors.outline,
@@ -96,11 +95,11 @@ fun KiraDatePickerDialog(
                 }
             }
             KiraSketchCalendarPage(
-                KiraSwatch.Sage.color,
+                colors.accent,
                 Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = (-44).dp).size(54.dp).rotate(9f),
             )
             KiraSketchPencil(
-                KiraSwatch.Coral.color,
+                colors.accentDeep,
                 Modifier.align(Alignment.BottomStart).offset(x = (-4).dp, y = 40.dp).size(46.dp).rotate(-8f),
             )
         }

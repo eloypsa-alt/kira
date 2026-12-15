@@ -1,6 +1,21 @@
 package app.kira.android.presentation.home
 
-import app.kira.core.designsystem.illustration.kiraBoil
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import app.kira.android.navigation.WorkspaceKind
+import app.kira.android.navigation.cardTone
+import app.kira.android.navigation.glyph
+import app.kira.android.navigation.labelRes
+import app.kira.core.designsystem.component.KiraAgendaCard
+import app.kira.core.designsystem.component.KiraCardTone
+import app.kira.core.designsystem.component.KiraEditorialHeader
+import app.kira.core.designsystem.component.KiraOrganicCard
+import app.kira.core.designsystem.component.KiraSpaceCard
+import app.kira.core.designsystem.component.content
+import app.kira.core.designsystem.component.contentMuted
+import app.kira.core.designsystem.illustration.KiraSculpture
+import app.kira.core.designsystem.illustration.KiraSculptureTone
 import androidx.compose.runtime.key
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,7 +26,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -26,17 +40,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.kira.core.designsystem.component.KiraEmptyState
 import app.kira.core.designsystem.component.KiraEntrance
-import app.kira.core.designsystem.component.KiraHeadline
 import app.kira.core.designsystem.component.KiraListRow
-import app.kira.core.designsystem.component.KiraMicrotext
 import app.kira.core.designsystem.component.KiraOrnament
-import app.kira.core.designsystem.component.KiraPanel
-import app.kira.core.designsystem.component.KiraPanelTone
 import app.kira.core.designsystem.component.KiraSectionHeader
 import app.kira.core.designsystem.component.KiraText
 import app.kira.core.designsystem.illustration.KiraGlyph
-import app.kira.core.designsystem.illustration.KiraScribble
-import app.kira.core.designsystem.illustration.KiraSpiral
 import app.kira.core.designsystem.theme.KiraTheme
 import app.kira.android.presentation.common.display
 import app.kira.core.domain.model.RecentItem
@@ -45,14 +53,17 @@ import androidx.compose.runtime.LaunchedEffect
 import org.jetbrains.compose.resources.StringResource
 
 /**
- * Inicio (Phase 2C: no section numbers, and no Espacios or Herramientas lists, which live in the side menu).
- * The greeting and the date are live (device clock, through [HomeViewModel]). Agenda, tasks and recent activity show designed empty states until their data
- * sources exist; nothing here is sample data.
+ * Inicio (Phase 2D, visual direction "Organic Editorial Experience"): editorial cover with a clay
+ * sculpture, Próximo compromiso on a mulberry card, Tu día on an olive card, the four workspaces as
+ * coloured cards (V3) and recent activity. The greeting and the date are live (device clock, through
+ * [HomeViewModel]). Agenda and tasks show their empty states until Calendar and Plan exist; nothing
+ * here is sample data.
  */
 /** Route: obtains the ViewModel from the container and hands plain state to the screen. */
 @Composable
 fun HomeRoute(
     onOpenRecent: (RecentTarget) -> Unit,
+    onOpenWorkspace: (WorkspaceKind) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val container = LocalAppContainer.current
@@ -67,7 +78,7 @@ fun HomeRoute(
             onOpenRecent(it)
         }
     }
-    HomeScreen(state, modifier, recent, recentViewModel::onOpen)
+    HomeScreen(state, modifier, recent, recentViewModel::onOpen, onOpenWorkspace)
 }
 
 private val RecentItemType.labelRes: StringResource
@@ -83,6 +94,7 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     recent: RecentUiState = RecentUiState(loaded = true),
     onOpenRecentItem: (RecentItem) -> Unit = {},
+    onOpenWorkspace: (WorkspaceKind) -> Unit = {},
 ) {
     val now = state.now
     val spacing = KiraTheme.spacing
@@ -95,92 +107,124 @@ fun HomeScreen(
             .padding(horizontal = spacing.gutter)
             .padding(top = spacing.m, bottom = spacing.xxl),
     ) {
-        // Header: asymmetric, spiral ornament on the right edge.
-        Box(Modifier.fillMaxWidth()) {
-            KiraSpiral(
-                colors.accentDeep,
-                Modifier.size(84.dp).align(Alignment.TopEnd).offset(x = 12.dp, y = (-4).dp).kiraBoil(seed = 1),
-            )
-            Column(Modifier.padding(end = 72.dp)) {
-                KiraEntrance(0) { KiraMicrotext(stringResource(Res.string.home_kicker)) }
-                Spacer(Modifier.height(spacing.s))
-                KiraEntrance(1) {
-                    KiraHeadline(
-                        stringResource(Greeting.greetingRes(now.time)),
-                        style = KiraTheme.typography.display,
+        // (A) Editorial cover: the largest text on the screen, with a mulberry sculpture behind the end side.
+        KiraEntrance(0) {
+            KiraEditorialHeader(
+                headline = stringResource(Greeting.greetingRes(now.time)),
+                subtitle = Greeting.formatDate(now.date),
+                art = {
+                    KiraSculpture(
+                        KiraSculptureTone.Mora,
+                        Modifier.size(112.dp).offset(x = 24.dp),
+                        seed = 0,
                     )
-                }
-                KiraScribble(colors.accent, Modifier.width(120.dp).height(14.dp).kiraBoil(seed = 2))
-            }
+                },
+            )
         }
-        Spacer(Modifier.height(spacing.s))
+
+        // (B) Próximo compromiso.
+        Spacer(Modifier.height(spacing.l))
+        KiraEntrance(1) {
+            KiraAgendaCard(
+                kicker = stringResource(Res.string.home_next_title),
+                title = stringResource(Res.string.home_next_empty_title),
+                detail = stringResource(Res.string.home_next_empty_body),
+                tone = KiraCardTone.Mora,
+            )
+        }
+
+        // (C) Tu día.
+        Spacer(Modifier.height(spacing.xl))
         KiraEntrance(2) {
-            KiraText(
-                Greeting.formatDate(now.date),
-                Modifier.padding(start = spacing.offset),
-                style = KiraTheme.typography.subtitle,
-                color = colors.onBackgroundMuted,
-            )
-        }
-
-        Spacer(Modifier.height(spacing.xl))
-        KiraEntrance(3) {
-            Column {
-                KiraSectionHeader(stringResource(Res.string.home_next_title), glyph = KiraGlyph.Calendar)
-                Spacer(Modifier.height(spacing.m))
-                KiraPanel(Modifier.fillMaxWidth()) {
-                    KiraEmptyState(
-                        title = stringResource(Res.string.home_next_empty_title),
-                        body = stringResource(Res.string.home_next_empty_body),
-                        ornament = KiraOrnament.Star,
-                        blobSeed = 1,
-                    )
-                }
-            }
-        }
-
-        Spacer(Modifier.height(spacing.xl))
-        KiraEntrance(4) {
             Column {
                 KiraSectionHeader(stringResource(Res.string.home_today_title), glyph = KiraGlyph.Plan)
                 Spacer(Modifier.height(spacing.m))
-                KiraPanel(Modifier.fillMaxWidth().padding(start = spacing.offset), tone = KiraPanelTone.Outline, mirrored = true) {
-                    KiraEmptyState(
-                        title = stringResource(Res.string.home_today_empty_title),
-                        body = stringResource(Res.string.home_today_empty_body),
-                        ornament = KiraOrnament.Sparkle,
-                        blobSeed = 2,
+                Box(Modifier.fillMaxWidth()) {
+                    KiraOrganicCard(
+                        Modifier.fillMaxWidth().padding(end = 36.dp),
+                        tone = KiraCardTone.Oliva,
+                        mirrored = true,
+                    ) {
+                        Column(Modifier.padding(end = 24.dp)) {
+                            KiraText(
+                                stringResource(Res.string.home_today_empty_title),
+                                style = KiraTheme.typography.subtitle,
+                                color = KiraCardTone.Oliva.content(),
+                            )
+                            Spacer(Modifier.height(spacing.xs))
+                            KiraText(
+                                stringResource(Res.string.home_today_empty_body),
+                                style = KiraTheme.typography.bodySmall,
+                                color = KiraCardTone.Oliva.contentMuted(),
+                            )
+                        }
+                    }
+                    KiraSculpture(
+                        KiraSculptureTone.Cereza,
+                        Modifier.size(64.dp).align(Alignment.CenterEnd).clearAndSetSemantics {},
+                        seed = 1,
                     )
                 }
             }
         }
 
+        // (D) Tus espacios: the four workspaces as coloured cards (decision V3).
+        Spacer(Modifier.height(spacing.xl))
+        KiraEntrance(3) {
+            Column {
+                KiraSectionHeader(stringResource(Res.string.home_spaces_title), glyph = KiraGlyph.Academic)
+                Spacer(Modifier.height(spacing.m))
+                WorkspaceKind.entries.chunked(2).forEachIndexed { row, pair ->
+                    if (row > 0) Spacer(Modifier.height(spacing.s))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing.s)) {
+                        pair.forEach { space ->
+                            KiraSpaceCard(
+                                title = stringResource(space.labelRes),
+                                glyph = space.glyph,
+                                tone = space.cardTone,
+                                onClick = { onOpenWorkspace(space) },
+                                modifier = Modifier.weight(1f),
+                                aspectRatio = 1.6f,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // (E) Actividad reciente.
         Spacer(Modifier.height(spacing.xl))
         KiraSectionHeader(stringResource(Res.string.home_recent_title), glyph = KiraGlyph.Focus)
         Spacer(Modifier.height(spacing.m))
         if (!recent.loaded) {
             // Nothing until the database answers, so the empty state never flashes.
         } else if (recent.entries.isEmpty()) {
-            KiraEmptyState(
-                title = stringResource(Res.string.home_recent_empty_title),
-                body = stringResource(Res.string.home_recent_empty_body),
-                ornament = KiraOrnament.Heart,
-            )
+            KiraOrganicCard(Modifier.fillMaxWidth()) {
+                KiraEmptyState(
+                    title = stringResource(Res.string.home_recent_empty_title),
+                    body = stringResource(Res.string.home_recent_empty_body),
+                    ornament = KiraOrnament.Heart,
+                )
+            }
         } else {
-            recent.entries.forEachIndexed { index, entry ->
-                val type = stringResource(entry.item.type.labelRes)
-                key(entry.item.type, entry.item.id) {
-                    KiraEntrance(minOf(index, 8)) {
-                        KiraListRow(
-                            title = entry.item.title,
-                            glyph = if (entry.item.type == RecentItemType.Project) KiraGlyph.Projects else KiraGlyph.Academic,
-                            caption = stringResource(
-                                if (entry.item.wasEdited) Res.string.recent_edited else Res.string.recent_created,
-                                type,
-                                entry.day.display(),
-                            ),
-                            onClick = { onOpenRecentItem(entry.item) },
-                        )
+            KiraOrganicCard(Modifier.fillMaxWidth(), contentPadding = spacing.s) {
+                Column {
+                    recent.entries.forEachIndexed { index, entry ->
+                        val type = stringResource(entry.item.type.labelRes)
+                        key(entry.item.type, entry.item.id) {
+                            KiraEntrance(minOf(index, 8)) {
+                                KiraListRow(
+                                    title = entry.item.title,
+                                    glyph = if (entry.item.type == RecentItemType.Project) KiraGlyph.Projects else KiraGlyph.Academic,
+                                    caption = stringResource(
+                                        if (entry.item.wasEdited) Res.string.recent_edited else Res.string.recent_created,
+                                        type,
+                                        entry.day.display(),
+                                    ),
+                                    onClick = { onOpenRecentItem(entry.item) },
+                                )
+                            }
+                        }
                     }
                 }
             }

@@ -11,8 +11,8 @@
 | Plan técnico de origen | "KIRA: plan de mejoras de diseño (2C)": D1 a D6 aprobadas tal como están el 13 de diciembre de 2026, 20:05 UTC (tarjeta de decisión) |
 | Carta aprobada por el autor | 13 de diciembre de 2026, 20:38 UTC (tarjeta de decisión en el hilo del proyecto) |
 | Rama | `fase-2/2c-1-inicio-movimiento` (PR 2C-1); después `fase-2/2c-2-perfil-ajustes` (PR 2C-2), desde `main` una vez fusionado el 2C-1 |
-| PR | 2C-1: [#16](https://github.com/eloypsa-alt/kira/pull/16) · 2C-2: pendiente |
-| Estado | En curso (2C-1) |
+| PR | 2C-1: [#16](https://github.com/eloypsa-alt/kira/pull/16) · 2C-2: trasladado a la carta 2D (etapa 5) |
+| Estado | Cerrada: 2C-1 fusionada; la etapa 4 pasa a la carta [`fase-2d.md`](fase-2d.md) |
 
 ## Origen
 
@@ -137,7 +137,7 @@ migración y prueba de que los datos sobreviven (ADR-013).
 
 ## Cierre
 
-- Fusión 2C-1: pendiente
-- Fusión 2C-2: pendiente
-- `main-guards` y `signing-fingerprint` en `main`: pendiente
-- Limitaciones que quedan: pendiente
+- Fusión 2C-1: 14 de diciembre de 2026, squash and merge, `0567c6e` en `main` (PR 16), con autorización del autor por tarjeta
+- Fusión 2C-2: no se hace aquí. El 14 de diciembre el autor aprobó una nueva dirección visual (carta 2D, V1 a V5); Perfil y Ajustes pasan a la etapa 5 de esa carta, con la autorización 2 trasladada
+- `main-guards` y `signing-fingerprint` en `main`: en verde en `0567c6e`; huella `d4ef3a95c9c8860e49a3a0356245564b45620cd3b063607c0219bcb745f77fcd`, sin cambios
+- Limitaciones que quedan: la 2C-1 se fusionó sin la prueba del simulador de iOS (incidencia del 14 de diciembre); se ejecuta en el PR 2D-1 antes de su fusión. V3 de la carta 2D devuelve los espacios a Inicio, como tarjetas

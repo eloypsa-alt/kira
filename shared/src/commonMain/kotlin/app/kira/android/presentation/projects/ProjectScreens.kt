@@ -1,5 +1,6 @@
 package app.kira.android.presentation.projects
 
+import app.kira.android.presentation.common.WorkspaceHeader
 import app.kira.core.designsystem.component.KiraEntrance
 import androidx.compose.runtime.key
 import androidx.compose.foundation.layout.Arrangement
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -45,13 +45,11 @@ import app.kira.core.designsystem.component.KiraDialogTone
 import app.kira.core.designsystem.component.KiraEmptyState
 import app.kira.core.designsystem.component.KiraEntityRow
 import app.kira.core.designsystem.component.KiraHeadline
-import app.kira.core.designsystem.component.KiraMicrotext
 import app.kira.core.designsystem.component.KiraOptionSelector
 import app.kira.core.designsystem.component.KiraPanel
 import app.kira.core.designsystem.component.KiraPanelTone
 import app.kira.core.designsystem.component.KiraText
 import app.kira.core.designsystem.component.KiraTextField
-import app.kira.core.designsystem.illustration.KiraScribble
 import app.kira.core.designsystem.theme.KiraSwatch
 import app.kira.core.designsystem.theme.KiraTheme
 import app.kira.core.domain.common.Limits
@@ -119,10 +117,11 @@ fun ProjectListScreen(
             .padding(top = spacing.m, bottom = spacing.xxl)
             .testTag(ProjectTestTags.List),
     ) {
-        KiraMicrotext(stringResource(info.kickerRes))
-        Spacer(Modifier.height(spacing.s))
-        KiraHeadline(stringResource(info.titleRes), style = KiraTheme.typography.display)
-        KiraScribble(colors.accent, Modifier.width(96.dp).height(14.dp))
+        WorkspaceHeader(
+            space = space,
+            kicker = stringResource(info.kickerRes),
+            title = stringResource(info.titleRes),
+        )
         Spacer(Modifier.height(spacing.m))
         KiraText(
             stringResource(info.descriptionRes),

@@ -22,6 +22,6 @@ class MainActivityStartupTest {
 
     @Test
     fun startsOnInicio() {
-        compose.onNodeWithText("SOMETHING NEW?").assertIsDisplayed()
+        compose.onNodeWithText("PRÓXIMO COMPROMISO").assertIsDisplayed()
     }
 }
