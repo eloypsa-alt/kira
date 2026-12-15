@@ -76,14 +76,14 @@ apagarlo, y todo lo que guarda cada pantalla. El saludo usa el nombre del Perfil
 
 | # | Etapa | Criterio de aceptación | Commit | Recuento de la CI (Linux / iOS) | Run |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Paleta y fondo (2D-1) | Tokens nuevos; ningún uso restante de amarillo o ámbar; contrastes de V1 comprobados en una prueba; capturas regrabadas y revisadas por el autor antes de seguir | | | |
-| 2 | Piezas nuevas (2D-1) | Las 7 piezas en el catálogo de diseño, con pruebas comunes (Android e iPhone); la escultura queda quieta con las animaciones apagadas | | | |
-| 3 | Inicio (2D-1) | Portada, Próximo compromiso, Tu día, Tus espacios, Actividad reciente y barra orgánica; sin datos ficticios; pruebas de Inicio y de navegación; capturas revisadas por el autor y `KIRA-apk` en su teléfono | | | |
-| 4 | Resto de pantallas (2D-1) | Academic, Projects, Personal, Ideas, secciones por llegar, menú lateral y diálogos con el estilo nuevo; capturas revisadas | | | |
+| 1 | Paleta y fondo (2D-1) | Tokens nuevos; ningún uso restante de amarillo o ámbar; contrastes de V1 comprobados en una prueba; capturas regrabadas y revisadas por el autor antes de seguir | 20aae08, 9438584 | Linux 86 (domain 9, data 13, designsystem 14, shared 29, app 21) / iOS 58 (domain 9, data 7, designsystem 14, shared 28), recuentos finales del PR en dfdd353 | Android 49433170380, iOS 49433186349 |
+| 2 | Piezas nuevas (2D-1) | Las 7 piezas en el catálogo de diseño, con pruebas comunes (Android e iPhone); la escultura queda quieta con las animaciones apagadas | 71c3183, 681813d | Linux 86 (domain 9, data 13, designsystem 14, shared 29, app 21) / iOS 58 (domain 9, data 7, designsystem 14, shared 28), recuentos finales del PR en dfdd353 | Android 49433170380, iOS 49433186349 |
+| 3 | Inicio (2D-1) | Portada, Próximo compromiso, Tu día, Tus espacios, Actividad reciente y barra orgánica; sin datos ficticios; pruebas de Inicio y de navegación; capturas revisadas por el autor y `KIRA-apk` en su teléfono | 8f5d609, 59ba77f, 7975837 | Linux 86 (domain 9, data 13, designsystem 14, shared 29, app 21) / iOS 58 (domain 9, data 7, designsystem 14, shared 28), recuentos finales del PR en dfdd353 | Android 49433170380, iOS 49433186349 |
+| 4 | Resto de pantallas (2D-1) | Academic, Projects, Personal, Ideas, secciones por llegar, menú lateral y diálogos con el estilo nuevo; capturas revisadas | 3d0ea15, 5ebde6a, c55df60 | Linux 86 (domain 9, data 13, designsystem 14, shared 29, app 21) / iOS 58 (domain 9, data 7, designsystem 14, shared 28), recuentos finales del PR en dfdd353 | Android 49433170380, iOS 49433186349 |
 | 5 | Perfil y Ajustes (2D-2) | Criterio de la etapa 4 de la carta 2C, con el estilo nuevo; el saludo de Inicio usa el nombre guardado; prueba de actualización en el teléfono del autor | | | |
 
 Los recuentos se copian de la CI, nunca de una ejecución local. Las pruebas del simulador de iOS se lanzan a mano
-(ADR-020) antes de marcar cada PR como listo. Cada PR pasa la revisión independiente y necesita la autorización de
+(ADR-020) antes de marcar cada PR como listo. Las etapas 1 a 4 van en el mismo PR (17), así que comparten los recuentos finales. Cada PR pasa la revisión independiente y necesita la autorización de
 fusión del autor por separado.
 
 ## Autorizaciones específicas pendientes
