@@ -36,7 +36,9 @@ usuarios ni cambiar la firma sin que `main-guards` o `signing-fingerprint` lo de
    y del plan aprobado. Enumera etapas, archivos y módulos permitidos, dependencias con su versión, pruebas
    esperadas, criterios de aceptación, lo que queda fuera y las **autorizaciones específicas pendientes**.
 2. **Aprobación.** El autor aprueba la carta. Eso autoriza a empezar la fase y todas sus etapas, pero **no**
-   autoriza ningún cambio sensible (§4.3).
+   autoriza ningún cambio sensible (§4.3). Para las fases de la hoja de ruta aprobada (`ROADMAP.md`, ADR-026),
+   la aprobación de la hoja hace de aprobación de la carta, siempre que la carta no salga del alcance de la hoja;
+   Claude lo anota en el campo "Carta aprobada" citando la hoja.
 3. **Implementar y probar.** Claude crea la rama desde `main`, sube la carta como primer commit y avanza por
    etapas. Compila y ejecuta las pruebas que el entorno permite.
 4. **CI.** Cada etapa termina con `android.yml`, `multiplatform.yml` y `guards.yml` en verde antes de pasar a
@@ -73,7 +75,7 @@ usuarios ni cambiar la firma sin que `main-guards` o `signing-fingerprint` lo de
 
 | Operación | Barrera técnica además de la norma |
 | --- | --- |
-| Aprobar la carta, es decir, iniciar la fase | — |
+| Aprobar la carta, es decir, iniciar la fase (salvo las fases de la hoja de ruta aprobada, ADR-026) | — |
 | Fusionar en `main` un PR que no cumple §4.5 (por ejemplo, con cambios sensibles o sin la prueba de iOS) | Hook (pregunta) y detección posterior en `main` |
 | Todo lo de §4.3 | `guards.yml` (etiqueta) y, según el caso, la huella exacta en `main` o el hook |
 | Dependencias, archivos o módulos fuera de la carta | Revisión independiente e informe |

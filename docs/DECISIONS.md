@@ -422,3 +422,19 @@ Registro breve de decisiones de arquitectura. Cada entrada indica contexto, deci
 - **Consecuencias:** solo cambia la apariencia; no hay cambios de datos, de almacenamiento ni de firma. Se
   deshace volviendo a las piezas anteriores. Alternativas descartadas: esculturas como imágenes (más peso y
   sin adaptarse al color) y esculturas animadas (rompen la espera de las pruebas y distraen).
+
+## ADR-026 · Hoja de ruta de las Fases 3 a 9 con una sola aprobación
+
+- **Contexto:** el 15 de diciembre de 2026 el autor pidió que Claude se hiciera cargo "de todo, sin consultas
+  mías de nada" hasta la versión final, y eligió en una tarjeta preparar una hoja de ruta que aprueba una sola
+  vez. La especificación original de las Fases 3 a 9 sigue sin recuperarse.
+- **Decisión:** `docs/ROADMAP.md` describe las Fases 3 a 9 como propuesta de Claude. Su aprobación por el autor
+  (con la etiqueta `sensible-autorizado` en el PR, porque cambia `CLAUDE.md` y `DEV_PROTOCOL.md`) hace de
+  aprobación de cada carta de esas fases, mientras la carta no salga de su alcance. No cambia nada más: los
+  cambios sensibles de §4.3 (esquema, migraciones, rutas de almacenamiento, firma, protecciones) siguen
+  necesitando la etiqueta del autor en cada PR, y la fusión sigue §4.5.
+- **Consecuencias:** el autor solo interviene para poner etiquetas en los PR sensibles (el esquema de cada fase
+  con datos nuevos) y en las paradas de §5. El riesgo es que la app se aleje de la idea original del autor; se
+  mitiga con capturas en cada fase y con la regla de detenerse si aparece el documento maestro. Se deshace
+  retirando la hoja con otro ADR. Alternativa descartada: pedir una carta aprobada por fase (lo que el autor
+  quería evitar).

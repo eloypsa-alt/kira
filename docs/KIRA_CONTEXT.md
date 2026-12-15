@@ -17,7 +17,7 @@
 
 | Fuente | Revisada | Notas |
 | --- | --- | --- |
-| Repositorio `eloypsa-alt/kira` (público desde el 12 dic 2026 por decisión del autor, para tener minutos de CI ilimitados; volverá a ser privado al terminar el proyecto; como GitHub bloquea `pull_request_target` por defecto en los repositorios públicos desde el 2 dic 2026, el autor creó la política de Actions `guardas` (activa, limitada a `.github/workflows/guards.yml`, con todos los eventos permitidos, `pull_request_target` incluido) para que la guarda de los PR siga funcionando), rama `main` y ramas remotas | Sí | Código, `README.md`, `docs/DECISIONS.md` (ADR-001 a ADR-025), `docs/SIGNING.md`, `docs/BACKUP_FORMAT.md`, workflows |
+| Repositorio `eloypsa-alt/kira` (público desde el 12 dic 2026 por decisión del autor, para tener minutos de CI ilimitados; volverá a ser privado al terminar el proyecto; como GitHub bloquea `pull_request_target` por defecto en los repositorios públicos desde el 2 dic 2026, el autor creó la política de Actions `guardas` (activa, limitada a `.github/workflows/guards.yml`, con todos los eventos permitidos, `pull_request_target` incluido) para que la guarda de los PR siga funcionando), rama `main` y ramas remotas | Sí | Código, `README.md`, `docs/DECISIONS.md` (ADR-001 a ADR-026), `docs/SIGNING.md`, `docs/BACKUP_FORMAT.md`, workflows |
 | PR 1 a PR 4 (descripción, comentarios, revisiones, quién fusionó) | Sí | Ninguno tiene comentarios ni revisiones en GitHub |
 | Ejecuciones de GitHub Actions y sus logs | Sí | Huella de firma y resultados |
 | Claude Docs: "KIRA · Revisión técnica del PR 1 (Fase 1)" | Sí | 10 dic 2026 |
@@ -129,6 +129,7 @@ Robolectric 4.18.1 · JDK 21 en CI.
 | ADR-023 | Menos permisos: Claude fusiona solo con todo en verde y sin cambios sensibles (DEV_PROTOCOL §4.5); los recuentos de iOS ya no necesitan etiqueta | Petición del autor del 14 de diciembre de 2026 | DECISIONS.md |
 | ADR-024 | Dirección visual "Organic Editorial Experience": paleta y fondo | Referencia del autor; contraste AA | DECISIONS.md |
 | ADR-025 | Piezas orgánicas, "Tus espacios" en Inicio, color fijo por espacio y barra con luz | Referencia del autor | DECISIONS.md |
+| ADR-026 | Hoja de ruta de las Fases 3 a 9 (`ROADMAP.md`) aprobada una sola vez | Petición del autor de no ser consultado | DECISIONS.md |
 | Plan F2 | Dividir la Fase 2 en dos PR (2A infraestructura, 2B pantallas) | Revisiones más pequeñas | Plan de la Fase 2 (aprobado) |
 | Plan F2 | 4 espacios fijos, sin espacios creados por el usuario; carpetas personalizadas en Núcleo (Fase 4) | Estructura del documento maestro | Plan de la Fase 2, código |
 | Plan F2 | Archivar es la acción por defecto; eliminar pide confirmación e indica cuántos elementos afecta | "spec 14" del documento maestro | Plan de la Fase 2 |
@@ -176,8 +177,8 @@ Robolectric 4.18.1 · JDK 21 en CI.
 **Especificación funcional de las Fases 3 a 9: pendiente de recuperar.** La tabla solo recoge el nombre de cada
 fase según el `README.md` y las menciones de los planes (por ejemplo, "notas y etiquetas (Fase 3), archivos
 (Fase 4), eventos (Fase 5), tareas e Inbox (Fase 6)" en el plan de la Fase 2). El detalle original está en el
-documento maestro, que **no está disponible** (ver §11). Hasta recuperarlo, no se diseña ni se implementa nada
-de esas fases a partir de suposiciones.
+documento maestro, que **no está disponible** (ver §11). En su lugar rige la hoja de ruta [`ROADMAP.md`](ROADMAP.md) (ADR-026),
+propuesta de Claude aprobada por el autor; si el documento maestro aparece, se comparan antes de seguir.
 
 ---
 
