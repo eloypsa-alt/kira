@@ -19,8 +19,11 @@ KIRA es un proyecto de desarrollo **a largo plazo**, por fases (1 a 9). Trabaja 
   Si la memoria o un documento contradicen al repositorio, señala la discrepancia; no la resuelvas por tu cuenta.
 - **No repitas ni reabras decisiones aprobadas** sin una justificación técnica nueva y explícita.
 - **No implementes propuestas no autorizadas** (`docs/KIRA_CONTEXT.md` §12 y §13).
-- La especificación funcional original de las **Fases 3 a 9 está pendiente de recuperar**: no inventes su
-  contenido; pregunta.
+- La especificación funcional original de las **Fases 3 a 9 está pendiente de recuperar**. En su lugar rige la
+  hoja de ruta aprobada [`docs/ROADMAP.md`](docs/ROADMAP.md) (ADR-026): no añadas funciones, entidades,
+  dependencias ni módulos que no estén en ella. Dentro de ella solo tomas decisiones de implementación, anotadas
+  en la carta; lo que cambie qué hace la app y no esté en la hoja se pregunta. Si el documento maestro aparece,
+  detente y compáralos.
 
 ## Roles
 
@@ -49,7 +52,8 @@ KIRA es un proyecto de desarrollo **a largo plazo**, por fases (1 a 9). Trabaja 
   aprobada, CI, guardas y simulador de iOS en verde en el último commit, revisión resuelta y ningún cambio
   sensible). Entonces Claude fusiona con squash and merge y avisa al autor después (ADR-023).
 - Iniciar una fase. Se autoriza aprobando su **carta** (`docs/phases/`); las etapas incluidas en una carta
-  aprobada no necesitan otra autorización. Empezar una fase no autoriza fusionar: la fusión sigue §4.5 de
+  aprobada no necesitan otra autorización. Las fases de la hoja de ruta aprobada (`docs/ROADMAP.md`, ADR-026)
+  no necesitan otra aprobación: Claude redacta su carta dentro de su alcance y la marca aprobada por la hoja. Empezar una fase no autoriza fusionar: la fusión sigue §4.5 de
   `docs/DEV_PROTOCOL.md` o necesita la autorización del autor.
 - Acciones irreversibles: borrar ramas, forzar push, reescribir historia, tocar secretos.
 - Cambiar la firma Android: `signingConfigs`, `applicationId`, la clave, los secretos, `android.yml` o
