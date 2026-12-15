@@ -20,8 +20,9 @@ KIRA es un proyecto de desarrollo **a largo plazo**, por fases (1 a 9). Trabaja 
 - **No repitas ni reabras decisiones aprobadas** sin una justificación técnica nueva y explícita.
 - **No implementes propuestas no autorizadas** (`docs/KIRA_CONTEXT.md` §12 y §13).
 - La especificación funcional original de las **Fases 3 a 9 está pendiente de recuperar**. En su lugar rige la
-  hoja de ruta aprobada [`docs/ROADMAP.md`](docs/ROADMAP.md) (ADR-026): no añadas nada que no esté en ella; si
-  algo falta o es ambiguo, decide dentro de su alcance y anótalo en la carta. Si el documento maestro aparece,
+  hoja de ruta aprobada [`docs/ROADMAP.md`](docs/ROADMAP.md) (ADR-026): no añadas funciones, entidades,
+  dependencias ni módulos que no estén en ella. Dentro de ella solo tomas decisiones de implementación, anotadas
+  en la carta; lo que cambie qué hace la app y no esté en la hoja se pregunta. Si el documento maestro aparece,
   detente y compáralos.
 
 ## Roles

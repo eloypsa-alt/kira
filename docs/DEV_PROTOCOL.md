@@ -38,7 +38,8 @@ usuarios ni cambiar la firma sin que `main-guards` o `signing-fingerprint` lo de
 2. **Aprobación.** El autor aprueba la carta. Eso autoriza a empezar la fase y todas sus etapas, pero **no**
    autoriza ningún cambio sensible (§4.3). Para las fases de la hoja de ruta aprobada (`ROADMAP.md`, ADR-026),
    la aprobación de la hoja hace de aprobación de la carta, siempre que la carta no salga del alcance de la hoja;
-   Claude lo anota en el campo "Carta aprobada" citando la hoja.
+   Claude lo anota en el campo "Carta aprobada" citando la hoja. Cada fase empieza cuando la anterior está
+   fusionada, y la revisión independiente (§7) compara su carta con la hoja y señala lo que se salga.
 3. **Implementar y probar.** Claude crea la rama desde `main`, sube la carta como primer commit y avanza por
    etapas. Compila y ejecuta las pruebas que el entorno permite.
 4. **CI.** Cada etapa termina con `android.yml`, `multiplatform.yml` y `guards.yml` en verde antes de pasar a

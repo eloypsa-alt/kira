@@ -9,7 +9,7 @@
 | Campo | Valor |
 | --- | --- |
 | Plan técnico de origen | <enlace al plan aprobado> |
-| Carta aprobada por el autor | <fecha, o "pendiente"> |
+| Carta aprobada por el autor | <fecha, "pendiente", o "por la hoja de ruta (ADR-026, PR 20, fecha)"> |
 | Rama | `fase-N/<tema>` |
 | PR | <enlace> |
 | Estado | Borrador / En curso / Detenida / Lista para revisar / Fusionada |

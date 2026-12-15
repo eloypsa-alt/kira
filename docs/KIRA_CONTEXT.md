@@ -166,13 +166,13 @@ Robolectric 4.18.1 · JDK 21 en CI.
 | --- | --- | --- |
 | 2A-ter | Interfaz compartida con Compose Multiplatform, módulo `:shared`, app iOS mínima (`iosApp/`) | Implementada en el PR 10; **pendiente de que el autor autorice la fusión** |
 | 2B | Ajustes (control en la interfaz de la preferencia de animaciones, que ya se guarda en DataStore); Academic (semestres y asignaturas: crear, editar, archivar, eliminar, restaurar); Projects (crear, editar, estado, archivar, eliminar, filtrar); Personal e Ideas con sus proyectos; Inicio con actividad reciente real. Pantallas escritas una vez en el módulo común | Pendiente, después de la 2A-ter |
-| 3 | Keep y editor enriquecido (notas y etiquetas) | Pendiente · especificación por recuperar |
-| 4 | Núcleo y gestor documental (archivos, carpetas personalizadas) | Pendiente · especificación por recuperar |
-| 5 | Calendar (eventos) | Pendiente · especificación por recuperar |
-| 6 | Plan e Inbox (tareas) | Pendiente · especificación por recuperar |
-| 7 | Alert y notificaciones | Pendiente · especificación por recuperar |
-| 8 | Focus y Progress | Pendiente · especificación por recuperar |
-| 9 | Animaciones, sonidos, optimización y pruebas; exportación/importación de respaldos (formato ya definido, ADR-014) | Pendiente · especificación por recuperar |
+| 3 | Keep y editor enriquecido (notas y etiquetas) | Pendiente · descrita en `ROADMAP.md` (ADR-026) |
+| 4 | Núcleo y gestor documental (archivos, carpetas personalizadas) | Pendiente · descrita en `ROADMAP.md` (ADR-026) |
+| 5 | Calendar (eventos) | Pendiente · descrita en `ROADMAP.md` (ADR-026) |
+| 6 | Plan e Inbox (tareas) | Pendiente · descrita en `ROADMAP.md` (ADR-026) |
+| 7 | Alert y notificaciones | Pendiente · descrita en `ROADMAP.md` (ADR-026) |
+| 8 | Focus y Progress | Pendiente · descrita en `ROADMAP.md` (ADR-026) |
+| 9 | Animaciones, sonidos, optimización y pruebas; exportación/importación de respaldos (formato ya definido, ADR-014) | Pendiente · descrita en `ROADMAP.md` (ADR-026) |
 
 **Especificación funcional de las Fases 3 a 9: pendiente de recuperar.** La tabla solo recoge el nombre de cada
 fase según el `README.md` y las menciones de los planes (por ejemplo, "notas y etiquetas (Fase 3), archivos
@@ -348,7 +348,7 @@ migraciones, rutas de almacenamiento, protecciones y ADR anteriores), que se mar
 | 3 | Las 11 entidades restantes del modelo de datos (notas, etiquetas, archivos, eventos, tareas…) | Diseño de las fases siguientes |
 | 4 | Revisiones anteriores de Memo | No hay rastro escrito. Las nuevas se registran en [`MEMO_REVIEWS.md`](MEMO_REVIEWS.md) |
 | 5 | Autorización de la fusión del PR 4 | **Resuelto:** el autor confirmó después que autorizó el Squash and merge (§7). No existía constancia escrita previa |
-| 6 | Política de versionado (`versionCode` / `versionName`) | Sigue en 1 / "0.1.0-fase1" |
+| 6 | Política de versionado (`versionCode` / `versionName`) | Sigue en 1 / "0.1.0-fase1"; prevista en la Fase 9 de `ROADMAP.md` |
 | 7 | Canal de distribución de Android (APK directo, Play Store…) e iOS (cuenta Apple Developer Program) | Afecta firma y publicación |
 | 8 | Limpieza de ramas ya fusionadas y de `prueba/room3` | Mantenimiento |
 | 9 | Copias de la clave en el gestor de contraseñas y sin conexión (`SIGNING.md`) | Solo se verificó que existe una copia de seguridad cifrada |
@@ -362,7 +362,7 @@ migraciones, rutas de almacenamiento, protecciones y ADR anteriores), que se mar
 | Fusionar el PR 10 (Fase 2A-ter) | Implementado; espera la autorización del autor | Carta 2A-ter |
 | Identificador definitivo, firma y distribución de la app iOS | `app.kira.ios.dev` es provisional, solo para el simulador | ADR-019 |
 | Menú lateral sin la estrella pequeña junto a "KIRA" ni los separadores amarillos de las secciones (pedido del autor el 11 dic) | Hecho en el 2B-1 (PR 12, fusionado) | Carta 2B |
-| Ideas de diseño del autor: iconos animados con estilo de dibujo 2D (trazo a mano con movimientos leves) y apagar alarmas deslizando con una burbuja que suena | Anotadas como propuesta para la Fase 7 o una fase de diseño posterior; fuera de la 2A-ter | Carta 2A-ter |
+| Ideas de diseño del autor: iconos animados de trazo a mano y apagar alarmas deslizando con una burbuja | Pasan a la hoja de ruta al aprobarla: Fase 7 (burbuja) y Fase 9 (iconos animados) | ROADMAP.md, ADR-026 |
 | Barra SwiftUI nativa con Liquid Glass y paso a Xcode 26 | Aplazada a una fase posterior propia (D2) | Propuesta 2A-ter, D2 |
 | Reglas de copia de seguridad de Android (`backup_rules.xml` y `data_extraction_rules.xml` siguen vacías) | Sin decidir; prevista para la Fase 2 | Revisión del PR 1, deuda 3 |
 | Pruebas instrumentadas en emulador | Prevista "Fase 2 o 9"; `release-check.yml` (PR 10) ya recorre el release en un emulador | Revisión del PR 1, deuda 6; propuesta 2A-ter, D7 |
@@ -376,8 +376,6 @@ migraciones, rutas de almacenamiento, protecciones y ADR anteriores), que se mar
 
 ## 13. Propuestas todavía NO autorizadas (no implementar)
 
-- Iconos animados con estilo de dibujo 2D, como un trazo a mano con movimientos leves, y apagar alarmas o notificaciones deslizando el dedo, con animación y sonido de burbuja (ideas
-  del autor del 11 dic; propuesta para la Fase 7 o una fase de diseño posterior, como efecto propio de KIRA).
 - Barra de pestañas SwiftUI nativa / Liquid Glass / Xcode 26 (ADR-016; aplazada por D2 de la propuesta 2A-ter).
 - Firma, aprovisionamiento, TestFlight o App Store para iOS; pruebas en iPhone físico (propuesta 2A-ter, fuera
   del alcance; ADR-016, requisitos externos).
@@ -408,7 +406,8 @@ migraciones, rutas de almacenamiento, protecciones y ADR anteriores), que se mar
   estable. Desde el 2B-2, Academic, Projects, Personal, Ideas, Inicio y Ajustes guardan y muestran datos reales.
 - **iOS (PR 10):** app mínima que abre la interfaz común en el simulador y 31 pruebas en el simulador. Sin firma ni
   pruebas en un iPhone físico.
-- **Fases 3 a 9:** pendientes; su especificación funcional original está por recuperar.
+- **Fases 3 a 9:** pendientes; descritas en la hoja de ruta `ROADMAP.md` (ADR-026, PR 20), propuesta de Claude
+  porque la especificación original sigue por recuperar.
 
 ---
 
