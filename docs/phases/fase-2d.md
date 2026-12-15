@@ -110,11 +110,23 @@ migración y prueba de que los datos sobreviven (ADR-013).
 | 2026-12-14 | La pestaña elegida de la barra de abajo lleva un halo de luz oliva y un círculo oliva hondo; las demás, sin halo | Petición del autor: la luz leve bajo el botón de la casa de su referencia | Subrayado a mano de la 2C |
 | 2026-12-14 | Idea del autor (lámina de Canva, descartada como diseño): girar entre espacios deslizando el dedo. Se valora en la etapa 3, sin cambiar V3 | El autor pidió quedarse con su referencia principal y tomar solo la idea | Construir la lámina de Canva |
 | 2026-12-14 | Etapa 4: cada espacio tiene su color fijo (Academic crema, Personal mora, Projects oliva, Ideas cereza), compartido por su tarjeta de Inicio y una escultura en la cabecera de su pantalla. Los paneles pasan a las esquinas orgánicas 32/14 y el tono oscuro recibe la misma luz suave arriba que las tarjetas | Coherencia con la referencia; sin textos nuevos ni cambios de datos | Etapa 4 |
+| 2026-12-15 | La escultura acepta por ahora solo tono y forma; la opción de usar una imagen (V4) se aplaza hasta que haga falta | Sin uso todavía; añadirla después no cambia nada de lo hecho | Revisión, hallazgo 5 |
+| 2026-12-15 | Las secciones por llegar (Keep, Calendar, Plan, Núcleo y herramientas) conservan su icono y su panel de la 2C: son herramientas, no espacios, y se rediseñan cuando se construyan (fases 3 a 8) | Evita rehacer pantallas provisionales | Revisión, hallazgo 8 |
+| 2026-12-15 | "Próximo compromiso" y "Tu día" no llevan todavía a Calendar ni a Plan: esas secciones aún no tienen contenido. Se enlazarán cuando lo tengan | Un toque que lleva a una pantalla vacía confunde | Revisión, hallazgo 9 |
 
 ## Revisión independiente
 
 | # | Hallazgo del revisor | Resolución (Corregido / Rechazado / Escalado) | Commit o motivo |
 | --- | --- | --- | --- |
+| 1 | Grave: el texto de la tarjeta oliva de "Tu día" quedaba por debajo de 4,5:1 (3,1 a 4,0) en la parte iluminada | Corregido: oliva de tarjeta más hondo (`#48532A`), texto secundario al 90 % y prueba nueva que mide cada tarjeta en su relleno y en su parte iluminada | este commit |
+| 2 | KIRA_CONTEXT con la paleta amarilla y el estado del PR 14 | Corregido: paleta y contraste de la 2D, ADR-024 y ADR-025 en la tabla, estado de 2C y 2D | este commit |
+| 3 | README con 19 capturas y sin 2C ni 2D | Corregido: 20 capturas y estado de la Fase 2 | este commit |
+| 4 | Texto `home_kicker` sin uso | Corregido: retirado (163 textos) | este commit |
+| 5 | V4 prevé una imagen en la escultura | Aplazado y anotado en las decisiones | este commit |
+| 6 | Faltaba un ADR para las etapas 2 a 4 | Corregido: ADR-025 | este commit |
+| 7 | La escultura de Inicio podía tapar el saludo en pantallas estrechas | Corregido: 112 dp en vez de 150 | este commit |
+| 8 | Secciones por llegar con el estilo de la 2C | Anotado como decisión: se rediseñan cuando se construyan | este commit |
+| 9 | Las tarjetas de agenda y día no llevan a ninguna parte | Anotado como decisión: se enlazan cuando Calendar y Plan tengan contenido | este commit |
 
 ## Incidencias y paradas
 

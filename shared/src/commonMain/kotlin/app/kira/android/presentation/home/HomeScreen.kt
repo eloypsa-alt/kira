@@ -115,7 +115,7 @@ fun HomeScreen(
                 art = {
                     KiraSculpture(
                         KiraSculptureTone.Mora,
-                        Modifier.size(150.dp).offset(x = 28.dp),
+                        Modifier.size(112.dp).offset(x = 24.dp),
                         seed = 0,
                     )
                 },

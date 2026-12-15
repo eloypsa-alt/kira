@@ -405,3 +405,20 @@ Registro breve de decisiones de arquitectura. Cada entrada indica contexto, deci
   referencia se regraban. Se puede deshacer volviendo a los valores anteriores de `Color.kt`. Alternativas
   descartadas: usar los tonos de la referencia tal cual para el texto (oliva 3,9:1 y cereza 2,2:1 no se leen bien)
   y conservar el amarillo como acento (el autor eligió retirarlo).
+## ADR-025 · Dirección visual "Organic Editorial Experience": piezas, Inicio y color por espacio
+
+- **Contexto:** el ADR-024 fijó la paleta y el fondo de la Fase 2D. Las etapas 2 a 4 añadieron piezas y una
+  estructura de Inicio que también son decisiones de diseño duraderas.
+- **Decisión:**
+  - Piezas propias en `core/designsystem`: tarjeta orgánica (radios 32/14 y luz suave arriba), cabecera
+    editorial, tarjetas de espacio, agenda y resumen del día, y escultura dibujada en código (V4), siempre
+    quieta. `KiraPanel` adopta los mismos radios.
+  - Inicio vuelve a mostrar "Tus espacios" como cuatro tarjetas de color (V3, sustituye a D2 de la 2C).
+  - Cada espacio tiene un color fijo, el mismo en su tarjeta de Inicio y en la escultura de la cabecera de su
+    pantalla: Academic crema, Personal mora, Projects oliva, Ideas cereza.
+  - La barra inferior flota y marca la pestaña elegida con un círculo oliva y una luz suave detrás.
+  - Las tarjetas oliva usan un oliva más hondo (`#48532A`) y el texto secundario de las tarjetas va al 90 %,
+    para que todo texto cumpla 4,5:1 también en la parte iluminada (`KiraContrastTest`).
+- **Consecuencias:** solo cambia la apariencia; no hay cambios de datos, de almacenamiento ni de firma. Se
+  deshace volviendo a las piezas anteriores. Alternativas descartadas: esculturas como imágenes (más peso y
+  sin adaptarse al color) y esculturas animadas (rompen la espera de las pruebas y distraen).

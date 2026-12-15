@@ -48,10 +48,15 @@ fun KiraCardTone.fill(): Color = when (this) {
 fun KiraCardTone.content(): Color =
     if (this == KiraCardTone.Crema) KiraTheme.colors.onSurfaceCrema else KiraTheme.colors.onBackground
 
-/** Secondary text on this tone, still above 4.5:1. */
+/** Secondary text on this tone: 90 % keeps 4.5:1 on the fill and on its lit top (KiraContrastTest). */
 @Composable
 @ReadOnlyComposable
-fun KiraCardTone.contentMuted(): Color = content().copy(alpha = 0.78f)
+fun KiraCardTone.contentMuted(): Color = content().copy(alpha = CARD_MUTED_ALPHA)
+
+internal const val CARD_MUTED_ALPHA = 0.9f
+
+/** Lit top of an organic card's gradient; the contrast test checks text against it too. */
+internal fun cardTopLight(fill: Color, crema: Boolean): Color = lerp(fill, Color.White, if (crema) 0.18f else 0.07f)
 
 private val OrganicShape = RoundedCornerShape(topStart = 32.dp, topEnd = 14.dp, bottomEnd = 32.dp, bottomStart = 14.dp)
 private val OrganicShapeMirrored = RoundedCornerShape(topStart = 14.dp, topEnd = 32.dp, bottomEnd = 14.dp, bottomStart = 32.dp)
@@ -71,7 +76,7 @@ fun KiraOrganicCard(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val fill = tone.fill()
-    val top = lerp(fill, Color.White, if (tone == KiraCardTone.Crema) 0.18f else 0.07f)
+    val top = cardTopLight(fill, tone == KiraCardTone.Crema)
     val shape = if (mirrored) OrganicShapeMirrored else OrganicShape
     var m = modifier.clip(shape).background(Brush.verticalGradient(listOf(top, fill)))
     if (onClick != null) m = m.clickable(onClickLabel = onClickLabel, role = Role.Button, onClick = onClick)

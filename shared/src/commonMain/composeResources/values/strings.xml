@@ -36,7 +36,6 @@
     <string name="greeting_morning">Buenos días.</string>
     <string name="greeting_afternoon">Buenas tardes.</string>
     <string name="greeting_night">Buenas noches.</string>
-    <string name="home_kicker">Something new?</string>
     <string name="home_next_title">Próximo compromiso</string>
     <string name="home_next_empty_title">Sin compromisos guardados</string>
     <string name="home_next_empty_body">Cuando registres eventos en Calendar, aquí verás el siguiente con su cuenta regresiva.</string>

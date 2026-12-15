@@ -3,6 +3,8 @@ package app.kira.core.designsystem
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
+import app.kira.core.designsystem.component.CARD_MUTED_ALPHA
+import app.kira.core.designsystem.component.cardTopLight
 import app.kira.core.designsystem.theme.BACKDROP_MORA_ALPHA
 import app.kira.core.designsystem.theme.KiraDarkColors
 import app.kira.core.designsystem.theme.KiraPalette
@@ -38,6 +40,28 @@ class KiraContrastTest {
             add("crema/surfaceOliva" to (c.onBackground to c.surfaceOliva))
             add("crema/surfaceCereza" to (c.onBackground to c.surfaceCereza))
             add("onSurfaceCrema" to (c.onSurfaceCrema to c.surfaceCrema))
+        }
+        assertAll(pairs, minimum = 4.5)
+    }
+
+    /** Main and secondary text of every organic card, on its flat fill and on its lit top. */
+    @Test
+    fun organicCardTextMeetsAa() {
+        val cards = listOf(
+            Triple("surface", c.surface, c.onBackground),
+            Triple("mora", c.surfaceMora, c.onBackground),
+            Triple("oliva", c.surfaceOliva, c.onBackground),
+            Triple("cereza", c.surfaceCereza, c.onBackground),
+            Triple("crema", c.surfaceCrema, c.onSurfaceCrema),
+        )
+        val pairs = buildList {
+            for ((name, fill, text) in cards) {
+                val top = cardTopLight(fill, crema = fill == c.surfaceCrema)
+                for ((where, ground) in listOf("fill" to fill, "top" to top)) {
+                    add("$name/$where" to (text to ground))
+                    add("$name/$where/muted" to (text.copy(alpha = CARD_MUTED_ALPHA).compositeOver(ground) to ground))
+                }
+            }
         }
         assertAll(pairs, minimum = 4.5)
     }

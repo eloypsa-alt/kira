@@ -17,6 +17,8 @@ object KiraPalette {
 
     /** Olive under crema text: 4.7:1. */
     val OlivaHonda = Color(0xFF5F6D38)
+    /** Deeper olive for large card fills, so crema text keeps 4.5:1 also on the lit top of the card. */
+    val OlivaTarjeta = Color(0xFF48532A)
 
     /** Olive for text and strokes on the dark background and surfaces: above 6.7:1. */
     val OlivaClara = Color(0xFFA3B068)
@@ -76,7 +78,7 @@ val KiraDarkColors = KiraColors(
     accentDeep = KiraPalette.CerezaClara,
     accentSoft = KiraPalette.MoraClara,
     surfaceMora = KiraPalette.Mora,
-    surfaceOliva = KiraPalette.OlivaHonda,
+    surfaceOliva = KiraPalette.OlivaTarjeta,
     surfaceCereza = KiraPalette.Cereza,
     surfaceCrema = KiraPalette.Crema,
     onSurfaceCrema = KiraPalette.Oscuro,
