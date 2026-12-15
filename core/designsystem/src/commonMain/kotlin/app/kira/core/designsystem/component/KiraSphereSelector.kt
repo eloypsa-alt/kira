@@ -13,6 +13,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,6 +34,7 @@ import app.kira.core.designsystem.illustration.KiraSculptureTone
 import app.kira.core.designsystem.theme.KiraTheme
 import kotlin.math.abs
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 /** One choice of [KiraSphereSelector]: its name (read by screen readers) and its ceramic tone. */
 @Immutable
@@ -39,8 +43,9 @@ data class KiraSphereItem(val label: String, val tone: KiraSculptureTone, val se
 /**
  * The author's "pelotitas de elección" (Phase 2D, decision V6): ceramic spheres on a diagonal.
  * The sphere in front is the chosen one; the previous waits above on the start side and the next
- * below on the end side. Swiping along the diagonal turns them; tapping a side sphere brings it to
- * the front, so the gesture is never the only way; tapping the front sphere opens it.
+ * below on the end side. The spheres turn like a wheel: after the last comes the first again.
+ * Swiping along the diagonal turns them; tapping a side sphere brings it to the front, so the
+ * gesture is never the only way; tapping the front sphere opens it.
  * With animations off the spheres change place without turning.
  */
 @Composable
@@ -56,7 +61,13 @@ fun KiraSphereSelector(
 ) {
     if (items.isEmpty()) return
     val motion = KiraTheme.motion
-    val position by animateFloatAsState(selectedIndex.toFloat(), motion.standard(420), label = "spheres")
+    val count = items.size
+    // A continuous "turn" so that going from the last sphere to the first keeps turning forwards.
+    var turn by remember { mutableFloatStateOf(selectedIndex.toFloat()) }
+    if (wrap(turn.roundToInt(), count) != selectedIndex) {
+        turn = turn.roundToInt() + circularDelta(wrap(turn.roundToInt(), count).toFloat(), selectedIndex, count)
+    }
+    val position by animateFloatAsState(turn, motion.standard(420), label = "spheres")
     val current by rememberUpdatedState(selectedIndex)
     val select by rememberUpdatedState(onSelect)
     val threshold = with(LocalDensity.current) { 48.dp.toPx() }
@@ -76,8 +87,7 @@ fun KiraSphereSelector(
                             total > threshold -> -1
                             else -> 0
                         }
-                        val target = (current + step).coerceIn(0, items.lastIndex)
-                        if (target != current) select(target)
+                        if (step != 0) select(wrap(current + step, items.size))
                     },
                 ) { change, drag ->
                     change.consume()
@@ -89,11 +99,11 @@ fun KiraSphereSelector(
         val stepY = height * 0.30f
         // Farthest first, so the front sphere is drawn (and hit) on top.
         val visible = items.indices
-            .filter { abs(it - position) < 1.6f }
-            .sortedByDescending { abs(it - position) }
-        for (index in visible) {
+            .map { it to circularDelta(position, it, count) }
+            .filter { (_, rel) -> abs(rel) < 1.6f }
+            .sortedByDescending { (_, rel) -> abs(rel) }
+        for ((index, rel) in visible) {
             val item = items[index]
-            val rel = index - position
             val depth = min(abs(rel), 1f)
             val scale = 1f - 0.42f * depth
             val isFront = index == selectedIndex
@@ -121,4 +131,17 @@ fun KiraSphereSelector(
             }
         }
     }
+}
+
+private fun wrap(index: Int, count: Int): Int = ((index % count) + count) % count
+
+/**
+ * Signed distance to turn from [from] to [to] the short way round a wheel of [count] spheres:
+ * positive means [to] lies ahead. Used both to animate the turn and to place each sphere.
+ */
+internal fun circularDelta(from: Float, to: Int, count: Int): Float {
+    var d = (to - from) % count
+    if (d > count / 2f) d -= count
+    if (d <= -count / 2f) d += count
+    return d
 }

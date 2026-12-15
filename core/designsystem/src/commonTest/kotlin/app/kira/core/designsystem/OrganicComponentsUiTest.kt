@@ -72,6 +72,7 @@ class OrganicComponentsUiTest : UiTest() {
                         KiraSphereItem("Academic", KiraSculptureTone.Crema),
                         KiraSphereItem("Personal", KiraSculptureTone.Mora),
                         KiraSphereItem("Projects", KiraSculptureTone.Oliva),
+                        KiraSphereItem("Ideas", KiraSculptureTone.Cereza),
                     ),
                     selectedIndex = chosen,
                     onSelect = { chosen = it },
@@ -81,8 +82,12 @@ class OrganicComponentsUiTest : UiTest() {
             }
         }
         onNodeWithContentDescription("Academic").assertIsSelected()
-        // Only the front sphere and its neighbours are on screen.
+        // Only the front sphere and its neighbours are on screen; the wheel turns, so the last is above the first.
         onAllNodesWithContentDescription("Projects").assertCountEquals(0)
+        onNodeWithContentDescription("Ideas").assertIsNotSelected().performClick()
+        assertEquals(3, chosen)
+        onNodeWithContentDescription("Academic").performClick()
+        assertEquals(0, chosen)
         onNodeWithContentDescription("Personal").assertIsNotSelected().performClick()
         assertEquals(1, chosen)
         assertEquals(-1, opened)
