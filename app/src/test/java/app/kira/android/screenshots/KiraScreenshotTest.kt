@@ -12,6 +12,8 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.onNodeWithTag
+import app.kira.android.presentation.home.HomeTestTags
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.kira.android.di.LocalAppContainer
@@ -228,6 +230,14 @@ class KiraScreenshotTest {
         compose.waitUntil(timeoutMillis = 5_000) { compose.onAllNodesWithText("Cálculo I").fetchSemanticsNodes().isNotEmpty() }
         // Scroll to the node instead of swiping: a swipe's fling did not always stop at the same place.
         compose.onNodeWithText("Cálculo I").performScrollTo()
+        capture()
+    }
+
+    @Test
+    fun inicioSpheres() {
+        showApp()
+        // The author's sphere selector (decision V6), with its group title, spheres, name and description.
+        compose.onNodeWithTag(HomeTestTags.Spheres).performScrollTo()
         capture()
     }
 

@@ -80,7 +80,7 @@ Cada push y cada pull request se compila en GitHub Actions:
 - `release-check.yml`: release con R8 sin secretos, línea base de dependencias, Manrope y los 163 textos
   dentro del APK y recorrido en un emulador Android.
 
-Las 20 capturas de referencia de Android (`app/screenshots/`, Roborazzi) se comparan píxel a píxel en
+Las 21 capturas de referencia de Android (`app/screenshots/`, Roborazzi) se comparan píxel a píxel en
 `android.yml` (`roborazzi.test.verify=true` en `gradle.properties`). Se graban en la imagen Ubuntu de la
 CI con `screenshots.yml`, que se lanza a mano (modo `record` o `compare`), así que en otro equipo pueden salir
 pequeñas diferencias de dibujo; la referencia es la CI.
