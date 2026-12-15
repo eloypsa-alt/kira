@@ -133,6 +133,7 @@ migración y prueba de que los datos sobreviven (ADR-013).
 | Fecha | Qué pasó | Evidencia | Decisión del autor |
 | --- | --- | --- | --- |
 | 2026-12-14 | El Inicio nuevo ya no tiene el texto "SOMETHING NEW?" que usaban como marca dos pruebas y `walk_app.py`; además "Academic" aparece ahora en Inicio y en el menú. Corregido: la marca es "PRÓXIMO COMPROMISO" y el recorrido abre Academic desde su tarjeta de Inicio, con el menú cerrado | Runs de `71c3183` y `444c703` (Release check y Android CI) | — |
+| 2026-12-15 | En el simulador de iPhone falló `spaceAndAgendaCardsAreSingleButtons`: la tarjeta de espacio a todo el ancho era más alta que la ventana de prueba y la de agenda quedaba fuera, sin recibir el toque. En Android pasaba. Se corrige la prueba (tarjeta de 160 dp, como en la cuadrícula); la app no cambia | Run 49430262983 | No necesaria: es la prueba, no la app |
 
 ## Cierre
 

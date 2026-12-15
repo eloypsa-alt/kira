@@ -2,6 +2,7 @@ package app.kira.core.designsystem
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -41,7 +42,11 @@ class OrganicComponentsUiTest : UiTest() {
         setContent {
             KiraTheme(motion = KiraMotion(enabled = false)) {
                 Column {
-                    KiraSpaceCard("Academic", KiraGlyph.Academic, KiraCardTone.Oliva, onClick = { opened = "space" })
+                    // A narrow card, as in the 2x2 grid: full width it is taller than the iPhone test window.
+                    KiraSpaceCard(
+                        "Academic", KiraGlyph.Academic, KiraCardTone.Oliva,
+                        onClick = { opened = "space" }, modifier = Modifier.width(160.dp),
+                    )
                     KiraAgendaCard("Próximo", "Clase de Diseño", "10:00", onClick = { opened = "agenda" })
                 }
             }
