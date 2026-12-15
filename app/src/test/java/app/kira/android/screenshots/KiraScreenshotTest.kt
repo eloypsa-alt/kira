@@ -8,13 +8,10 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipeUp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.kira.android.di.LocalAppContainer
@@ -228,8 +225,9 @@ class KiraScreenshotTest {
     @Test
     fun inicioRecentActivity() {
         showApp(::seedStudies)
-        compose.onNodeWithTag(KiraTestTags.Home).performTouchInput { repeat(4) { swipeUp() } }
         compose.waitUntil(timeoutMillis = 5_000) { compose.onAllNodesWithText("Cálculo I").fetchSemanticsNodes().isNotEmpty() }
+        // Scroll to the node instead of swiping: a swipe's fling did not always stop at the same place.
+        compose.onNodeWithText("Cálculo I").performScrollTo()
         capture()
     }
 

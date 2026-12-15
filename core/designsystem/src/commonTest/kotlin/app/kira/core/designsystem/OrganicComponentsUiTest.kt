@@ -15,6 +15,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
@@ -23,6 +25,8 @@ import app.kira.core.designsystem.component.KiraBottomBar
 import app.kira.core.designsystem.component.KiraCardTone
 import app.kira.core.designsystem.component.KiraEditorialHeader
 import app.kira.core.designsystem.component.KiraSpaceCard
+import app.kira.core.designsystem.component.KiraSphereItem
+import app.kira.core.designsystem.component.KiraSphereSelector
 import app.kira.core.designsystem.component.KiraTabItem
 import app.kira.core.designsystem.illustration.KiraGlyph
 import app.kira.core.designsystem.illustration.KiraSculpture
@@ -55,6 +59,36 @@ class OrganicComponentsUiTest : UiTest() {
         assertEquals("space", opened)
         onNodeWithText("Clase de Diseño").performClick()
         assertEquals("agenda", opened)
+    }
+
+    @Test
+    fun sphereSelectorBringsSideSpheresForwardAndOpensTheFrontOne() = runComposeUiTest {
+        var chosen by mutableStateOf(0)
+        var opened = -1
+        setContent {
+            KiraTheme(motion = KiraMotion(enabled = false)) {
+                KiraSphereSelector(
+                    items = listOf(
+                        KiraSphereItem("Academic", KiraSculptureTone.Crema),
+                        KiraSphereItem("Personal", KiraSculptureTone.Mora),
+                        KiraSphereItem("Projects", KiraSculptureTone.Oliva),
+                    ),
+                    selectedIndex = chosen,
+                    onSelect = { chosen = it },
+                    onOpen = { opened = it },
+                    openLabel = "Abrir",
+                )
+            }
+        }
+        onNodeWithContentDescription("Academic").assertIsSelected()
+        // Only the front sphere and its neighbours are on screen.
+        onAllNodesWithContentDescription("Projects").assertCountEquals(0)
+        onNodeWithContentDescription("Personal").assertIsNotSelected().performClick()
+        assertEquals(1, chosen)
+        assertEquals(-1, opened)
+        onNodeWithContentDescription("Personal").assertIsSelected().performClick()
+        assertEquals(1, opened)
+        onNodeWithContentDescription("Projects").assertIsDisplayed()
     }
 
     @Test

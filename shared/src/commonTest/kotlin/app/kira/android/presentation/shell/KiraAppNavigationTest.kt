@@ -14,6 +14,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.hasContentDescription
+import app.kira.android.presentation.home.HomeTestTags
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
 import app.kira.android.UiTest
@@ -108,11 +110,14 @@ class KiraAppNavigationTest : UiTest() {
     }
 
     @Test
-    fun inicioSpaceCardOpensItsWorkspace() = runComposeUiTest {
+    fun inicioSpheresBringASideSphereForwardAndOpenIt() = runComposeUiTest {
         showApp()
-        inside(KiraTestTags.Home, "Tus espacios").performScrollTo().assertIsDisplayed()
-        inside(KiraTestTags.Home, "Ideas").performScrollTo().performClick()
-        onNodeWithText("IDEAS").assertIsDisplayed()
+        val spheres = hasAnyAncestor(hasTestTag(HomeTestTags.Spheres))
+        onNode(hasContentDescription("Academic") and spheres).performScrollTo()
+        // A side sphere comes to the front first; only the front sphere opens.
+        onNode(hasContentDescription("Personal") and spheres).performClick()
+        onNode(hasContentDescription("Personal") and spheres).assertIsSelected().performClick()
+        onNodeWithText("VIDA COTIDIANA").assertIsDisplayed()
     }
 
     private fun ComposeUiTest.tab(label: String) = inside(KiraTestTags.BottomBar, label)

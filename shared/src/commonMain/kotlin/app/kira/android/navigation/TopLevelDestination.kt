@@ -69,3 +69,12 @@ val WorkspaceKind.sculptureTone: KiraSculptureTone
         WorkspaceKind.Projects -> KiraSculptureTone.Oliva
         WorkspaceKind.Ideas -> KiraSculptureTone.Cereza
     }
+
+/** Ceramic tone of each tool in Inicio's sphere selector (decision V6). */
+val ToolKind.sculptureTone: KiraSculptureTone
+    get() = when (this) {
+        ToolKind.Inbox -> KiraSculptureTone.Oliva
+        ToolKind.Alert -> KiraSculptureTone.Cereza
+        ToolKind.Focus -> KiraSculptureTone.Mora
+        ToolKind.Progress -> KiraSculptureTone.Crema
+    }

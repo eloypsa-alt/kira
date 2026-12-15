@@ -12,7 +12,7 @@
 | Carta aprobada por el autor | 14 de diciembre de 2026, 22:58 UTC (tarjeta de decisión en el hilo del proyecto) |
 | Rama | `fase-2/2d-1-direccion-visual` (PR 2D-1, etapas 1 a 4, fusionado); `fase-2/2d-2-esferas` (PR 2D-2, etapa 5); después `fase-2/2d-3-perfil-ajustes` (PR 2D-3, etapa 6) |
 | PR | 2D-1: [#17](https://github.com/eloypsa-alt/kira/pull/17) (fusionado, 445fceb) · 2D-2: este PR · 2D-3: pendiente |
-| Estado | En curso (2D-2, pendiente de aprobar la ampliación V6) |
+| Estado | En curso (2D-2). Ampliación V6 aprobada el 15 de diciembre de 2026, 02:14 UTC (tarjeta de decisión) |
 
 ## Origen
 
