@@ -10,9 +10,9 @@
 | --- | --- |
 | Plan técnico de origen | "KIRA: plan de la nueva dirección visual": V1 a V5 aprobadas tal como están el 14 de diciembre de 2026, 22:22 UTC (tarjeta de decisión) |
 | Carta aprobada por el autor | 14 de diciembre de 2026, 22:58 UTC (tarjeta de decisión en el hilo del proyecto) |
-| Rama | `fase-2/2d-1-direccion-visual` (PR 2D-1, etapas 1 a 4); después `fase-2/2d-2-perfil-ajustes` (PR 2D-2, etapa 5), desde `main` una vez fusionado el 2D-1 |
-| PR | 2D-1: [#17](https://github.com/eloypsa-alt/kira/pull/17) · 2D-2: pendiente |
-| Estado | En curso (2D-1) |
+| Rama | `fase-2/2d-1-direccion-visual` (PR 2D-1, etapas 1 a 4, fusionado); `fase-2/2d-2-esferas` (PR 2D-2, etapa 5); después `fase-2/2d-3-perfil-ajustes` (PR 2D-3, etapa 6) |
+| PR | 2D-1: [#17](https://github.com/eloypsa-alt/kira/pull/17) (fusionado, 445fceb) · 2D-2: este PR · 2D-3: pendiente |
+| Estado | En curso (2D-2, pendiente de aprobar la ampliación V6) |
 
 ## Origen
 
@@ -35,6 +35,12 @@ la etapa 5 de esta carta, para construirla directamente con el estilo nuevo.
 4. **V4:** las esculturas se dibujan en código (formas orgánicas con degradados de luz y sombra), sin imágenes ni
    recursos de terceros. La pieza acepta también una imagen, para el futuro.
 5. **V5:** orden: paleta y fondo → piezas nuevas → Inicio → resto de pantallas → Perfil y Ajustes.
+6. **V6 (14 dic, 23:13, ampliación de la carta):** el prototipo del autor (lámina 3 de Canva, "pelotitas de
+   elección") sustituye en Inicio las 4 tarjetas de "Tus espacios" (cambia V3). Es un selector de esferas en
+   diagonal que se gira deslizando el dedo: la esfera del frente es la elegida. Recorre primero los 4 espacios y
+   después las 4 herramientas (Inbox, Alert, Focus, Progress). El título de arriba dice "Espacios" o
+   "Herramientas" según el grupo, y abajo aparecen el nombre y la descripción de la opción del frente. Tocar la
+   esfera del frente, o su nombre, abre esa opción. El menú lateral no cambia.
 
 Se mantienen: Manrope y sus tamaños, las 5 pestañas y el menú lateral, el movimiento de la 2C y la opción de
 apagarlo, y todo lo que guarda cada pantalla. El saludo usa el nombre del Perfil; sin nombre, dice "Hola.".
@@ -47,7 +53,10 @@ apagarlo, y todo lo que guarda cada pantalla. El saludo usa el nombre del Perfil
   (portada editorial, escultura, tarjeta orgánica, tarjeta de agenda, tarjeta de resumen del día, tarjeta de
   espacio, barra de navegación orgánica); Inicio con la composición del plan; Academic, Projects, Personal,
   Ideas, secciones por llegar y menú lateral con el estilo nuevo.
-- 2D-2 (etapa 5): Perfil (D4 de la carta 2C) y Ajustes con cuatro secciones (D6), con el estilo nuevo y el
+- 2D-2 (etapa 5): selector de esferas de V6 en Inicio, con esferas de cerámica dibujadas en código (V4), gesto de
+  deslizar, alternativa sin gesto (tocar una esfera lateral la trae al frente) y lectura completa con TalkBack y
+  VoiceOver (cada esfera es un botón con su nombre).
+- 2D-3 (etapa 6): Perfil (D4 de la carta 2C) y Ajustes con cuatro secciones (D6), con el estilo nuevo y el
   prototipo de Ajustes del autor cuando lo envíe; la foto pequeña y el nombre en Inicio.
 - ADR nuevo con la dirección visual, `README.md` y `docs/KIRA_CONTEXT.md` al día.
 
@@ -61,7 +70,7 @@ apagarlo, y todo lo que guarda cada pantalla. El saludo usa el nombre del Perfil
 **Archivos y módulos permitidos:**
 
 - `core/designsystem/`, `shared/`, `app/` (pruebas y capturas de Android), `iosApp/` si hace falta.
-- `core/domain/` y `core/data/` solo en el 2D-2, para el perfil: claves nuevas dentro de `kira_preferences` y la
+- `core/domain/` y `core/data/` solo en el 2D-3, para el perfil: claves nuevas dentro de `kira_preferences` y la
   foto (ver autorización 2). Sin tocar Room.
 - `.github/scripts/walk_app.py` y `.github/scripts/apk_strings.json`.
 - `docs/` (ADR nuevos al final de `DECISIONS.md`, esta carta, la carta 2C, `KIRA_CONTEXT.md`) y `README.md`.
@@ -80,7 +89,8 @@ apagarlo, y todo lo que guarda cada pantalla. El saludo usa el nombre del Perfil
 | 2 | Piezas nuevas (2D-1) | Las 7 piezas en el catálogo de diseño, con pruebas comunes (Android e iPhone); la escultura queda quieta con las animaciones apagadas | 71c3183, 681813d | Linux 86 (domain 9, data 13, designsystem 14, shared 29, app 21) / iOS 58 (domain 9, data 7, designsystem 14, shared 28), recuentos finales del PR en dfdd353 | Android 49433170380, iOS 49433186349 |
 | 3 | Inicio (2D-1) | Portada, Próximo compromiso, Tu día, Tus espacios, Actividad reciente y barra orgánica; sin datos ficticios; pruebas de Inicio y de navegación; capturas revisadas por el autor y `KIRA-apk` en su teléfono | 8f5d609, 59ba77f, 7975837 | Linux 86 (domain 9, data 13, designsystem 14, shared 29, app 21) / iOS 58 (domain 9, data 7, designsystem 14, shared 28), recuentos finales del PR en dfdd353 | Android 49433170380, iOS 49433186349 |
 | 4 | Resto de pantallas (2D-1) | Academic, Projects, Personal, Ideas, secciones por llegar, menú lateral y diálogos con el estilo nuevo; capturas revisadas | 3d0ea15, 5ebde6a, c55df60 | Linux 86 (domain 9, data 13, designsystem 14, shared 29, app 21) / iOS 58 (domain 9, data 7, designsystem 14, shared 28), recuentos finales del PR en dfdd353 | Android 49433170380, iOS 49433186349 |
-| 5 | Perfil y Ajustes (2D-2) | Criterio de la etapa 4 de la carta 2C, con el estilo nuevo; el saludo de Inicio usa el nombre guardado; prueba de actualización en el teléfono del autor | | | |
+| 5 | Selector de esferas (2D-2) | En Inicio, en lugar de las 4 tarjetas: 8 opciones (4 espacios y 4 herramientas); deslizar gira y cambia el título del grupo y el nombre y la descripción de abajo; tocar la esfera del frente abre la opción; tocar una lateral la trae al frente; con las animaciones apagadas cambia sin giro; pruebas comunes (Android e iPhone) y de navegación; capturas revisadas por el autor y `KIRA-apk` en su teléfono | | | |
+| 6 | Perfil y Ajustes (2D-3) | Criterio de la etapa 4 de la carta 2C, con el estilo nuevo; el saludo de Inicio usa el nombre guardado; prueba de actualización en el teléfono del autor | | | |
 
 Los recuentos se copian de la CI, nunca de una ejecución local. Las pruebas del simulador de iOS se lanzan a mano
 (ADR-020) antes de marcar cada PR como listo. Las etapas 1 a 4 van en el mismo PR (17), así que comparten los recuentos finales. Cada PR pasa la revisión independiente y necesita la autorización de
@@ -94,8 +104,8 @@ Claude los pide al llegar a la etapa, con una tarjeta de decisión. El autor la 
 
 | Cambio exacto | Categoría (firma, secretos, esquema, migración, rutas, protecciones, ADR anterior) | Etapa | Concedida (fecha) |
 | --- | --- | --- | --- |
-| 1. `.github/workflows/multiplatform.yml`: ajustar los recuentos esperados de `KIRA_EXPECTED_IOS_TESTS` con las pruebas nuevas o retiradas de cada PR | Protecciones | 1 a 5 | |
-| 2. Un archivo de almacenamiento nuevo para la foto de perfil (`profile_photo.jpg`, en la misma carpeta privada que `kira.db`), declarado en `KiraDataLayer.android.kt` y `KiraDataLayer.ios.kt`. No cambia ni mueve los archivos existentes (trasladada desde la carta 2C) | Rutas | 5 | |
+| 1. `.github/workflows/multiplatform.yml`: ajustar los recuentos esperados de `KIRA_EXPECTED_IOS_TESTS` con las pruebas nuevas o retiradas de cada PR | Protecciones | 1 a 6 | |
+| 2. Un archivo de almacenamiento nuevo para la foto de perfil (`profile_photo.jpg`, en la misma carpeta privada que `kira.db`), declarado en `KiraDataLayer.android.kt` y `KiraDataLayer.ios.kt`. No cambia ni mueve los archivos existentes (trasladada desde la carta 2C) | Rutas | 6 | |
 
 Si una etapa necesitara cambiar el esquema de datos, me detengo y lo consulto antes: versión nueva exportada,
 migración y prueba de que los datos sobreviven (ADR-013).
