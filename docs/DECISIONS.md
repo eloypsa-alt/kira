@@ -422,3 +422,17 @@ Registro breve de decisiones de arquitectura. Cada entrada indica contexto, deci
 - **Consecuencias:** solo cambia la apariencia; no hay cambios de datos, de almacenamiento ni de firma. Se
   deshace volviendo a las piezas anteriores. Alternativas descartadas: esculturas como imágenes (más peso y
   sin adaptarse al color) y esculturas animadas (rompen la espera de las pruebas y distraen).
+
+## ADR-027 · Selector de esferas en Inicio (V6)
+
+- **Contexto:** el 14 de diciembre de 2026 el autor mostró su prototipo de "pelotitas de elección" y eligió en
+  una tarjeta que sustituya en Inicio las 4 tarjetas de "Tus espacios" (V3 y parte de ADR-025).
+- **Decisión:** `KiraSphereSelector` en `core/designsystem`: esferas de cerámica en diagonal que giran como una
+  rueda (después de la última vuelve la primera). Solo el deslizamiento horizontal la gira, para que el vertical
+  siga desplazando la pantalla. Tocar una esfera lateral la trae al frente; tocar la del frente, o su nombre, la
+  abre. Cada esfera es un botón con su nombre, la del frente dice su posición ("1 de 8") y el nombre y la
+  descripción se anuncian al cambiar. Inicio recorre los 4 espacios y las 4 herramientas; el título dice
+  "Espacios" o "Herramientas". El menú lateral no cambia.
+- **Consecuencias:** solo cambia la apariencia y la navegación de Inicio; no hay datos nuevos. Se deshace
+  volviendo a las tarjetas de ADR-025. Alternativas descartadas: una rueda que se detiene en los extremos (deja
+  huecos arriba o abajo) y el arrastre en diagonal (bloqueaba el desplazamiento de la pantalla).

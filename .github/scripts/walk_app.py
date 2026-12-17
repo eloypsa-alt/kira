@@ -125,14 +125,14 @@ def tap(text=None, desc=None, lowest=False, timeout=15):
     time.sleep(1.5)
 
 
-def scroll_until(text, tries=8):
+def scroll_until(text=None, desc=None, tries=8):
     for _ in range(tries):
-        if find(text=text):
+        if find(text=text, desc=desc):
             return
         dismiss_system_dialog()
         adb("shell", "input", "swipe", "540", "1700", "540", "700", "300")
         time.sleep(1)
-    raise SystemExit(f"ERROR  No apareció {text!r} al desplazar")
+    raise SystemExit(f"ERROR  No apareció {text or desc!r} al desplazar")
 
 
 def screencap():
@@ -191,9 +191,9 @@ def main():
     wait_for(home)
     # A workspace from its card on Inicio (Phase 2D, decision V3). With the menu closed, "Academic"
     # is only on Inicio.
-    # The space cards sit below the "Tus espacios" title: scroll until the card itself is on screen.
-    scroll_until("Academic")
-    tap(text="Academic")
+    # Inicio's sphere selector (decision V6): the front sphere is Academic; tapping it opens the space.
+    scroll_until(desc="Academic")
+    tap(desc="Academic")
     wait_for("ESTUDIO")
     shot(out, "07_academic")
     tap(desc="Volver")

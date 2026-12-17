@@ -1,17 +1,28 @@
 package app.kira.android.presentation.home
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.testTag
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import app.kira.android.navigation.ToolKind
+import app.kira.android.navigation.sculptureTone
+import app.kira.android.presentation.section.SectionCatalog
+import app.kira.core.designsystem.component.KiraHeadline
+import app.kira.core.designsystem.component.KiraSphereItem
+import app.kira.core.designsystem.component.KiraSphereSelector
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import app.kira.android.navigation.WorkspaceKind
-import app.kira.android.navigation.cardTone
 import app.kira.android.navigation.glyph
 import app.kira.android.navigation.labelRes
 import app.kira.core.designsystem.component.KiraAgendaCard
 import app.kira.core.designsystem.component.KiraCardTone
 import app.kira.core.designsystem.component.KiraEditorialHeader
 import app.kira.core.designsystem.component.KiraOrganicCard
-import app.kira.core.designsystem.component.KiraSpaceCard
 import app.kira.core.designsystem.component.content
 import app.kira.core.designsystem.component.contentMuted
 import app.kira.core.designsystem.illustration.KiraSculpture
@@ -65,6 +76,7 @@ fun HomeRoute(
     onOpenRecent: (RecentTarget) -> Unit,
     onOpenWorkspace: (WorkspaceKind) -> Unit,
     modifier: Modifier = Modifier,
+    onOpenTool: (ToolKind) -> Unit = {},
 ) {
     val container = LocalAppContainer.current
     val viewModel: HomeViewModel = viewModel(factory = HomeViewModel.factory(container))
@@ -78,7 +90,7 @@ fun HomeRoute(
             onOpenRecent(it)
         }
     }
-    HomeScreen(state, modifier, recent, recentViewModel::onOpen, onOpenWorkspace)
+    HomeScreen(state, modifier, recent, recentViewModel::onOpen, onOpenWorkspace, onOpenTool)
 }
 
 private val RecentItemType.labelRes: StringResource
@@ -95,6 +107,7 @@ fun HomeScreen(
     recent: RecentUiState = RecentUiState(loaded = true),
     onOpenRecentItem: (RecentItem) -> Unit = {},
     onOpenWorkspace: (WorkspaceKind) -> Unit = {},
+    onOpenTool: (ToolKind) -> Unit = {},
 ) {
     val now = state.now
     val spacing = KiraTheme.spacing
@@ -168,26 +181,50 @@ fun HomeScreen(
             }
         }
 
-        // (D) Tus espacios: the four workspaces as coloured cards (decision V3).
+        // (D) Espacios y herramientas: the author's sphere selector (decision V6). The title above
+        // names the group of the sphere in front; its name and description sit below.
         Spacer(Modifier.height(spacing.xl))
         KiraEntrance(3) {
-            Column {
-                KiraSectionHeader(stringResource(Res.string.home_spaces_title), glyph = KiraGlyph.Academic)
-                Spacer(Modifier.height(spacing.m))
-                WorkspaceKind.entries.chunked(2).forEachIndexed { row, pair ->
-                    if (row > 0) Spacer(Modifier.height(spacing.s))
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing.s)) {
-                        pair.forEach { space ->
-                            KiraSpaceCard(
-                                title = stringResource(space.labelRes),
-                                glyph = space.glyph,
-                                tone = space.cardTone,
-                                onClick = { onOpenWorkspace(space) },
-                                modifier = Modifier.weight(1f),
-                                aspectRatio = 1.6f,
-                            )
-                        }
-                    }
+            var saved by rememberSaveable { mutableIntStateOf(0) }
+            val chosen = saved.coerceIn(HomeChoices.indices)
+            val choice = HomeChoices[chosen]
+            val open: (Int) -> Unit = { index ->
+                when (val picked = HomeChoices[index]) {
+                    is HomeChoice.Space -> onOpenWorkspace(picked.space)
+                    is HomeChoice.Tool -> onOpenTool(picked.tool)
+                }
+            }
+            val openLabel = stringResource(Res.string.home_sphere_open)
+            val info = when (choice) {
+                is HomeChoice.Space -> SectionCatalog.workspace(choice.space)
+                is HomeChoice.Tool -> SectionCatalog.tool(choice.tool)
+            }
+            Column(Modifier.testTag(HomeTestTags.Spheres)) {
+                KiraHeadline(
+                    stringResource(if (choice is HomeChoice.Space) Res.string.drawer_spaces else Res.string.drawer_tools),
+                    style = KiraTheme.typography.display,
+                )
+                KiraSphereSelector(
+                    items = HomeChoices.mapIndexed { index, it ->
+                        KiraSphereItem(stringResource(it.labelRes), it.tone, seed = index)
+                    },
+                    selectedIndex = chosen,
+                    onSelect = { saved = it },
+                    onOpen = open,
+                    openLabel = openLabel,
+                    bringForwardLabel = stringResource(Res.string.home_sphere_bring_forward),
+                    frontState = stringResource(Res.string.home_sphere_position, chosen + 1, HomeChoices.size),
+                )
+                // The name and description of the front sphere: also a way to open it, announced when it changes.
+                Column(
+                    Modifier
+                        .fillMaxWidth(0.85f)
+                        .clickable(onClickLabel = openLabel, role = Role.Button) { open(chosen) }
+                        .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+                ) {
+                    KiraText(stringResource(info.titleRes), style = KiraTheme.typography.headline)
+                    Spacer(Modifier.height(spacing.xs))
+                    KiraText(stringResource(info.descriptionRes), color = colors.onBackgroundMuted)
                 }
             }
         }
@@ -236,4 +273,29 @@ fun HomeScreen(
             color = colors.accentDeep,
         )
     }
+}
+
+/** One sphere of Inicio's selector: a workspace or a tool, in the order of the side menu. */
+private sealed interface HomeChoice {
+    data class Space(val space: WorkspaceKind) : HomeChoice
+    data class Tool(val tool: ToolKind) : HomeChoice
+}
+
+private val HomeChoices: List<HomeChoice> =
+    WorkspaceKind.entries.map { HomeChoice.Space(it) } + ToolKind.entries.map { HomeChoice.Tool(it) }
+
+private val HomeChoice.labelRes: StringResource
+    get() = when (this) {
+        is HomeChoice.Space -> space.labelRes
+        is HomeChoice.Tool -> tool.labelRes
+    }
+
+private val HomeChoice.tone: KiraSculptureTone
+    get() = when (this) {
+        is HomeChoice.Space -> space.sculptureTone
+        is HomeChoice.Tool -> tool.sculptureTone
+    }
+
+object HomeTestTags {
+    const val Spheres = "home_spheres"
 }

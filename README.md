@@ -34,7 +34,7 @@ shared/                      Kotlin Multiplatform + Compose Multiplatform: la in
   presentation/home/         Inicio (saludo y fecha reales, estados vacíos)
   presentation/section/      Pantalla editorial para secciones de fases posteriores
   di/                        Contenedor de dependencias (AppContainer) y fábricas de ViewModel
-  composeResources/          Los 163 textos de la interfaz
+  composeResources/          Los 165 textos de la interfaz
   iosMain/                   MainViewController() para la app iOS
 iosApp/                      App iOS mínima (SwiftUI, iOS 18.0) que aloja la interfaz común; sin firma
 core/domain/                 Kotlin Multiplatform (commonMain): modelos, contratos de repositorio y casos de uso
@@ -77,10 +77,10 @@ Cada push y cada pull request se compila en GitHub Actions:
 - `multiplatform.yml`: compilación iOS en Linux; en macOS, solo cuando se lanza a mano (ADR-020), pruebas en el simulador iPhone 16 con
   iOS 18.6 (informes en `ios-test-reports`) y la app `iosApp` compilada sin firmar, abierta en el
   simulador (captura en `ios-screens`).
-- `release-check.yml`: release con R8 sin secretos, línea base de dependencias, Manrope y los 163 textos
+- `release-check.yml`: release con R8 sin secretos, línea base de dependencias, Manrope y los 165 textos
   dentro del APK y recorrido en un emulador Android.
 
-Las 20 capturas de referencia de Android (`app/screenshots/`, Roborazzi) se comparan píxel a píxel en
+Las 21 capturas de referencia de Android (`app/screenshots/`, Roborazzi) se comparan píxel a píxel en
 `android.yml` (`roborazzi.test.verify=true` en `gradle.properties`). Se graban en la imagen Ubuntu de la
 CI con `screenshots.yml`, que se lanza a mano (modo `record` o `compare`), así que en otro equipo pueden salir
 pequeñas diferencias de dibujo; la referencia es la CI.
