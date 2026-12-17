@@ -4,6 +4,11 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.testTag
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import app.kira.android.navigation.ToolKind
 import app.kira.android.navigation.sculptureTone
 import app.kira.android.presentation.section.SectionCatalog
@@ -180,8 +185,16 @@ fun HomeScreen(
         // names the group of the sphere in front; its name and description sit below.
         Spacer(Modifier.height(spacing.xl))
         KiraEntrance(3) {
-            var chosen by rememberSaveable { mutableIntStateOf(0) }
+            var saved by rememberSaveable { mutableIntStateOf(0) }
+            val chosen = saved.coerceIn(HomeChoices.indices)
             val choice = HomeChoices[chosen]
+            val open: (Int) -> Unit = { index ->
+                when (val picked = HomeChoices[index]) {
+                    is HomeChoice.Space -> onOpenWorkspace(picked.space)
+                    is HomeChoice.Tool -> onOpenTool(picked.tool)
+                }
+            }
+            val openLabel = stringResource(Res.string.home_sphere_open)
             val info = when (choice) {
                 is HomeChoice.Space -> SectionCatalog.workspace(choice.space)
                 is HomeChoice.Tool -> SectionCatalog.tool(choice.tool)
@@ -196,22 +209,23 @@ fun HomeScreen(
                         KiraSphereItem(stringResource(it.labelRes), it.tone, seed = index)
                     },
                     selectedIndex = chosen,
-                    onSelect = { chosen = it },
-                    onOpen = { index ->
-                        when (val picked = HomeChoices[index]) {
-                            is HomeChoice.Space -> onOpenWorkspace(picked.space)
-                            is HomeChoice.Tool -> onOpenTool(picked.tool)
-                        }
-                    },
-                    openLabel = stringResource(Res.string.home_sphere_open),
+                    onSelect = { saved = it },
+                    onOpen = open,
+                    openLabel = openLabel,
+                    bringForwardLabel = stringResource(Res.string.home_sphere_bring_forward),
+                    frontState = stringResource(Res.string.home_sphere_position, chosen + 1, HomeChoices.size),
                 )
-                KiraText(stringResource(info.titleRes), style = KiraTheme.typography.headline)
-                Spacer(Modifier.height(spacing.xs))
-                KiraText(
-                    stringResource(info.descriptionRes),
-                    color = colors.onBackgroundMuted,
-                    modifier = Modifier.fillMaxWidth(0.85f),
-                )
+                // The name and description of the front sphere: also a way to open it, announced when it changes.
+                Column(
+                    Modifier
+                        .fillMaxWidth(0.85f)
+                        .clickable(onClickLabel = openLabel, role = Role.Button) { open(chosen) }
+                        .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+                ) {
+                    KiraText(stringResource(info.titleRes), style = KiraTheme.typography.headline)
+                    Spacer(Modifier.height(spacing.xs))
+                    KiraText(stringResource(info.descriptionRes), color = colors.onBackgroundMuted)
+                }
             }
         }
 

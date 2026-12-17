@@ -138,6 +138,15 @@ migración y prueba de que los datos sobreviven (ADR-013).
 | 8 | Secciones por llegar con el estilo de la 2C | Anotado como decisión: se rediseñan cuando se construyan | este commit |
 | 9 | Las tarjetas de agenda y día no llevan a ninguna parte | Anotado como decisión: se enlazan cuando Calendar y Plan tengan contenido | este commit |
 
+| 2D-2 · 1 | Grave: el arrastre en cualquier dirección bloqueaba el desplazamiento de Inicio con el dedo sobre las esferas | Corregido: solo el arrastre horizontal gira; prueba nueva que desliza en vertical sobre las esferas | este commit |
+| 2D-2 · 2 | El nombre de la esfera del frente no abría la opción (V6 lo pide) | Corregido: nombre y descripción son un botón "Abrir" | este commit |
+| 2D-2 · 3 | Accesibilidad: laterales sin etiqueta, sin posición, cambios sin anunciar | Corregido: "Traer al frente", "n de 8" y anuncio del nombre (2 textos nuevos, 165) | este commit |
+| 2D-2 · 4 | El giro se escribía durante la composición | Corregido: `LaunchedEffect` | este commit |
+| 2D-2 · 5 | Clave de densidad en el gesto | Corregido | este commit |
+| 2D-2 · 6 | Índice guardado fuera de rango | Corregido: `coerceIn` | este commit |
+| 2D-2 · 7 | Sin prueba de abrir una herramienta | Corregido: prueba con Progress | este commit |
+| 2D-2 · 8 | Faltaba el ADR de V6 y KIRA_CONTEXT | Corregido: ADR-027 | este commit |
+
 ## Incidencias y paradas
 
 | Fecha | Qué pasó | Evidencia | Decisión del autor |

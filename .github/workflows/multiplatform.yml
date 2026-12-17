@@ -13,7 +13,7 @@ permissions:
 
 env:
   # Minimum number of tests that must EXECUTE on the iOS simulator, per module.
-  KIRA_EXPECTED_IOS_TESTS: "core/domain=9,core/data=7,core/designsystem=15,shared=28"
+  KIRA_EXPECTED_IOS_TESTS: "core/domain=9,core/data=7,core/designsystem=16,shared=29"
 
 jobs:
   ios-compile:

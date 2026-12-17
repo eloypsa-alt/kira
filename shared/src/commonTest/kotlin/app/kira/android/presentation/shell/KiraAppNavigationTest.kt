@@ -120,6 +120,16 @@ class KiraAppNavigationTest : UiTest() {
         onNodeWithText("VIDA COTIDIANA").assertIsDisplayed()
     }
 
+    @Test
+    fun inicioToolSphereOpensItsTool() = runComposeUiTest {
+        showApp()
+        val spheres = hasAnyAncestor(hasTestTag(HomeTestTags.Spheres))
+        // The wheel turns: the last tool waits above the first space.
+        onNode(hasContentDescription("Progress") and spheres).performScrollTo().performClick()
+        onNode(hasContentDescription("Progress") and spheres).assertIsSelected().performClick()
+        onNodeWithText("SEGUIMIENTO").assertIsDisplayed()
+    }
+
     private fun ComposeUiTest.tab(label: String) = inside(KiraTestTags.BottomBar, label)
 
     private fun ComposeUiTest.inside(tag: String, text: String) =

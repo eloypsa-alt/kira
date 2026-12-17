@@ -17,7 +17,7 @@
 
 | Fuente | Revisada | Notas |
 | --- | --- | --- |
-| Repositorio `eloypsa-alt/kira` (público desde el 12 dic 2026 por decisión del autor, para tener minutos de CI ilimitados; volverá a ser privado al terminar el proyecto; como GitHub bloquea `pull_request_target` por defecto en los repositorios públicos desde el 2 dic 2026, el autor creó la política de Actions `guardas` (activa, limitada a `.github/workflows/guards.yml`, con todos los eventos permitidos, `pull_request_target` incluido) para que la guarda de los PR siga funcionando), rama `main` y ramas remotas | Sí | Código, `README.md`, `docs/DECISIONS.md` (ADR-001 a ADR-025), `docs/SIGNING.md`, `docs/BACKUP_FORMAT.md`, workflows |
+| Repositorio `eloypsa-alt/kira` (público desde el 12 dic 2026 por decisión del autor, para tener minutos de CI ilimitados; volverá a ser privado al terminar el proyecto; como GitHub bloquea `pull_request_target` por defecto en los repositorios públicos desde el 2 dic 2026, el autor creó la política de Actions `guardas` (activa, limitada a `.github/workflows/guards.yml`, con todos los eventos permitidos, `pull_request_target` incluido) para que la guarda de los PR siga funcionando), rama `main` y ramas remotas | Sí | Código, `README.md`, `docs/DECISIONS.md` (ADR-001 a ADR-027), `docs/SIGNING.md`, `docs/BACKUP_FORMAT.md`, workflows |
 | PR 1 a PR 4 (descripción, comentarios, revisiones, quién fusionó) | Sí | Ninguno tiene comentarios ni revisiones en GitHub |
 | Ejecuciones de GitHub Actions y sus logs | Sí | Huella de firma y resultados |
 | Claude Docs: "KIRA · Revisión técnica del PR 1 (Fase 1)" | Sí | 10 dic 2026 |
@@ -62,7 +62,7 @@
 | Navegación | Barra inferior con 5 pestañas: **Inicio, Keep, Calendar, Plan, Núcleo** (una pila por pestaña). Cajón lateral con 4 espacios (**Academic, Personal, Projects, Ideas**) y 4 herramientas (**Inbox, Alert, Focus, Progress**). Rutas tipadas `@Serializable` | ADR-007 |
 | Datos ficticios | Prohibidos. Lo que depende de datos muestra un estado vacío diseñado. No hay botones decorativos: todo lo pulsable navega | ADR-008 |
 | Movimiento | Centralizado en `KiraMotion`, respeta "Quitar animaciones" del sistema en Android y "Reducir movimiento" en iOS (`rememberSystemAnimationsEnabled` en `:shared`, se relee al volver a primer plano). La preferencia propia (`AnimationMode`: Sistema / Activado / Desactivado) se almacena en DataStore desde la 2A. En el 2B-1 (PR 12) se elige en la pantalla **Ajustes** (menú lateral) y `rememberKiraMotion` la aplica en toda la app: la elección del usuario gana al sistema | ADR-009, plan de la Fase 2 |
-| Idioma de la interfaz | Español (163 textos en Compose Resources, `shared/src/commonMain/composeResources/`) | Código, ADR-019 |
+| Idioma de la interfaz | Español (165 textos en Compose Resources, `shared/src/commonMain/composeResources/`) | Código, ADR-019 |
 
 ---
 
@@ -73,7 +73,7 @@
 | Módulo | Tipo | Contenido |
 | --- | --- | --- |
 | `:app` | Aplicación Android (envoltorio) | `KiraApplication`, `MainActivity`, iconos, R8, firma, capturas de referencia |
-| `:shared` | Kotlin Multiplatform + Compose Multiplatform | Contenedor de dependencias, navegación, armazón, Inicio, secciones, 163 textos (Compose Resources), `MainViewController()` para iOS |
+| `:shared` | Kotlin Multiplatform + Compose Multiplatform | Contenedor de dependencias, navegación, armazón, Inicio, secciones, 165 textos (Compose Resources), `MainViewController()` para iOS |
 | `iosApp/` | App iOS (SwiftUI, iOS 18.0) | Aloja la interfaz de `:shared`. Sin firma; solo simulador |
 | `:core:designsystem` | Kotlin Multiplatform | Tema, componentes, ilustraciones, Manrope (Compose Resources) |
 | `:core:domain` | Kotlin Multiplatform (android, iosArm64, iosSimulatorArm64) | Modelos, contratos de repositorio, casos de uso. Todo en `commonMain` |
@@ -129,6 +129,7 @@ Robolectric 4.18.1 · JDK 21 en CI.
 | ADR-023 | Menos permisos: Claude fusiona solo con todo en verde y sin cambios sensibles (DEV_PROTOCOL §4.5); los recuentos de iOS ya no necesitan etiqueta | Petición del autor del 14 de diciembre de 2026 | DECISIONS.md |
 | ADR-024 | Dirección visual "Organic Editorial Experience": paleta y fondo | Referencia del autor; contraste AA | DECISIONS.md |
 | ADR-025 | Piezas orgánicas, "Tus espacios" en Inicio, color fijo por espacio y barra con luz | Referencia del autor | DECISIONS.md |
+| ADR-027 | Selector de esferas en Inicio con espacios y herramientas (sustituye las tarjetas de ADR-025) | Prototipo del autor | DECISIONS.md |
 | Plan F2 | Dividir la Fase 2 en dos PR (2A infraestructura, 2B pantallas) | Revisiones más pequeñas | Plan de la Fase 2 (aprobado) |
 | Plan F2 | 4 espacios fijos, sin espacios creados por el usuario; carpetas personalizadas en Núcleo (Fase 4) | Estructura del documento maestro | Plan de la Fase 2, código |
 | Plan F2 | Archivar es la acción por defecto; eliminar pide confirmación e indica cuántos elementos afecta | "spec 14" del documento maestro | Plan de la Fase 2 |
@@ -244,7 +245,7 @@ Aprobado como planificación el 11 dic; la carta, aprobada el mismo día, autori
 | --- | --- | --- |
 | `android.yml` ("Android CI") | push a `main`, pull_request, manual | Pruebas JVM + Robolectric (`testDebugUnitTest`), lint, APK debug (`KIRA-debug-apk`), comprueba los 4 secretos por nombre, release firmado (artefacto `KIRA-apk`), verifica la firma y muestra la huella SHA-256 en el resumen del run, informes |
 | `multiplatform.yml` ("Multiplatform CI") | push a `main`, pull_request, manual | Linux: compila dominio, datos, diseño y `:shared` (y sus pruebas) para iOS. macOS 15 arm64 (solo a mano, `workflow_dispatch`, ADR-020), Xcode 16.4, iPhone 16 con iOS 18.6: `iosSimulatorArm64Test`, comprueba el recuento, publica `ios-test-reports`; compila `iosApp` sin firmar, la abre en el simulador, comprueba que sigue abierta a los 10 segundos y publica la captura (`ios-screens`). Sin secretos ni APK |
-| `release-check.yml` ("Release check", ADR-019) | pull_request y push a `main` que cambien `app/`, `shared/`, `core/`, `gradle/` o sus propios archivos | Release con R8 sin secretos, línea base de dependencias de Android, Manrope y los 163 textos en el APK (`check_apk.py`) y recorrido en un emulador API 35 con una clave desechable (`walk_app.py`). No repite pruebas unitarias ni toca `android.yml` ni la firma. Las capturas de referencia de Roborazzi las verifica `android.yml` |
+| `release-check.yml` ("Release check", ADR-019) | pull_request y push a `main` que cambien `app/`, `shared/`, `core/`, `gradle/` o sus propios archivos | Release con R8 sin secretos, línea base de dependencias de Android, Manrope y los 165 textos en el APK (`check_apk.py`) y recorrido en un emulador API 35 con una clave desechable (`walk_app.py`). No repite pruebas unitarias ni toca `android.yml` ni la firma. Las capturas de referencia de Roborazzi las verifica `android.yml` |
 | `guards.yml` ("Guards", ADR-018) | pull_request (incluidas etiquetas), push a `main`, fin de Android CI en `main` | Guardas G1 (prohibido siempre), G2 (cambios sensibles con la etiqueta `sensible-autorizado`) y G3 (coherencia de Room). En `main`, compara la huella del APK firmado con la esperada carácter a carácter. Sin secretos |
 
 Recuento de pruebas en `main` (CI): **Linux 34** (dominio 9, datos 13, app 12) · **Simulador iOS 16** (dominio 9,
@@ -398,7 +399,8 @@ migraciones, rutas de almacenamiento, protecciones y ADR anteriores), que se mar
   2B-2 (Academic, Projects, Personal, Ideas e Inicio con datos reales, ADR-021) fusionado (PR 14). Capturas de referencia regrabadas a mano con `screenshots.yml` (PR 13).
   2C-1 (Inicio más limpio, movimiento y secciones por llegar) fusionado (PR 16), sin la prueba de iOS por falta de
   máquinas macOS en GitHub, con autorización del autor. 2D (nueva dirección visual, ADR-024 y ADR-025) con carta
-  aprobada el 14 dic: 2D-1 en el PR 17; 2D-2 (Perfil y Ajustes) pendiente.
+  aprobada el 14 dic: 2D-1 fusionado (PR 17); 2D-2 (selector de esferas en Inicio, ADR-027) en el PR 19;
+  2D-3 (Perfil y Ajustes) pendiente.
 - **Forma de trabajo:** protocolo de desarrollo autónomo supervisado (ADR-018), vigente desde el PR 6. Vigilante local
   en modo preventivo, en periodo de prueba durante la 2A-ter (etapa 4 de su activación, `DEV_PROTOCOL.md` §9).
 - **Próximo paso posible:** fusionar el PR 17 (2D-1) y empezar la 2D-2 (Perfil y Ajustes), que espera el prototipo

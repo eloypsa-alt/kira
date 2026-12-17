@@ -1,6 +1,15 @@
 package app.kira.core.designsystem
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
+import kotlin.test.assertTrue
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.getValue
@@ -78,6 +87,7 @@ class OrganicComponentsUiTest : UiTest() {
                     onSelect = { chosen = it },
                     onOpen = { opened = it },
                     openLabel = "Abrir",
+                    bringForwardLabel = "Traer al frente",
                 )
             }
         }
@@ -94,6 +104,34 @@ class OrganicComponentsUiTest : UiTest() {
         onNodeWithContentDescription("Personal").assertIsSelected().performClick()
         assertEquals(1, opened)
         onNodeWithContentDescription("Projects").assertIsDisplayed()
+    }
+
+    @Test
+    fun verticalSwipeOnTheSpheresStillScrollsTheScreen() = runComposeUiTest {
+        val scroll = ScrollState(0)
+        var chosen by mutableStateOf(0)
+        setContent {
+            KiraTheme(motion = KiraMotion(enabled = false)) {
+                Column(Modifier.height(400.dp).verticalScroll(scroll)) {
+                    KiraSphereSelector(
+                        items = listOf(
+                            KiraSphereItem("Academic", KiraSculptureTone.Crema),
+                            KiraSphereItem("Personal", KiraSculptureTone.Mora),
+                        ),
+                        selectedIndex = chosen,
+                        onSelect = { chosen = it },
+                        onOpen = {},
+                        openLabel = "Abrir",
+                        bringForwardLabel = "Traer al frente",
+                        modifier = Modifier.testTag("spheres"),
+                    )
+                    Spacer(Modifier.height(800.dp))
+                }
+            }
+        }
+        onNodeWithTag("spheres").performTouchInput { swipeUp() }
+        assertTrue(scroll.value > 0, "the screen did not scroll")
+        assertEquals(0, chosen)
     }
 
     @Test

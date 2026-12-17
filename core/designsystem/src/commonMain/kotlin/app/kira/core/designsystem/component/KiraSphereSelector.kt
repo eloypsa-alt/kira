@@ -2,7 +2,7 @@ package app.kira.core.designsystem.component
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -27,6 +28,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.kira.core.designsystem.illustration.KiraSculpture
@@ -55,7 +57,9 @@ fun KiraSphereSelector(
     onSelect: (Int) -> Unit,
     onOpen: (Int) -> Unit,
     openLabel: String,
+    bringForwardLabel: String,
     modifier: Modifier = Modifier,
+    frontState: String? = null,
     height: Dp = 300.dp,
     frontSize: Dp = 150.dp,
 ) {
@@ -64,8 +68,9 @@ fun KiraSphereSelector(
     val count = items.size
     // A continuous "turn" so that going from the last sphere to the first keeps turning forwards.
     var turn by remember { mutableFloatStateOf(selectedIndex.toFloat()) }
-    if (wrap(turn.roundToInt(), count) != selectedIndex) {
-        turn = turn.roundToInt() + circularDelta(wrap(turn.roundToInt(), count).toFloat(), selectedIndex, count)
+    LaunchedEffect(selectedIndex, count) {
+        val whole = turn.roundToInt()
+        turn = whole + circularDelta(wrap(whole, count).toFloat(), selectedIndex, count)
     }
     val position by animateFloatAsState(turn, motion.standard(420), label = "spheres")
     val current by rememberUpdatedState(selectedIndex)
@@ -76,12 +81,14 @@ fun KiraSphereSelector(
         modifier
             .fillMaxWidth()
             .height(height)
-            .pointerInput(items.size) {
+            // Only the horizontal part of the swipe turns the wheel, so a vertical swipe that starts
+            // on the spheres still scrolls the screen.
+            .pointerInput(items.size, threshold) {
                 var total = 0f
-                detectDragGestures(
+                detectHorizontalDragGestures(
                     onDragStart = { total = 0f },
                     onDragEnd = {
-                        // Up and towards the start brings the next sphere forward; the opposite, the previous.
+                        // Towards the start brings the next sphere forward; towards the end, the previous.
                         val step = when {
                             total < -threshold -> 1
                             total > threshold -> -1
@@ -91,7 +98,7 @@ fun KiraSphereSelector(
                     },
                 ) { change, drag ->
                     change.consume()
-                    total += drag.x + drag.y
+                    total += drag
                 }
             },
     ) {
@@ -119,12 +126,13 @@ fun KiraSphereSelector(
                     }
                     .clip(CircleShape)
                     .clickable(
-                        onClickLabel = if (isFront) openLabel else null,
+                        onClickLabel = if (isFront) openLabel else bringForwardLabel,
                         role = Role.Button,
                     ) { if (isFront) onOpen(index) else onSelect(index) }
                     .semantics {
                         contentDescription = item.label
                         selected = isFront
+                        if (isFront && frontState != null) stateDescription = frontState
                     },
             ) {
                 KiraSculpture(item.tone, Modifier.size(frontSize), seed = item.seed)
